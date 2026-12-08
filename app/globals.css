@@ -1,26 +1,84 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+@theme {
+  --color-navy: #10243d;
+  --color-canvas: #f3f7fa;
+  --font-sans: "Segoe UI", system-ui, sans-serif;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+:focus-visible {
+  outline: 2px solid #00877c;
+  outline-offset: 4px;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+aside :focus-visible,
+header :focus-visible {
+  outline-color: var(--color-teal-300);
+}
+
+.brand-mark,
+.welcome-art-mark {
+  display: grid;
+  flex: none;
+  place-items: center;
+  position: relative;
+  aspect-ratio: 1;
+  border-radius: 25%;
+}
+
+.brand-mark {
+  width: 2.25rem;
+  color: var(--color-navy);
+  background: var(--color-teal-300);
+}
+
+.brand-mark::before,
+.brand-mark::after,
+.welcome-art-mark::before,
+.welcome-art-mark::after {
+  position: absolute;
+  width: 52%;
+  height: 13%;
+  border-radius: 99px;
+  background: currentColor;
+  content: "";
+}
+
+.brand-mark::after,
+.welcome-art-mark::after {
+  rotate: 90deg;
+}
+
+.welcome-panel {
+  background-image: linear-gradient(110deg, #10243d 20%, #113149 75%, #134552);
+}
+
+.welcome-art {
+  display: none;
+}
+
+@media (min-width: 48rem) {
+  .welcome-art {
+    position: absolute;
+    z-index: -1;
+    inset-block-start: 50%;
+    inset-inline-end: clamp(-7rem, -11vw + 6rem, 2rem);
+    display: grid;
+    width: 22rem;
+    aspect-ratio: 1;
+    place-items: center;
+    translate: 0 -50%;
+    border: 1px solid rgb(153 246 228 / 25%);
+    border-radius: 50%;
+    background: radial-gradient(circle, transparent 57%, rgb(153 246 228 / 13%) 57.3%, transparent 57.8%);
+    opacity: 0.65;
   }
-}
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  .welcome-art-mark {
+    width: 9rem;
+    rotate: -12deg;
+    border: 1px solid rgb(153 246 228 / 35%);
+    color: rgb(153 246 228 / 38%);
+    background: linear-gradient(145deg, rgb(153 246 228 / 20%), rgb(153 246 228 / 3%));
+  }
 }
