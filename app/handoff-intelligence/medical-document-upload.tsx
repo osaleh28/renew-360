@@ -2,12 +2,14 @@
 
 import { useEffect, useId, useMemo, useRef, useState, type ChangeEvent } from "react";
 import type { ExtractedMedicalItem } from "@/src/lib/extract-medical-information";
-import { notifyHealthInformationStorageChanged } from "../components/use-health-information-storage";
+import { readDemoResetVersion } from "../components/demo-data-reset";
+import { notifyHealthInformationStorageChanged, useDemoResetVersion } from "../components/use-health-information-storage";
 import { createMedicationIssuesSnapshot, discardMedicationIssuesForDocument, saveMedicationIssues } from "../medsafe/medication-issues";
 import type { AiAnalysisState } from "./ai-analysis-state";
 import type { DocumentTextSection } from "./document-reading";
 import { DocumentComparison, type ComparisonSelection } from "./document-comparison";
 import { createDocumentComparisonWorkflow, type AnalyzeForComparison } from "./document-comparison-workflow";
+import { DocumentUploadPrivacyNotice } from "./document-upload-privacy-notice";
 import { MedicalDocumentReader } from "./medical-document-reader";
 import { UnifiedMedicalSummary } from "./unified-medical-summary";
 
@@ -93,6 +95,7 @@ export function MedicalDocumentUpload({ demoPatientId }: { demoPatientId?: strin
     secondId: "",
   });
   const [comparisonWorkflow] = useState(createDocumentComparisonWorkflow);
+  const resetVersion = useDemoResetVersion();
   const analyzers = useRef(new Map<string, AnalyzeForComparison>());
   useEffect(() => comparisonWorkflow.cancel, [comparisonWorkflow]);
 
@@ -142,6 +145,7 @@ export function MedicalDocumentUpload({ demoPatientId }: { demoPatientId?: strin
   }
 
   function saveExtractedItems(id: string, items: ExtractedMedicalItem[], sections: readonly DocumentTextSection[]) {
+    if (readDemoResetVersion() !== resetVersion) return;
     setSelection((current) => ({
       ...current,
       documents: current.documents.map((document) => document.id === id ? { ...document, items, sections } : document),
@@ -149,6 +153,7 @@ export function MedicalDocumentUpload({ demoPatientId }: { demoPatientId?: strin
   }
 
   function saveAiAnalysis(id: string, aiAnalysis: AiAnalysisState) {
+    if (readDemoResetVersion() !== resetVersion) return;
     if (aiAnalysis.status === "confirming") setSummaryDocumentId(id);
     setSelection((current) => ({
       ...current,
@@ -172,6 +177,7 @@ export function MedicalDocumentUpload({ demoPatientId }: { demoPatientId?: strin
       getAnalyzer: (id) => analyzers.current.get(id),
       onProgress: (progress) => setComparison({ firstId, secondId, progress }),
       onComplete: (result) => {
+        if (readDemoResetVersion() !== resetVersion) return;
         setComparison({ firstId, secondId, result });
         if (!demoPatientId) return;
         try {
@@ -180,6 +186,7 @@ export function MedicalDocumentUpload({ demoPatientId }: { demoPatientId?: strin
             comparisonId: crypto.getRandomValues(new Uint32Array(4)).join("-"),
             completedAt: Date.now(),
           });
+          if (readDemoResetVersion() !== resetVersion) return;
           saveMedicationIssues(window.localStorage, snapshot);
           notifyHealthInformationStorageChanged();
           setMedSafeError(undefined);
@@ -202,10 +209,7 @@ export function MedicalDocumentUpload({ demoPatientId }: { demoPatientId?: strin
       <p id={instructionsId} className="mt-2 text-sm leading-relaxed text-slate-700">
         Choose one or more {supportedFormats} files, up to {MAX_FILE_SIZE_MB} MB each.
       </p>
-      <p id={storageNoteId} className="mt-1 text-sm leading-relaxed text-slate-600">
-        Selected files, extracted text, and the full comparison stay in browser memory. For the fictional demo patient, the latest completed comparison saves medication issue excerpts in this browser for MedSafe.
-        OCR and rule-based analysis run in your browser. Optional AI enhancement sends only the selected fictional document’s text to OpenAI after you confirm.
-      </p>
+      <DocumentUploadPrivacyNotice id={storageNoteId} />
       <div className="mt-4">
         <input
           ref={inputRef}

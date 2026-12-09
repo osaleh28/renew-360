@@ -1,12 +1,15 @@
 import { useSyncExternalStore } from "react";
+import { healthInformationChanged, notifyHealthInformationStorageChanged, readDemoResetVersion } from "./demo-data-reset.ts";
 
-const healthInformationChanged = "renew360:health-information-changed";
+export { notifyHealthInformationStorageChanged } from "./demo-data-reset.ts";
 
 export function subscribeToHealthInformationStorage(onChange: () => void) {
   window.addEventListener("storage", onChange);
+  window.addEventListener("pageshow", onChange);
   window.addEventListener(healthInformationChanged, onChange);
   return () => {
     window.removeEventListener("storage", onChange);
+    window.removeEventListener("pageshow", onChange);
     window.removeEventListener(healthInformationChanged, onChange);
   };
 }
@@ -19,24 +22,26 @@ export function readHealthInformationSnapshot(key: string) {
   }
 }
 
-export function notifyHealthInformationStorageChanged() {
-  window.dispatchEvent(new Event(healthInformationChanged));
+export function useDemoResetVersion() {
+  return useSyncExternalStore(subscribeToHealthInformationStorage, readDemoResetVersion, () => "0:");
+}
+
+export function saveHealthInformationSnapshot(key: string, data: object, expectedSnapshot: string | null, resetVersion: string) {
+  try {
+    if (readDemoResetVersion() !== resetVersion || window.localStorage.getItem(key) !== expectedSnapshot) return "changed";
+    window.localStorage.setItem(key, JSON.stringify(data));
+  } catch {
+    return "unavailable";
+  }
+  notifyHealthInformationStorageChanged();
+  return "saved";
 }
 
 export function useHealthInformationStorage(key: string) {
   const snapshot = useSyncExternalStore(subscribeToHealthInformationStorage, () => readHealthInformationSnapshot(key), () => null);
-
-  function save(data: object, expectedSnapshot: string | null) {
-    try {
-      if (window.localStorage.getItem(key) !== expectedSnapshot) return "changed";
-      window.localStorage.setItem(key, JSON.stringify(data));
-    } catch {
-      return "unavailable";
-    }
-
-    notifyHealthInformationStorageChanged();
-    return "saved";
-  }
-
-  return { snapshot, save };
+  const resetVersion = useDemoResetVersion();
+  return {
+    snapshot,
+    save: (data: object, expectedSnapshot: string | null) => saveHealthInformationSnapshot(key, data, expectedSnapshot, resetVersion),
+  };
 }

@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
+import { ClearDemoDataButton, DemoDataBoundary } from "./demo-privacy-controls";
 
 const plannedModules = [
   "Patients",
@@ -122,6 +123,7 @@ export function DashboardShell({
               <span aria-hidden="true" className="size-1.5 shrink-0 rounded-full bg-teal-700" />
               Synthetic Demo — Not for Clinical Use.
             </p>
+            <ClearDemoDataButton />
           </div>
         </div>
 
@@ -130,7 +132,7 @@ export function DashboardShell({
           tabIndex={-1}
           className="mx-auto max-w-7xl px-4 py-6 sm:px-7 sm:py-9 lg:px-10 lg:py-12"
         >
-          {children}
+          <DemoDataBoundary>{children}</DemoDataBoundary>
         </main>
       </div>
     </div>
