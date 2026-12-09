@@ -1,10 +1,35 @@
-import { matchesNarrativeDemo, narrativeDemo } from "@/src/data/narrative-demo";
 import { isLocalDevelopment } from "@/src/lib/local-development-request";
 import { isOpenAiConfigured } from "@/src/lib/openai-config";
 import { openAiNarrativeExtraction, type NarrativeExtractionDiagnostics } from "@/src/lib/openai-narrative-extraction";
+import type { MedicalExtractionDocument } from "@/src/lib/ai-medical-extraction";
 
 const headers = { "Cache-Control": "no-store" };
-const maxRequestBytes = 4096;
+const maxRequestBytes = 32 * 1024;
+const maxSections = 20;
+
+function readDocument(input: unknown): MedicalExtractionDocument | undefined {
+  if (!input || typeof input !== "object" || Object.keys(input).length !== 4 ||
+      !("confirmed" in input) || input.confirmed !== true || !("synthetic" in input) || input.synthetic !== true ||
+      !("documentId" in input) || typeof input.documentId !== "string" || !/^[\w-]{1,128}$/.test(input.documentId) ||
+      !("sections" in input) || !Array.isArray(input.sections) || input.sections.length === 0 || input.sections.length > maxSections) return;
+
+  const sections: { text: string; pageNumber?: number }[] = [];
+  const pages = new Set<number>();
+  for (const section of input.sections) {
+    if (!section || typeof section !== "object" || Array.isArray(section) ||
+        Object.keys(section).some((key) => key !== "text" && key !== "pageNumber") || typeof section.text !== "string") return;
+    const pageNumber = section.pageNumber;
+    if (pageNumber == null) {
+      if (input.sections.length !== 1) return;
+      sections.push({ text: section.text });
+    } else {
+      if (typeof pageNumber !== "number" || !Number.isSafeInteger(pageNumber) || pageNumber < 1 || pages.has(pageNumber)) return;
+      pages.add(pageNumber);
+      sections.push({ text: section.text, pageNumber });
+    }
+  }
+  if (sections.some(({ text }) => text.trim())) return { documentId: input.documentId, sections };
+}
 
 function failure(error: string, status: number): Response {
   return Response.json({ error }, { status, headers });
@@ -50,20 +75,8 @@ export async function POST(request: Request): Promise<Response> {
     return failure("invalid_request", 400);
   }
 
-  if (!input || typeof input !== "object" || Object.keys(input).length !== 3 ||
-      !("confirmed" in input) || input.confirmed !== true ||
-      !("documentId" in input) || typeof input.documentId !== "string" || !input.documentId.trim() ||
-      !("sections" in input) || !Array.isArray(input.sections) || input.sections.length !== 1) {
-    return failure("invalid_request", 400);
-  }
-  const [section] = input.sections;
-  if (!section || typeof section !== "object" || Object.keys(section).length !== 2 ||
-      typeof section.text !== "string" || !section.text.trim() || !Number.isSafeInteger(section.pageNumber)) {
-    return failure("invalid_request", 400);
-  }
-  if (input.documentId !== narrativeDemo.documentId || !matchesNarrativeDemo([section])) {
-    return failure("unsupported_document", 422);
-  }
+  const document = readDocument(input);
+  if (!document) return failure("invalid_request", 400);
   if (!isOpenAiConfigured()) return failure("ai_unavailable", 503);
 
   let diagnostics: NarrativeExtractionDiagnostics | undefined;
@@ -71,7 +84,7 @@ export async function POST(request: Request): Promise<Response> {
     ? (result: NarrativeExtractionDiagnostics) => { diagnostics = result; }
     : undefined;
   try {
-    const result = await openAiNarrativeExtraction.extract(narrativeDemo, request.signal, report);
+    const result = await openAiNarrativeExtraction.extract(document, request.signal, report);
     if (diagnostics) console.info(`[AI extraction] server ${JSON.stringify({ ...diagnostics, passedToUi: result.items.length })}`);
     return Response.json(result, { headers });
   } catch {

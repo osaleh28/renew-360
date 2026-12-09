@@ -1,9 +1,15 @@
 "use client";
 
-import { useId, useMemo, useRef, useState, type ChangeEvent } from "react";
+import { useEffect, useId, useMemo, useRef, useState, type ChangeEvent } from "react";
 import type { ExtractedMedicalItem } from "@/src/lib/extract-medical-information";
+import { notifyHealthInformationStorageChanged } from "../components/use-health-information-storage";
+import { createMedicationIssuesSnapshot, discardMedicationIssuesForDocument, saveMedicationIssues } from "../medsafe/medication-issues";
+import type { AiAnalysisState } from "./ai-analysis-state";
+import type { DocumentTextSection } from "./document-reading";
 import { DocumentComparison, type ComparisonSelection } from "./document-comparison";
+import { createDocumentComparisonWorkflow, type AnalyzeForComparison } from "./document-comparison-workflow";
 import { MedicalDocumentReader } from "./medical-document-reader";
+import { UnifiedMedicalSummary } from "./unified-medical-summary";
 
 const MAX_FILE_SIZE_MB = 25;
 const BYTES_PER_MB = 1024 * 1024;
@@ -24,7 +30,14 @@ const acceptedFiles = [
 const supportedFormats = "PDF, JPG, JPEG, and PNG";
 const numberFormat = new Intl.NumberFormat("en-US", { maximumFractionDigits: 1 });
 
-type SelectedDocument = { id: string; file: File; format: string; items?: ExtractedMedicalItem[] };
+type SelectedDocument = {
+  id: string;
+  file: File;
+  format: string;
+  items?: ExtractedMedicalItem[];
+  sections?: readonly DocumentTextSection[];
+  aiAnalysis?: AiAnalysisState;
+};
 type DocumentSelection = { documents: SelectedDocument[]; notices: string[] };
 
 function formatFileSize(bytes: number) {
@@ -33,12 +46,16 @@ function formatFileSize(bytes: number) {
   return `${numberFormat.format(bytes)} B`;
 }
 
-function addDocuments(current: SelectedDocument[], files: File[]): DocumentSelection {
+function fileKey(file: File) {
+  return JSON.stringify([file.name, file.size, file.lastModified]);
+}
+
+function addDocuments(current: SelectedDocument[], files: Pick<SelectedDocument, "id" | "file">[]): DocumentSelection {
   const documents = [...current];
   const notices: string[] = [];
-  const selectedIds = new Set(current.map(({ id }) => id));
+  const selectedFiles = new Set(current.map(({ file }) => fileKey(file)));
 
-  for (const file of files) {
+  for (const { id, file } of files) {
     const extension = /\.([^.]+)$/.exec(file.name)?.[1].toLowerCase() ?? "";
     const expectedMime = fileTypes.get(extension);
 
@@ -51,34 +68,38 @@ function addDocuments(current: SelectedDocument[], files: File[]): DocumentSelec
       continue;
     }
 
-    const id = JSON.stringify([file.name, file.size, file.lastModified]);
-    if (selectedIds.has(id)) {
+    const key = fileKey(file);
+    if (selectedFiles.has(key)) {
       notices.push(`${file.name} is already selected.`);
       continue;
     }
 
-    selectedIds.add(id);
+    selectedFiles.add(key);
     documents.push({ id, file, format: extension.toUpperCase() });
   }
 
   return { documents, notices };
 }
 
-export function MedicalDocumentUpload() {
+export function MedicalDocumentUpload({ demoPatientId }: { demoPatientId?: string }) {
   const [{ documents, notices }, setSelection] = useState<DocumentSelection>({
     documents: [],
     notices: [],
   });
+  const [summaryDocumentId, setSummaryDocumentId] = useState("");
+  const [medSafeError, setMedSafeError] = useState<string>();
   const [comparison, setComparison] = useState<ComparisonSelection>({
     firstId: "",
     secondId: "",
-    submitted: false,
   });
-  const readyDocuments = useMemo(() => documents.flatMap(({ id, file, items }, index) => {
-    if (items === undefined) return [];
+  const [comparisonWorkflow] = useState(createDocumentComparisonWorkflow);
+  const analyzers = useRef(new Map<string, AnalyzeForComparison>());
+  useEffect(() => comparisonWorkflow.cancel, [comparisonWorkflow]);
+
+  const comparisonDocuments = useMemo(() => documents.map(({ id, file, items, sections, aiAnalysis }, index) => {
     const duplicateName = documents.some((other) => other.id !== id && other.file.name === file.name);
     const name = duplicateName ? file.name + " (selection " + (index + 1) + ")" : file.name;
-    return [{ id, name, items }];
+    return { id, name, items, sections, aiAnalysis };
   }), [documents]);
   const inputId = useId();
   const inputRef = useRef<HTMLInputElement>(null);
@@ -86,7 +107,10 @@ export function MedicalDocumentUpload() {
   const storageNoteId = `${inputId}-storage-note`;
 
   function selectDocuments(event: ChangeEvent<HTMLInputElement>) {
-    const files = Array.from(event.currentTarget.files ?? []);
+    const files = Array.from(event.currentTarget.files ?? [], (file) => ({
+      id: crypto.getRandomValues(new Uint32Array(4)).join("-"),
+      file,
+    }));
     event.currentTarget.value = "";
     if (files.length) {
       setSelection((current) => addDocuments(current.documents, files));
@@ -94,25 +118,77 @@ export function MedicalDocumentUpload() {
   }
 
   function removeDocument(id: string) {
+    if (demoPatientId) {
+      try {
+        discardMedicationIssuesForDocument(window.localStorage, demoPatientId, id);
+        notifyHealthInformationStorageChanged();
+      } catch {
+        setMedSafeError("Could not clear the saved MedSafe excerpts for this document.");
+      }
+    }
+    if (comparison.firstId === id || comparison.secondId === id) comparisonWorkflow.cancel();
     setSelection((current) => ({
       documents: current.documents.filter((document) => document.id !== id),
       notices: [],
     }));
+    setSummaryDocumentId((current) => current === id ? "" : current);
     setComparison((current) => current.firstId === id || current.secondId === id
       ? {
         firstId: current.firstId === id ? "" : current.firstId,
         secondId: current.secondId === id ? "" : current.secondId,
-        submitted: false,
       }
       : current);
     inputRef.current?.focus();
   }
 
-  function saveExtractedItems(id: string, items: ExtractedMedicalItem[]) {
+  function saveExtractedItems(id: string, items: ExtractedMedicalItem[], sections: readonly DocumentTextSection[]) {
     setSelection((current) => ({
       ...current,
-      documents: current.documents.map((document) => document.id === id ? { ...document, items } : document),
+      documents: current.documents.map((document) => document.id === id ? { ...document, items, sections } : document),
     }));
+  }
+
+  function saveAiAnalysis(id: string, aiAnalysis: AiAnalysisState) {
+    if (aiAnalysis.status === "confirming") setSummaryDocumentId(id);
+    setSelection((current) => ({
+      ...current,
+      documents: current.documents.map((document) => document.id === id ? { ...document, aiAnalysis } : document),
+    }));
+  }
+
+  function changeComparisonSelection(selection: ComparisonSelection) {
+    comparisonWorkflow.cancel();
+    setComparison(selection);
+  }
+
+  function compareSelectedDocuments() {
+    const { firstId, secondId } = comparison;
+    const first = comparisonDocuments.find(({ id }) => id === firstId);
+    const second = comparisonDocuments.find(({ id }) => id === secondId);
+    if (!first || !second) return;
+
+    void comparisonWorkflow.run({
+      first, second,
+      getAnalyzer: (id) => analyzers.current.get(id),
+      onProgress: (progress) => setComparison({ firstId, secondId, progress }),
+      onComplete: (result) => {
+        setComparison({ firstId, secondId, result });
+        if (!demoPatientId) return;
+        try {
+          const snapshot = createMedicationIssuesSnapshot(result, {
+            patientId: demoPatientId,
+            comparisonId: crypto.getRandomValues(new Uint32Array(4)).join("-"),
+            completedAt: Date.now(),
+          });
+          saveMedicationIssues(window.localStorage, snapshot);
+          notifyHealthInformationStorageChanged();
+          setMedSafeError(undefined);
+        } catch {
+          setMedSafeError("Comparison completed. Could not save medication issue excerpts to MedSafe.");
+        }
+      },
+      onError: (error) => setComparison({ firstId, secondId, error }),
+    });
   }
 
   return (
@@ -127,8 +203,8 @@ export function MedicalDocumentUpload() {
         Choose one or more {supportedFormats} files, up to {MAX_FILE_SIZE_MB} MB each.
       </p>
       <p id={storageNoteId} className="mt-1 text-sm leading-relaxed text-slate-600">
-        Selected files, extracted text, and comparison results stay in browser memory and are cleared when you refresh this page.
-        OCR and rule-based extraction run in your browser. The optional AI analysis sends the approved fictional note’s text to OpenAI after you confirm.
+        Selected files, extracted text, and the full comparison stay in browser memory. For the fictional demo patient, the latest completed comparison saves medication issue excerpts in this browser for MedSafe.
+        OCR and rule-based analysis run in your browser. Optional AI enhancement sends only the selected fictional document’s text to OpenAI after you confirm.
       </p>
       <div className="mt-4">
         <input
@@ -156,10 +232,12 @@ export function MedicalDocumentUpload() {
       )}
 
       <DocumentComparison
-        documents={readyDocuments}
+        documents={comparisonDocuments}
         selection={comparison}
-        onSelectionChange={setComparison}
+        onSelectionChange={changeComparisonSelection}
+        onCompare={compareSelectedDocuments}
       />
+      {medSafeError && <p role="alert" className="mt-3 text-sm text-slate-700">{medSafeError}</p>}
 
       <div className="mt-6 border-t border-slate-200 pt-5">
         <h3 className="font-semibold text-navy">Selected Documents</h3>
@@ -170,7 +248,7 @@ export function MedicalDocumentUpload() {
         </p>
         {documents.length > 0 && (
           <ul className="mt-3 grid gap-2">
-            {documents.map(({ id, file, format, items }) => (
+            {documents.map(({ id, file, format, items, aiAnalysis }) => (
               <li key={id} className="min-w-0 rounded-lg border border-slate-200 bg-canvas p-3">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="min-w-0 flex-1 basis-48">
@@ -190,14 +268,26 @@ export function MedicalDocumentUpload() {
                   file={file}
                   isPdf={format === "PDF"}
                   documentId={id}
-                  items={items}
-                  onExtract={(extracted) => saveExtractedItems(id, extracted)}
+                  analyzedLocally={items !== undefined}
+                  aiAnalysis={aiAnalysis}
+                  onAnalyze={() => setSummaryDocumentId(id)}
+                  onExtract={(extracted, sections) => saveExtractedItems(id, extracted, sections)}
+                  onAiAnalysis={(analysis) => saveAiAnalysis(id, analysis)}
+                  analyzerRef={(analyze) => {
+                    if (analyze) analyzers.current.set(id, analyze);
+                    else analyzers.current.delete(id);
+                  }}
                 />
               </li>
             ))}
           </ul>
         )}
       </div>
+      <UnifiedMedicalSummary
+        documents={documents}
+        selectedId={summaryDocumentId}
+        onSelect={setSummaryDocumentId}
+      />
     </section>
   );
 }

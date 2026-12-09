@@ -1,9 +1,10 @@
 import {
+  extractMedicalInformation,
   medicalInformationCategories,
   type ExtractedMedicalItem,
 } from "./extract-medical-information.ts";
 import type { DocumentTextSection } from "../../app/handoff-intelligence/document-reading";
-import { matchesNarrativeDemo, narrativeDemo } from "../data/narrative-demo.ts";
+import { matchesNarrativeDemo } from "../data/narrative-demo.ts";
 import { interpretNarrativeDemoValue, type NarrativeValueReviewReason } from "./narrative-value-validation.ts";
 
 type Category = ExtractedMedicalItem["category"];
@@ -14,7 +15,7 @@ export type MedicalExtractionDocument = Readonly<{
 }>;
 
 export type AiExtractedMedicalItem = Readonly<
-  Pick<ExtractedMedicalItem, "category" | "text" | "sourceText" | "documentId" | "pageNumber"> & {
+  Pick<ExtractedMedicalItem, "category" | "text" | "sourceText" | "documentId" | "pageNumber" | "conditionStatus" | "medicationStatus"> & {
     method: "AI-assisted";
     humanVerified: false;
     requiresHumanVerification: true;
@@ -127,6 +128,83 @@ function quotesWholeSentence(sectionText: string, quotation: string): boolean {
   return false;
 }
 
+function normalizedValue(text: string): string {
+  return text.trim().toLowerCase().replace(/\s+/g, " ").replace(/[.!]$/, "");
+}
+
+function containsDocumentedValue(source: string, proposal: string): boolean {
+  // Use complete, contiguous words so a value cannot borrow a dose or timing from another entry.
+  const value = normalizedValue(proposal);
+  return Boolean(value) && normalizedValue(source).split(/\s*[;,:]\s*/).some((part) =>
+    ` ${normalizedValue(part)} `.includes(` ${value} `),
+  );
+}
+
+function matchesAllergyStatement(item: ExtractedMedicalItem, text: string): boolean {
+  const value = normalizedValue(text);
+  if (item.allergyStatement === "no-known-drug-allergies") return value === "nkda" || value === "no known drug allergies";
+  if (item.allergyStatement === "no-known-allergies") return value === "nka" || value === "no known allergies";
+  return false;
+}
+
+const medicationStatus = /\b(?:histor(?:y|ical)|prior|previous(?:ly)?|past|former(?:ly)?|used to|had taken|was taking|no longer|stopped|discontinu(?:e|ed)|d\s*\/\s*c|off|hold|held|withheld|completed|omit|avoid|refused|consider(?:ed)?|planned|pending)\b/i;
+const entryContinuation = /^(?:and|or|then|once|twice|every|daily|weekly|at|in|as needed|prn|by mouth|dose|strength|frequency|mg|mcg|ml|units?|inhaler|tablets?|capsules?)\b/i;
+
+function matchesIndependentListEntry(item: ExtractedMedicalItem, text: string): boolean {
+  if ((item.category !== "conditions" && item.category !== "medications") ||
+      /[:\r\n]/.test(item.text) || qualifiedWording.test(item.text) ||
+      (item.category === "medications" && medicationStatus.test(item.text))) return false;
+
+  // Treat a semicolon as a separator only when each clause can stand on its own.
+  const entries = item.text.split(";").map(normalizedValue);
+  return entries.length > 1 && entries.every((entry) => /^[a-z]/.test(entry) && !entryContinuation.test(entry)) &&
+    entries.includes(normalizedValue(text));
+}
+
+function interpretUnfamiliarValue(evidence: Omit<AiExtractedMedicalItem, "text">, text: string, sectionText: string): AiMedicalItemValidation {
+  const { category, sourceText, documentId, pageNumber } = evidence;
+  const citedItems = extractMedicalInformation(documentId, [{ text: sectionText, pageNumber, method: "Selectable text" }])
+    .filter((item) => item.sourceText.trim() === sourceText || item.sourceSentence === sourceText ||
+      (category === "allergies" && /^(?:nka|nkda)\.?$/i.test(sourceText) &&
+        matchesAllergyStatement(item, sourceText) && item.sourceText.trimEnd().endsWith(sourceText)));
+  const structured = citedItems.find((item) => item.category === category && normalizedValue(item.text) === normalizedValue(text)) ?? citedItems[0];
+
+  if (structured) {
+    if (structured.category === category) {
+      const isAllergyStatement = matchesAllergyStatement(structured, text);
+      const matches = isAllergyStatement || normalizedValue(structured.text) === normalizedValue(text);
+      const matchesSingleEntry = matches && !/[;\n\r]/.test(structured.text) &&
+        (category !== "medications" || (!qualifiedWording.test(structured.text) && !medicationStatus.test(structured.text)));
+      if (!structured.reviewReasons.length && (matchesSingleEntry || matchesIndependentListEntry(structured, text))) {
+        return { valid: true, item: {
+          ...evidence,
+          ...(structured.conditionStatus && { conditionStatus: structured.conditionStatus }),
+          ...(structured.medicationStatus && { medicationStatus: structured.medicationStatus }),
+          text: isAllergyStatement ? structured.text : text,
+        } };
+      }
+      if (matches || containsDocumentedValue(structured.text, text)) {
+        return { valid: false, review: { ...evidence, proposedValue: text, reason: "uncertain-interpretation" } };
+      }
+    }
+    return { valid: false, reason: "unsupported-finding" };
+  }
+
+  if (quotesWholeSentence(sectionText, sourceText) && supportsFinding(category, text, sourceText)) {
+    return { valid: true, item: { ...evidence, text } };
+  }
+
+  const flatten = (value: string) => value.replace(/\s+/g, " ");
+  const referencesPatientDocument = /^(?:the )?(?:patient|(?:discharge )?note|chart|record) /i.test(sourceText);
+  if (referencesPatientDocument && !qualifiedWording.test(sourceText) &&
+      !/\b(?:family|mother|father|sister|brother|sibling|parent|grandparent|daughter|son|spouse|example)\b/i.test(sourceText) &&
+      !Object.values(assertionCues).some((cue) => cue.test(sourceText)) &&
+      quotesWholeSentence(flatten(sectionText), flatten(sourceText)) && containsDocumentedValue(sourceText, text)) {
+    return { valid: false, review: { ...evidence, proposedValue: text, reason: "uncertain-interpretation" } };
+  }
+  return { valid: false, reason: "unsupported-finding" };
+}
+
 function validateSourceEvidence(
   document: MedicalExtractionDocument, documentId: string, pageNumber: unknown, quotation: string,
 ) {
@@ -164,12 +242,12 @@ export function validateAiMedicalItem(
   const { sectionText, sourceText } = match;
   const evidence = { category, sourceText, documentId, pageNumber: match.pageNumber, method, humanVerified, requiresHumanVerification: true } as const;
 
-  if (documentId === narrativeDemo.documentId && matchesNarrativeDemo(document.sections)) {
+  if (matchesNarrativeDemo(document.sections)) {
     const result = interpretNarrativeDemoValue(category, text, sourceText);
     if (result.status === "accepted") return { valid: true, item: { ...evidence, text: result.value } };
     if (result.status === "review") return { valid: false, review: { ...evidence, proposedValue: text, reason: result.reason } };
-  } else if (quotesWholeSentence(sectionText, sourceText) && supportsFinding(category, text, sourceText)) {
-    return { valid: true, item: { ...evidence, text } };
+  } else {
+    return interpretUnfamiliarValue(evidence, text, sectionText);
   }
 
   return { valid: false, reason: "unsupported-finding" };

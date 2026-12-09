@@ -18,16 +18,18 @@ export function HealthInformationField({
 }
 
 export function HealthInformationCard({
+  id,
   title,
   children,
   footer,
 }: {
+  id?: string;
   title: string;
   children?: ReactNode;
   footer?: ReactNode;
 }) {
   return (
-    <article className="min-w-0 rounded-xl border border-slate-200 border-t-2 border-t-teal-600 bg-white p-5 shadow-sm">
+    <article id={id} className="min-w-0 rounded-xl border border-slate-200 border-t-2 border-t-teal-600 bg-white p-5 shadow-sm">
       <h3 className="text-base font-semibold text-navy">{title}</h3>
       {children ?? (
         <p className="mt-3 text-sm leading-relaxed text-slate-600">

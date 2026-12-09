@@ -54,3 +54,13 @@ test("unsuccessful HTTP responses and invalid JSON produce empty error states", 
     assert.deepEqual(await readAiAnalysisResponse(response), { status: "error", items: [], needsReview: [] });
   }
 });
+
+test("response findings and review items must belong to the requested document", async () => {
+  const foreign = "other-fictional-note";
+  for (const input of [
+    { items: [accepted, { ...accepted, documentId: foreign }], needsReview: [review] },
+    { items: [accepted], needsReview: [{ ...review, documentId: foreign }] },
+  ]) {
+    assert.deepEqual(await readAiAnalysisResponse(Response.json(input), evidence.documentId), emptyAiAnalysisState("error"));
+  }
+});

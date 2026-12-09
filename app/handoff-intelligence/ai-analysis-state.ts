@@ -46,12 +46,18 @@ export function readAiAnalysisResult(input: unknown): AiAnalysisState {
   return { status: "ready", items: input.items, needsReview };
 }
 
-export async function readAiAnalysisResponse(response: Response): Promise<AiAnalysisState> {
+export async function readAiAnalysisResponse(response: Response, expectedDocumentId?: string): Promise<AiAnalysisState> {
   if (!response.ok) return emptyAiAnalysisState("error");
 
   try {
     const input: unknown = await response.json();
-    return readAiAnalysisResult(input);
+    const analysis = readAiAnalysisResult(input);
+    if (expectedDocumentId !== undefined &&
+      (analysis.items.some(({ documentId }) => documentId !== expectedDocumentId) ||
+        analysis.needsReview.some(({ documentId }) => documentId !== expectedDocumentId))) {
+      return emptyAiAnalysisState("error");
+    }
+    return analysis;
   } catch {
     return emptyAiAnalysisState("error");
   }

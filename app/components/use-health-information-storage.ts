@@ -2,7 +2,7 @@ import { useSyncExternalStore } from "react";
 
 const healthInformationChanged = "renew360:health-information-changed";
 
-function subscribe(onChange: () => void) {
+export function subscribeToHealthInformationStorage(onChange: () => void) {
   window.addEventListener("storage", onChange);
   window.addEventListener(healthInformationChanged, onChange);
   return () => {
@@ -11,7 +11,7 @@ function subscribe(onChange: () => void) {
   };
 }
 
-function readSnapshot(key: string) {
+export function readHealthInformationSnapshot(key: string) {
   try {
     return window.localStorage.getItem(key);
   } catch {
@@ -19,8 +19,12 @@ function readSnapshot(key: string) {
   }
 }
 
+export function notifyHealthInformationStorageChanged() {
+  window.dispatchEvent(new Event(healthInformationChanged));
+}
+
 export function useHealthInformationStorage(key: string) {
-  const snapshot = useSyncExternalStore(subscribe, () => readSnapshot(key), () => null);
+  const snapshot = useSyncExternalStore(subscribeToHealthInformationStorage, () => readHealthInformationSnapshot(key), () => null);
 
   function save(data: object, expectedSnapshot: string | null) {
     try {
@@ -30,7 +34,7 @@ export function useHealthInformationStorage(key: string) {
       return "unavailable";
     }
 
-    window.dispatchEvent(new Event(healthInformationChanged));
+    notifyHealthInformationStorageChanged();
     return "saved";
   }
 

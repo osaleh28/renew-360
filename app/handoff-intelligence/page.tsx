@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { DashboardShell } from "@/app/components/dashboard-shell";
 import { demoMedicalRecords } from "@/src/data/demo-medical-records";
+import { demoPatients } from "@/src/data/demo-patients";
 import { MedicalDocumentUpload } from "./medical-document-upload";
 
 export const metadata: Metadata = {
@@ -25,7 +26,7 @@ export default function HandoffIntelligencePage() {
           </p>
         </div>
 
-        <MedicalDocumentUpload />
+        <MedicalDocumentUpload demoPatientId={demoPatients[0]?.patientId} />
 
         <section
           aria-labelledby="demo-records-heading"

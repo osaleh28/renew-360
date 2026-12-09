@@ -1,11 +1,13 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useImperativeHandle, useRef, useState, type Ref } from "react";
 import type { ExtractedMedicalItem } from "@/src/lib/extract-medical-information";
+import type { AiAnalysisState } from "./ai-analysis-state";
 import { AiMedicalInformation } from "./ai-medical-information";
+import { analyzeMedicalDocument, type LocalAnalysis } from "./document-analysis";
+import type { AnalyzeForComparison, LocalAnalysisPhase } from "./document-comparison-workflow";
 import type { DocumentTextSection, ReadingProgress } from "./document-reading";
 import { OriginalDocumentPreview } from "./original-document-preview";
-import { StructuredMedicalInformation } from "./structured-medical-information";
 
 type ReadingState =
   | { status: "idle" }
@@ -13,23 +15,32 @@ type ReadingState =
   | { status: "ready"; sections: DocumentTextSection[] }
   | { status: "error"; message: string };
 
-export function MedicalDocumentReader({ file, isPdf, documentId, items, onExtract }: {
+export function MedicalDocumentReader({ file, isPdf, documentId, analyzedLocally, aiAnalysis, onAnalyze, onExtract, onAiAnalysis, analyzerRef }: {
   file: File;
   isPdf: boolean;
   documentId: string;
-  items?: readonly ExtractedMedicalItem[];
-  onExtract: (items: ExtractedMedicalItem[]) => void;
+  analyzedLocally: boolean;
+  aiAnalysis?: AiAnalysisState;
+  onAnalyze: () => void;
+  onExtract: (items: ExtractedMedicalItem[], sections: readonly DocumentTextSection[]) => void;
+  onAiAnalysis: (analysis: AiAnalysisState) => void;
+  analyzerRef: Ref<AnalyzeForComparison>;
 }) {
   const [state, setState] = useState<ReadingState>({ status: "idle" });
+  const [analysisError, setAnalysisError] = useState(false);
   const activeRead = useRef<AbortController | null>(null);
+  const readTask = useRef<Promise<DocumentTextSection[]> | null>(null);
+  const readSections = useRef<DocumentTextSection[] | null>(null);
+  const completedAnalysis = useRef<LocalAnalysis | null>(null);
+  const activeAnalysis = useRef<{
+    phase: LocalAnalysisPhase;
+    listeners: Set<(phase: LocalAnalysisPhase) => void>;
+    promise: Promise<LocalAnalysis>;
+  } | null>(null);
 
   useEffect(() => () => activeRead.current?.abort(), []);
 
-  async function readDocument() {
-    if (activeRead.current) return;
-
-    const controller = new AbortController();
-    activeRead.current = controller;
+  async function readSource(controller: AbortController) {
     setState({ status: "reading", progress: { message: "Opening document…" } });
     const { signal } = controller;
     function report(progress: ReadingProgress) {
@@ -55,7 +66,10 @@ export function MedicalDocumentReader({ file, isPdf, documentId, items, onExtrac
           await reader.dispose();
         }
       }
-      if (!signal.aborted) setState({ status: "ready", sections });
+      signal.throwIfAborted();
+      readSections.current = sections;
+      setState({ status: "ready", sections });
+      return sections;
     } catch (error) {
       if (!signal.aborted) {
         let message = "Could not read this image with OCR. Try again or choose another fictional image.";
@@ -69,24 +83,90 @@ export function MedicalDocumentReader({ file, isPdf, documentId, items, onExtrac
           message,
         });
       }
-    } finally {
-      activeRead.current = null;
+      throw error;
     }
   }
 
+  function readDocument() {
+    if (readSections.current) return Promise.resolve(readSections.current);
+    if (readTask.current) return readTask.current;
+
+    const controller = new AbortController();
+    activeRead.current = controller;
+    readTask.current = readSource(controller).finally(() => {
+      activeRead.current = null;
+      readTask.current = null;
+    });
+    return readTask.current;
+  }
+
+  function analyze(onProgress?: (phase: LocalAnalysisPhase) => void) {
+    if (completedAnalysis.current) return Promise.resolve(completedAnalysis.current);
+    if (activeAnalysis.current) {
+      if (onProgress) {
+        activeAnalysis.current.listeners.add(onProgress);
+        onProgress(activeAnalysis.current.phase);
+      }
+      return activeAnalysis.current.promise;
+    }
+
+    setAnalysisError(false);
+    const listeners = new Set(onProgress ? [onProgress] : []);
+    let phase: LocalAnalysisPhase = "reading";
+    const promise = analyzeMedicalDocument(documentId, async () => {
+      const sections = await readDocument();
+      if (!sections.some(({ text }) => text.trim())) {
+        readSections.current = null;
+        setState({ status: "error", message: "No usable text was found. Check the original document or choose another file." });
+        return undefined;
+      }
+      phase = "extracting";
+      if (activeAnalysis.current) activeAnalysis.current.phase = phase;
+      listeners.forEach((listener) => listener(phase));
+      await new Promise((resolve) => setTimeout(resolve, 0));
+      return sections;
+    }, onExtract).then((result) => {
+      if (!result) throw new Error("No usable document text.");
+      completedAnalysis.current = result;
+      return result;
+    }).catch((error: unknown) => {
+      if (phase === "extracting") setAnalysisError(true);
+      throw error;
+    }).finally(() => {
+      activeAnalysis.current = null;
+    });
+    activeAnalysis.current = { phase, listeners, promise };
+    return promise;
+  }
+
+  useImperativeHandle(analyzerRef, () => analyze);
+
   return (
     <div className="mt-3 min-w-0 border-t border-slate-200 pt-3">
-      {state.status !== "ready" && (
+      <div className="flex flex-wrap gap-2">
         <button
           type="button"
-          aria-label={`Read Document: ${file.name}`}
           disabled={state.status === "reading"}
-          onClick={readDocument}
+          onClick={() => {
+            onAnalyze();
+            void analyze().catch(() => {});
+          }}
           className="min-h-11 rounded-lg bg-teal-800 px-3 text-sm font-semibold text-white enabled:hover:bg-teal-900 disabled:opacity-60"
         >
-          Read Document
+          Analyze Medical Document
         </button>
-      )}
+        {state.status !== "ready" && (
+          <button
+            type="button"
+            aria-label={`Read Document: ${file.name}`}
+            disabled={state.status === "reading"}
+            onClick={() => { void readDocument().catch(() => {}); }}
+            className="min-h-11 rounded-lg border border-teal-800 px-3 text-sm font-semibold text-teal-900 enabled:hover:bg-teal-50 disabled:opacity-60"
+          >
+            Read Document
+          </button>
+        )}
+      </div>
       {state.status === "reading" && (
         <div className="mt-2 space-y-1">
           <p role="status" className="text-sm text-slate-700">{state.progress.message}</p>
@@ -96,15 +176,24 @@ export function MedicalDocumentReader({ file, isPdf, documentId, items, onExtrac
       {state.status === "error" && (
         <p role="alert" className="mt-2 text-sm text-slate-700">{state.message}</p>
       )}
+      {analysisError && <p role="alert" className="mt-2 text-sm text-slate-700">Could not extract medical information. Try again.</p>}
       {state.status === "ready" && (
         <>
+          {process.env.NODE_ENV === "development" && analyzedLocally && (
+            <AiMedicalInformation
+              documentId={documentId}
+              sections={state.sections}
+              analysis={aiAnalysis}
+              onAnalysisChange={onAiAnalysis}
+            />
+          )}
           {state.sections.some((section) => section.method === "OCR") && (
-            <p className="mb-3 rounded-lg border border-teal-200 bg-teal-50 p-3 text-sm text-teal-900">
+            <p className="my-3 rounded-lg border border-teal-200 bg-teal-50 p-3 text-sm text-teal-900">
               OCR reads printed English text and may contain errors. Check the recognized text against the original document.
             </p>
           )}
           <OriginalDocumentPreview documentId={documentId} file={file} pageCount={isPdf ? state.sections.length : undefined} />
-          <details open>
+          <details open={!analyzedLocally}>
             <summary className="w-fit cursor-pointer rounded-sm py-1 text-sm font-semibold text-teal-800">
               Extracted text{isPdf && ` (${state.sections.length} ${state.sections.length === 1 ? "page" : "pages"})`}
             </summary>
@@ -121,13 +210,6 @@ export function MedicalDocumentReader({ file, isPdf, documentId, items, onExtrac
               ))}
             </div>
           </details>
-          <StructuredMedicalInformation
-            documentId={documentId}
-            sections={state.sections}
-            items={items}
-            onExtract={onExtract}
-          />
-          {process.env.NODE_ENV === "development" && <AiMedicalInformation sections={state.sections} />}
         </>
       )}
     </div>

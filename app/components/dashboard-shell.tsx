@@ -3,8 +3,6 @@ import Link from "next/link";
 
 const plannedModules = [
   "Patients",
-  "MedSafe",
-  "CareRoute",
   "MedBridge",
   "AI Navigator",
   "Reports",
@@ -14,6 +12,8 @@ const viewTitles = {
   dashboard: "Dashboard",
   "patient-profile": "Patient Profile",
   "handoff-intelligence": "Handoff Intelligence",
+  medsafe: "MedSafe",
+  careroute: "CareRoute",
 };
 
 type DashboardView = keyof typeof viewTitles;
@@ -54,6 +54,8 @@ function DashboardNavigation({ view }: { view: DashboardView }) {
         <NavigationLink href="/handoff-intelligence" current={view === "handoff-intelligence"}>
           Handoff Intelligence
         </NavigationLink>
+        <NavigationLink href="/medsafe" current={view === "medsafe"}>MedSafe</NavigationLink>
+        <NavigationLink href="/careroute" current={view === "careroute"}>CareRoute</NavigationLink>
       </div>
       <p className="mt-6 mb-2 px-3.5 text-xs font-semibold tracking-widest text-slate-300 uppercase">
         Planned modules

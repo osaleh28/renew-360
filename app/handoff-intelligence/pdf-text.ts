@@ -2,6 +2,7 @@ import { getDocument, GlobalWorkerOptions } from "pdfjs-dist";
 import type { PDFDocumentProxy, PDFPageProxy, TextItem } from "pdfjs-dist/types/src/display/api";
 import type { DocumentTextSection, ReadingProgress } from "./document-reading";
 import type { createOcrReader } from "./ocr-text";
+import { excludeDischargeEditorialCallouts } from "./pdf-editorial-callouts.ts";
 
 const MIN_SELECTABLE_CHARACTERS = 20;
 const MAX_CANVAS_SIDE = 4096;
@@ -132,6 +133,7 @@ export async function extractPdfText(
   return withPdf(file, signal, async (pdf) => {
     const sections: DocumentTextSection[] = [];
     let ocr: ReturnType<typeof createOcrReader> | undefined;
+    let dischargeForm = false;
     try {
       for (let pageNumber = 1; pageNumber <= pdf.numPages; pageNumber += 1) {
         signal.throwIfAborted();
@@ -139,7 +141,15 @@ export async function extractPdfText(
         const page = await pdf.getPage(pageNumber);
         try {
           const content = await page.getTextContent();
-          const text = joinTextItems(content.items.filter((item): item is TextItem => "str" in item));
+          const items = content.items.filter((item): item is TextItem => "str" in item);
+          const originalText = joinTextItems(items);
+          if (pageNumber === 1) {
+            dischargeForm = /\bgeneral internal medicine discharge summary\b/i.test(originalText) &&
+              /conditions impacting hospital los/i.test(originalText);
+          }
+          const text = dischargeForm
+            ? joinTextItems(excludeDischargeEditorialCallouts(items, await page.getOperatorList()))
+            : originalText;
           const selectable: DocumentTextSection = { pageNumber, text, method: "Selectable text" };
 
           if (countCharacters(text) >= MIN_SELECTABLE_CHARACTERS) {

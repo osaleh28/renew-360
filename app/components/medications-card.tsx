@@ -3,23 +3,14 @@
 import { useEffect, useRef, useState } from "react";
 import type { Patient } from "@/src/types/patient";
 import { HealthInformationCard, HealthInformationField } from "./health-information-card";
+import {
+  getMedications, medicationStorageKey, optionalMedicationFields as optionalFields,
+  type Medication, type MedicationDetails,
+} from "./medication-storage";
 import { useHealthInformationStorage } from "./use-health-information-storage";
+import { removeMedicationVerification } from "../medsafe/medication-verification";
 
-type MedicationDetails = {
-  name: string;
-  strength?: string;
-  frequency?: string;
-  notes?: string;
-};
-
-type Medication = MedicationDetails & { id: string };
 type MedicationEditor = "add" | { medication: Medication; snapshot: string | null };
-
-const optionalFields = [
-  { name: "strength", label: "Strength" },
-  { name: "frequency", label: "Frequency" },
-  { name: "notes", label: "Notes" },
-] as const;
 
 const primaryButton =
   "min-h-11 rounded-lg bg-teal-800 px-3 py-1.5 text-sm font-semibold text-white hover:bg-teal-900";
@@ -27,32 +18,6 @@ const textButton =
   "min-h-11 rounded-md px-2 text-sm font-semibold text-teal-800 hover:bg-teal-50";
 const inputClass =
   "min-h-11 w-full rounded-lg border border-slate-300 px-3 py-2 text-base text-navy";
-
-function isMedication(value: unknown): value is Medication {
-  if (typeof value !== "object" || value === null) return false;
-
-  const item = value as Record<string, unknown>;
-  return (
-    typeof item.id === "string" &&
-    item.id.length > 0 &&
-    typeof item.name === "string" &&
-    item.name.trim().length > 0 &&
-    optionalFields.every(({ name }) => item[name] === undefined || typeof item[name] === "string")
-  );
-}
-
-function getMedications(snapshot: string | null, initialNames: readonly string[]): Medication[] {
-  if (snapshot !== null) {
-    try {
-      const parsed: unknown = JSON.parse(snapshot);
-      if (Array.isArray(parsed) && parsed.every(isMedication)) return parsed;
-    } catch {
-      // Unreadable browser data falls back to the demo profile.
-    }
-  }
-
-  return initialNames.map((name, index) => ({ id: "demo-" + index, name }));
-}
 
 function MedicationForm({
   medication,
@@ -124,7 +89,7 @@ export function MedicationsCard({
   patientId,
   medications = [],
 }: Pick<Patient, "patientId" | "medications">) {
-  const { snapshot, save } = useHealthInformationStorage("renew360:medications:" + patientId);
+  const { snapshot, save } = useHealthInformationStorage(medicationStorageKey(patientId));
   const entries = getMedications(snapshot, medications);
   const [editor, setEditor] = useState<MedicationEditor | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -140,11 +105,12 @@ export function MedicationsCard({
     const result = save(next, expectedSnapshot);
     if (result === "unavailable") {
       setError("Changes could not be saved. Check that browser storage is available and try again.");
-      return;
+      return result;
     }
 
     closeEditor();
     setError(result === "changed" ? "Medications changed in another tab. Review the list and try again." : null);
+    return result;
   }
 
   function saveMedication(details: MedicationDetails) {
@@ -157,6 +123,18 @@ export function MedicationsCard({
         entries.map((item) => (item.id === id ? { ...details, id } : item)),
         editor.snapshot,
       );
+    }
+  }
+
+  function deleteMedication(medication: Medication) {
+    if (!window.confirm("Delete “" + medication.name + "”?")) return;
+    const result = saveEntries(entries.filter(({ id }) => id !== medication.id), snapshot);
+    if (result !== "saved") return;
+
+    try {
+      removeMedicationVerification(window.localStorage, patientId, medication.id);
+    } catch {
+      setError("Medication deleted. Checklist progress could not be cleared from browser storage.");
     }
   }
 
@@ -232,11 +210,7 @@ export function MedicationsCard({
                   type="button"
                   className={textButton}
                   aria-label={"Delete " + medication.name}
-                  onClick={() => {
-                    if (window.confirm("Delete “" + medication.name + "”?")) {
-                      saveEntries(entries.filter(({ id }) => id !== medication.id), snapshot);
-                    }
-                  }}
+                  onClick={() => deleteMedication(medication)}
                 >
                   Delete
                 </button>

@@ -120,6 +120,37 @@ test("rejects wrong categories for a genuine quotation and altered medication de
   }
 });
 
+test("keeps qualified entries and ambiguous medication continuations out of accepted findings", () => {
+  for (const [category, sourceText, text] of [
+    ["conditions", "PMH: Possible asthma; seasonal allergic rhinitis.", "seasonal allergic rhinitis"],
+    ["conditions", "PMH: Asthma; denies seasonal allergic rhinitis.", "seasonal allergic rhinitis"],
+    ["medications", "Meds: Previously took budesonide; cetirizine 10 mg as needed.", "cetirizine 10 mg as needed"],
+    ["medications", "Meds: Not taking budesonide; cetirizine 10 mg as needed.", "cetirizine 10 mg as needed"],
+    ["medications", "Meds: cetirizine; 10 mg as needed.", "cetirizine"],
+  ]) {
+    const document = { documentId, sections: [{ text: sourceText, pageNumber: 1 }] };
+    const result = validateAiMedicalItem({ ...conditionItem, category, text, sourceText }, document);
+    assert.equal(result.valid, false, sourceText);
+  }
+});
+
+test("never upgrades an explicit NKA statement to NKDA or vice versa", () => {
+  for (const [abbreviation, supported, unsupported] of [
+    ["NKA", "No Known Allergies", "No Known Drug Allergies"],
+    ["NKDA", "No Known Drug Allergies", "No Known Allergies"],
+  ]) {
+    const sourceText = `Allergies: ${abbreviation}`;
+    const document = { documentId, sections: [{ text: sourceText, pageNumber: 1 }] };
+    const candidate = { ...conditionItem, category: "allergies", sourceText };
+    assert.deepEqual(validateAiMedicalItem({ ...candidate, text: abbreviation }, document), {
+      valid: true, item: { ...candidate, text: supported },
+    });
+    assert.deepEqual(validateAiMedicalItem({ ...candidate, text: unsupported }, document), {
+      valid: false, reason: "unsupported-finding",
+    });
+  }
+});
+
 test("rejects fabricated or edited source quotations", () => {
   for (const sourceText of ["The patient was diagnosed with diabetes.", diagnosis.toUpperCase(),
     diagnosis.replace(".", "!"), medication.replace("5 mg", "10  mg"), medication.replace("5 mg", "5\t mcg"),

@@ -3,23 +3,12 @@
 import { useEffect, useRef, useState } from "react";
 import type { Patient } from "@/src/types/patient";
 import { HealthInformationCard, HealthInformationField } from "./health-information-card";
+import {
+  barrierTypes, healthcareBarrierStorageKey, isBarrierType, readBarriers, type Barrier, type BarrierDetails,
+} from "./healthcare-barrier-storage";
 import { useHealthInformationStorage } from "./use-health-information-storage";
+import { removeAccessProgress } from "../careroute/healthcare-access-progress";
 
-const barrierTypes = [
-  "Transportation",
-  "Insurance coverage",
-  "Medication access",
-  "Appointment availability",
-  "Financial difficulties",
-  "Documentation or identification",
-  "Difficulty understanding medical information",
-  "Technology or internet access",
-  "Other",
-] as const;
-
-type BarrierType = (typeof barrierTypes)[number];
-type BarrierDetails = { type: BarrierType; description?: string; dateIdentified?: string };
-type Barrier = BarrierDetails & { id: string };
 type BarrierEditor = "add" | { entry: Barrier; snapshot: string | null };
 
 const primaryButton =
@@ -28,39 +17,6 @@ const textButton =
   "min-h-11 rounded-md px-2 text-sm font-semibold text-teal-800 hover:bg-teal-50";
 const inputClass =
   "min-h-11 w-full min-w-0 rounded-lg border border-slate-300 bg-white px-3 py-2 text-base text-navy";
-
-function isBarrierType(value: unknown): value is BarrierType {
-  return barrierTypes.some((type) => type === value);
-}
-
-function isBarrier(value: unknown): value is Barrier {
-  if (typeof value !== "object" || value === null) return false;
-
-  const entry = value as Record<string, unknown>;
-  return (
-    typeof entry.id === "string" && entry.id.length > 0 &&
-    isBarrierType(entry.type) &&
-    (entry.description === undefined || typeof entry.description === "string") &&
-    (entry.dateIdentified === undefined || typeof entry.dateIdentified === "string")
-  );
-}
-
-function readBarriers(snapshot: string | null, demoBarriers: readonly string[]): Barrier[] {
-  if (snapshot !== null) {
-    try {
-      const parsed: unknown = JSON.parse(snapshot);
-      if (Array.isArray(parsed) && parsed.every(isBarrier)) return parsed;
-    } catch {
-      // Unreadable browser data falls back to the demo profile.
-    }
-  }
-
-  return demoBarriers.map((barrier, index) => (
-    isBarrierType(barrier)
-      ? { id: `demo-${index}`, type: barrier }
-      : { id: `demo-${index}`, type: "Other", description: barrier }
-  ));
-}
 
 function BarrierForm({ entry, onSave, onCancel }: {
   entry?: Barrier;
@@ -119,7 +75,7 @@ export function HealthcareBarriersCard({
   patientId,
   healthcareBarriers = [],
 }: Pick<Patient, "patientId" | "healthcareBarriers">) {
-  const { snapshot, save } = useHealthInformationStorage(`renew360:healthcare-barriers:${patientId}`);
+  const { snapshot, save } = useHealthInformationStorage(healthcareBarrierStorageKey(patientId));
   const entries = readBarriers(snapshot, healthcareBarriers);
   const [editor, setEditor] = useState<BarrierEditor | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -135,11 +91,12 @@ export function HealthcareBarriersCard({
     const result = save(next, expectedSnapshot);
     if (result === "unavailable") {
       setError("Changes could not be saved. Check that browser storage is available and try again.");
-      return;
+      return result;
     }
 
     closeEditor();
     setError(result === "changed" ? "Barriers changed in another tab. Review the card and try again." : null);
+    return result;
   }
 
   function saveBarrier(details: BarrierDetails) {
@@ -155,13 +112,19 @@ export function HealthcareBarriersCard({
   }
 
   function deleteBarrier(entry: Barrier) {
-    if (window.confirm(`Delete this barrier: ${entry.type}?`)) {
-      saveBarriers(entries.filter(({ id }) => id !== entry.id));
+    if (!window.confirm(`Delete this barrier: ${entry.type}?`)) return;
+    if (saveBarriers(entries.filter(({ id }) => id !== entry.id)) !== "saved") return;
+
+    try {
+      removeAccessProgress(window.localStorage, patientId, entry.id);
+    } catch {
+      setError("Barrier deleted. CareRoute progress could not be cleared from browser storage.");
     }
   }
 
   return (
     <HealthInformationCard
+      id="healthcare-barriers"
       title="Healthcare Barriers"
       footer={
         <div className="mt-3 space-y-3">

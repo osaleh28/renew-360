@@ -54,7 +54,7 @@ const routePattern = /\b(?:by mouth|orally|intravenously|intramuscularly|subcuta
 
 type Medication = { name: string; strength?: string; frequency?: string; item: ExtractedMedicalItem };
 
-function readMedication(item: ExtractedMedicalItem): Medication | undefined {
+export function readMedication(item: ExtractedMedicalItem): Medication | undefined {
   const text = normalize(item.text);
   const strength = strengthPattern.exec(text);
   const frequency = frequencyPattern.exec(text);
