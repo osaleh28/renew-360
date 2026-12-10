@@ -17,6 +17,7 @@ export function DiscrepanciesView({ patient }: { patient: Patient }) {
   const [category, setCategory] = useState<Filter<DiscrepancyCategory>>("all");
   const [status, setStatus] = useState<Filter<DiscrepancyStatus> | "unresolved">("unresolved");
   const [type, setType] = useState<Filter<DiscrepancyType>>("all");
+  const [justResolved, setJustResolved] = useState<{ id: string; title: string; previous: DiscrepancyStatus; note?: string }>();
 
   if (!analysis) {
     return (
@@ -75,6 +76,19 @@ export function DiscrepanciesView({ patient }: { patient: Patient }) {
         </label>
       </section>
 
+      {justResolved && (
+        <div role="status" className="flex flex-wrap items-center gap-x-4 gap-y-2 rounded-xl border border-teal-700 bg-teal-50 p-3 text-sm text-teal-950">
+          <p className="min-w-0 flex-1">
+            <span className="font-semibold">Marked resolved:</span> {justResolved.title}. It is now under Status: Resolved with professional confirmation.
+          </p>
+          <button type="button" className="min-h-11 font-semibold underline underline-offset-2" onClick={() => {
+            saveReview(justResolved.id, justResolved.previous, justResolved.note ?? "");
+            setJustResolved(undefined);
+          }}>Undo</button>
+          <button type="button" className="min-h-11 font-semibold underline underline-offset-2" onClick={() => setJustResolved(undefined)}>Dismiss</button>
+        </div>
+      )}
+
       <p role="status" className="text-sm font-semibold text-navy">
         Showing {shown.length} of {all.length}
       </p>
@@ -83,7 +97,14 @@ export function DiscrepanciesView({ patient }: { patient: Patient }) {
         {shown.map((discrepancy) => (
           <DiscrepancyCard key={discrepancy.id} discrepancy={discrepancy} review={reviews[discrepancy.id]}
             typeLabel={discrepancyTypeLabels[discrepancy.type]} categoryLabel={discrepancyCategoryLabels[discrepancy.category]}
-            onSave={(next, note) => saveReview(discrepancy.id, next, note)} />
+            onSave={(next, note) => {
+              const previous = reviews[discrepancy.id];
+              const result = saveReview(discrepancy.id, next, note);
+              if (result === "saved" && next === "resolved-confirmed" && !isResolvedDiscrepancy(previous?.status ?? "open")) {
+                setJustResolved({ id: discrepancy.id, title: discrepancy.title, previous: previous?.status ?? "open", note: previous?.note });
+              }
+              return result;
+            }} />
         ))}
       </ul>
     </div>

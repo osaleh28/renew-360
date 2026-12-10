@@ -84,42 +84,81 @@ export function DiscrepancyStatusText({ status }: { status: DiscrepancyStatus })
 
 const timestamp = new Intl.DateTimeFormat("en-US", { dateStyle: "medium", timeStyle: "short" });
 
+type SaveResult = "saved" | "changed" | "unavailable" | "needs-note";
+
 export function DiscrepancyStatusControl({ review, onSave }: {
   review?: DiscrepancyReview;
-  onSave: (status: DiscrepancyStatus, note?: string) => "saved" | "changed" | "unavailable";
+  onSave: (status: DiscrepancyStatus, note?: string) => SaveResult;
 }) {
   const noteId = useId();
   const [note, setNote] = useState<string>();
+  /** Set while the patient has chosen "resolved" but has not yet said who confirmed it. */
+  const [resolving, setResolving] = useState(false);
   const [feedback, setFeedback] = useState("");
-  const status = review?.status ?? "open";
-  const report = (result: "saved" | "changed" | "unavailable") =>
-    setFeedback(result === "saved" ? "Saved." : result === "changed" ? "This changed in another tab. Try again." : "Could not save in this browser.");
+  const saved = review?.status ?? "open";
+  const status = resolving ? "resolved-confirmed" : saved;
+  const noteValue = note ?? review?.note ?? "";
+  const needsNote = status === "resolved-confirmed";
+  const report = (result: SaveResult) => setFeedback(result === "saved" ? "Saved."
+    : result === "needs-note" ? "Add who confirmed it before marking this resolved."
+      : result === "changed" ? "This changed in another tab. Try again." : "Could not save in this browser.");
+
   return (
     <div className="mt-3 grid gap-3 border-t border-slate-200 pt-3 text-sm md:grid-cols-2">
       <label className="grid gap-1 font-semibold text-navy">
         Status
         <select value={status} onChange={(event) => {
           const next = event.currentTarget.value;
-          if (isDiscrepancyStatus(next)) report(onSave(next));
+          if (!isDiscrepancyStatus(next)) return;
+          if (next === "resolved-confirmed") {
+            // Resolving needs a note first; nothing is saved until the patient adds one.
+            setResolving(true);
+            setFeedback("");
+            requestAnimationFrame(() => document.getElementById(noteId)?.focus());
+            return;
+          }
+          setResolving(false);
+          report(onSave(next));
         }} className="min-h-11 rounded-lg border border-slate-300 bg-surface px-3 text-base font-normal">
           {Object.entries(discrepancyStatusLabels).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
         </select>
       </label>
       <form className="grid gap-1" onSubmit={(event) => {
         event.preventDefault();
-        report(onSave(status, note ?? review?.note ?? ""));
-        setNote(undefined);
+        if (needsNote && !noteValue.trim()) {
+          report("needs-note");
+          return;
+        }
+        const result = onSave(status, noteValue);
+        report(result);
+        if (result === "saved") {
+          setNote(undefined);
+          setResolving(false);
+        }
       }}>
-        <label htmlFor={noteId} className="font-semibold text-navy">Who confirmed it, or a note</label>
+        <label htmlFor={noteId} className="font-semibold text-navy">
+          {needsNote ? "Who confirmed it? (required)" : "Who confirmed it, or a note"}
+        </label>
         <div className="flex gap-2">
-          <input id={noteId} value={note ?? review?.note ?? ""} maxLength={maxDiscrepancyNoteLength}
+          <input id={noteId} value={noteValue} maxLength={maxDiscrepancyNoteLength} required={needsNote}
+            aria-invalid={resolving && !noteValue.trim() ? true : undefined}
             placeholder="For example: Dr. Ortiz said 20 mg is correct"
             onChange={(event) => setNote(event.currentTarget.value)}
-            className="min-h-11 min-w-0 flex-1 rounded-lg border border-slate-300 bg-surface px-3 text-base" />
-          <button type="submit" disabled={note === undefined} className="min-h-11 rounded-lg border border-teal-700 px-3 font-semibold text-teal-900 disabled:opacity-50">Save</button>
+            className={`min-h-11 min-w-0 flex-1 rounded-lg border bg-surface px-3 text-base ${resolving ? "border-teal-700 ring-1 ring-teal-700" : "border-slate-300"}`} />
+          <button type="submit" disabled={resolving ? !noteValue.trim() : note === undefined}
+            className="min-h-11 rounded-lg border border-teal-700 px-3 font-semibold text-teal-900 disabled:opacity-50">
+            {resolving ? "Mark resolved" : "Save"}
+          </button>
         </div>
+        {resolving && (
+          <button type="button" onClick={() => { setResolving(false); setNote(undefined); setFeedback(""); }}
+            className="w-fit py-1 text-sm font-semibold text-teal-800 underline underline-offset-2">
+            Cancel
+          </button>
+        )}
       </form>
       <p className="text-xs text-slate-600 md:col-span-2">
+        {resolving ? "Add who confirmed the correct information, then choose Mark resolved. " : ""}
         Reported by you{review ? ` · Updated ${timestamp.format(review.updatedAt)}` : ""}. Mark it resolved only after a healthcare
         professional confirms the correct information. <span role="status" className="font-semibold text-navy">{feedback}</span>
       </p>
@@ -130,7 +169,7 @@ export function DiscrepancyStatusControl({ review, onSave }: {
 export function DiscrepancyCard({ discrepancy, review, onSave, typeLabel, categoryLabel }: {
   discrepancy: Discrepancy;
   review?: DiscrepancyReview;
-  onSave: (status: DiscrepancyStatus, note?: string) => "saved" | "changed" | "unavailable";
+  onSave: (status: DiscrepancyStatus, note?: string) => SaveResult;
   typeLabel: string;
   categoryLabel: string;
 }) {

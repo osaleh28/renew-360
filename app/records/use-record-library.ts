@@ -45,6 +45,8 @@ export function useDiscrepancyReviews(patientId?: string) {
   function saveReview(id: string, status: DiscrepancyStatus, note?: string, now = Date.now()) {
     if (!key || !patientId) return "unavailable" as const;
     const nextNote = (note ?? reviews[id]?.note ?? "").trim().slice(0, maxDiscrepancyNoteLength);
+    // A discrepancy is only resolved once the patient records who confirmed it.
+    if (status === "resolved-confirmed" && !nextNote) return "needs-note" as const;
     return saveHealthInformationSnapshot(key, {
       version: 1, patientId,
       reviews: { ...reviews, [id]: { status, updatedAt: now, ...(nextNote && { note: nextNote }) } },
