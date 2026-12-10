@@ -20,7 +20,6 @@ export const navigationGroups = [
     items: [
       { view: "visit-prep", href: "/visit-prep", title: "Doctor Visit Prep" },
       { view: "medbridge", href: "/medbridge", title: "Health Passport" },
-      { view: "records-request", href: "/records-request", title: "Records Request" },
     ],
   },
   {

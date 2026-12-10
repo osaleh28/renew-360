@@ -469,12 +469,12 @@ function findTransitionNeeds(records: readonly AnalyzedRecord[], medications: re
   if (!latestLabDate || (latestDate && (daysApart(latestLabDate, latestDate) ?? 0) > 365)) {
     needs.push({ id: "labs", priority: "medium", title: latestLabDate ? "No lab results from the past year" : "No lab results in your records",
       detail: "Recent lab results help a new clinician pick up your care without repeating tests.",
-      action: { label: "Request your records", href: "/records-request" } });
+      action: { label: "Add it to your visit questions", href: "/visit-prep" } });
   }
   if (!records.some(({ title, name }) => /\b(?:release|discharge)\b/i.test(title + " " + name))) {
     needs.push({ id: "release-summary", priority: "medium", title: "No release or discharge summary uploaded",
       detail: "A release summary usually lists your medicines and follow-up plan at the time you left.",
-      action: { label: "Request your records", href: "/records-request" } });
+      action: { label: "Upload it in My Documents", href: "/handoff-intelligence" } });
   }
   return needs;
 }

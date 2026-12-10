@@ -106,7 +106,7 @@ export function askRenew(question: string, analysis: RecordAnalysis | undefined)
   });
   if (lab || /\b(?:lab|labs|results?|tests?|blood work|vitals?)\b/.test(text)) {
     const list = lab ? [lab] : labTrends;
-    if (!list.length) return answer(["I did not find lab results or vital signs in your records."], [], [{ label: "Request your records", href: "/records-request" }]);
+    if (!list.length) return answer(["I did not find lab results or vital signs in your records."], [], [{ label: "Upload more records", href: "/handoff-intelligence" }]);
     const lines = list.map((trend) => {
       const latest = trend.results.at(-1)!;
       const flag = latest.status === "high" || latest.status === "low" ? ` (${latest.status}${trend.typicalRange ? `; typical ${trend.typicalRange}` : ""})` : "";

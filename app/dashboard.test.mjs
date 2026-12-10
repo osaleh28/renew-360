@@ -114,7 +114,7 @@ test("Home leads with the RENEW Health identity, an empty-records start, and qui
 });
 
 test("both navigation layouts group every page under the same destinations", () => {
-  const groups = ["/", "/handoff-intelligence", "/discrepancies", "/my-health", "/journey", "/visit-prep", "/medbridge", "/records-request",
+  const groups = ["/", "/handoff-intelligence", "/discrepancies", "/my-health", "/journey", "/visit-prep", "/medbridge",
     "/reentry-plan", "/whats-missing", "/careroute", "/ask"];
   const views = ["dashboard", "handoff-intelligence", "careroute", "medbridge", "discrepancies", "ask", "medsafe", "navigator", "patient-profile"];
   for (const view of views) {

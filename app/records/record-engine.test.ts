@@ -3,7 +3,6 @@ import test from "node:test";
 import { askRenew } from "../../src/lib/ask-renew.ts";
 import { analyzeRecords } from "../../src/lib/record-analysis.ts";
 import { buildPassportHtml, buildPassportSections } from "../medbridge/passport-data.ts";
-import { buildRequestLetter, recordTypes, type RecordType } from "../records-request/records-request-data.ts";
 import { buildVisitQuestions, emptyVisitPreparation, readVisitPreparation } from "../visit-prep/visit-prep-data.ts";
 import {
   addLibraryDocuments, emptyLibrary, getDiscrepancyStatus, maxLibraryCharacters, readDiscrepancyReviews, readRecordLibrary,
@@ -78,17 +77,6 @@ test("visit questions skip resolved discrepancies and keep the patient's own que
   const resolved: DiscrepancyReviews = { [first.id]: { status: "resolved-confirmed", updatedAt: 1 } };
   assert.ok(!buildVisitQuestions(analysis, resolved, preparation).some(({ topic }) => topic === first.title));
   assert.equal(readVisitPreparation(JSON.stringify({ ...preparation, appointment: { date: "tomorrow" } }), patientId).appointment.date, undefined);
-});
-
-test("the records request letter cites the patient's right of access and the requested scope", () => {
-  const type = Object.keys(recordTypes)[0] as RecordType;
-  const letter = buildRequestLetter({ facility: "Fictional Facility Medical Unit", recordTypes: [type], dateFrom: "2024-01-01", delivery: "pickup" },
-    { name: "Marcus Example" }, "2026-12-10");
-  assert.match(letter, /Fictional Facility Medical Unit/);
-  assert.match(letter, /45 CFR 164\.524/);
-  assert.match(letter, /30 days/);
-  assert.match(letter, /to the present/);
-  assert.match(letter, /Marcus Example/);
 });
 
 test("Ask RENEW answers only from records, cites sources, and admits what it cannot find", () => {
