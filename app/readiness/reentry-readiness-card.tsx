@@ -9,6 +9,8 @@ import {
   readHealthInformationSnapshot, saveHealthInformationSnapshot, subscribeToHealthInformationStorage, useDemoResetVersion,
 } from "../components/use-health-information-storage";
 import { useFindingReviews } from "../handoff-intelligence/use-finding-reviews";
+import { getDiscrepancyStatus, isResolvedDiscrepancy } from "../records/record-library";
+import { useDiscrepancyReviews, useRecordAnalysis } from "../records/use-record-library";
 import { useSavedComparison } from "../handoff-intelligence/use-saved-comparison";
 import { getReentryReadiness, readinessStorageKey, readManualReadiness, type ManualReadinessItem } from "./reentry-readiness";
 
@@ -44,9 +46,15 @@ export function ReentryReadinessCard({ patient }: { patient: Pick<Patient, "pati
   const resetVersion = useDemoResetVersion();
   const manual = useMemo(() => readManualReadiness(raw, patient.patientId), [raw, patient.patientId]);
   const [feedback, setFeedback] = useState("");
+  const analysis = useRecordAnalysis(patient.patientId);
+  const { reviews: discrepancyReviews } = useDiscrepancyReviews(patient.patientId);
   const readiness = useMemo(() => getReentryReadiness({
     comparison, reviews, navigation, manual, daysLeft: { ...reported, ...medsafe },
-  }), [comparison, reviews, navigation, manual, reported, medsafe]);
+    library: analysis && {
+      discrepancies: analysis.discrepancies,
+      isResolved: (id) => isResolvedDiscrepancy(getDiscrepancyStatus(discrepancyReviews, id)),
+    },
+  }), [comparison, reviews, navigation, manual, reported, medsafe, analysis, discrepancyReviews]);
   const percent = Math.round(readiness.completed / readiness.total * 100);
 
   function toggle(item: ManualReadinessItem, done: boolean) {

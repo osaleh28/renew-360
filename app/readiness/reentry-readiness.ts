@@ -79,7 +79,28 @@ function highRiskTitle(finding: SavedFinding) {
   return `${subject}: ${finding.description.replace(/\.$/, "")}`;
 }
 
-export function getReentryReadiness({ comparison, reviews, navigation, daysLeft, manual }: {
+/** Discrepancies from the patient's record library, with whether each was resolved with professional confirmation. */
+export type LibraryReconciliation = {
+  discrepancies: readonly { id: string; category: "medications" | "diagnoses" | "allergies" | "labs" | "follow-up"; priority: string; title: string }[];
+  isResolved: (id: string) => boolean;
+};
+
+const discrepanciesHref = "/discrepancies";
+
+function libraryReconciliation(id: string, label: string, noun: string, category: LibraryReconciliation["discrepancies"][number]["category"],
+  library: LibraryReconciliation): ReadinessItem {
+  const list = library.discrepancies.filter((discrepancy) => discrepancy.category === category);
+  const resolved = list.filter(({ id: discrepancyId }) => library.isResolved(discrepancyId)).length;
+  if (!list.length) return { id, label, done: true, basis: "From your records", detail: `No ${noun} discrepancies in your records.` };
+  return {
+    id, label, done: resolved === list.length, basis: resolved === list.length ? "From your records" : "Not yet", href: discrepanciesHref,
+    detail: `${resolved} of ${list.length} ${noun} ${list.length === 1 ? "discrepancy" : "discrepancies"} resolved with professional confirmation.`,
+  };
+}
+
+export function getReentryReadiness({ comparison, reviews, navigation, daysLeft, manual, library }: {
+  /** When the patient has a record library, it replaces the single saved comparison. */
+  library?: LibraryReconciliation;
   comparison?: ComparisonSnapshot;
   reviews: FindingReviews;
   navigation?: CareNavigation;
@@ -98,9 +119,15 @@ export function getReentryReadiness({ comparison, reviews, navigation, daysLeft,
       detail: automatic?.detail ?? "Check this when it is done." };
 
   const items: ReadinessItem[] = [
-    reconciliation("medications", "Medication differences resolved", "medication", "medications", comparison, reviews),
-    reconciliation("allergies", "Allergy records agree", "allergy", "allergies", comparison, reviews),
-    reconciliation("conditions", "Diagnoses match across records", "diagnosis", "conditions", comparison, reviews),
+    ...(library ? [
+      libraryReconciliation("medications", "Medication differences resolved", "medication", "medications", library),
+      libraryReconciliation("allergies", "Allergy records agree", "allergy", "allergies", library),
+      libraryReconciliation("conditions", "Diagnoses match across records", "diagnosis", "diagnoses", library),
+    ] : [
+      reconciliation("medications", "Medication differences resolved", "medication", "medications", comparison, reviews),
+      reconciliation("allergies", "Allergy records agree", "allergy", "allergies", comparison, reviews),
+      reconciliation("conditions", "Diagnoses match across records", "diagnosis", "conditions", comparison, reviews),
+    ]),
     {
       id: "supply", label: "Medication supply checked", href: careRouteHref,
       done: supplies.length > 0 && lowSupply.length === 0,
@@ -122,7 +149,13 @@ export function getReentryReadiness({ comparison, reviews, navigation, daysLeft,
   ];
 
   const highRisk: HighRiskItem[] = [];
-  if (comparison) {
+  if (library) {
+    for (const discrepancy of library.discrepancies) {
+      if (discrepancy.priority === "high" && !library.isResolved(discrepancy.id)) {
+        highRisk.push({ id: discrepancy.id, title: discrepancy.title, href: `${discrepanciesHref}#${discrepancy.id}` });
+      }
+    }
+  } else if (comparison) {
     comparison.findings.forEach((finding, index) => {
       const status = getFindingReviewStatus(reviews, findingReviewId(comparison, finding));
       if (getFindingPriority(finding) !== "high" || isResolvedReview(status)) return;

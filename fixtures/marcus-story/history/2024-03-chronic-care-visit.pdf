@@ -12,7 +12,7 @@ endobj
 << /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>
 endobj
 5 0 obj
-<< /Length 794 >>
+<< /Length 1068 >>
 stream
 BT
 /F1 16 Tf
@@ -26,37 +26,49 @@ BT
 (Date of service: March 14, 2024) Tj
 /F1 10 Tf
 1 0 0 1 72 677 Tm
+(Provider: Dr. Alan Brooks, Facility Medical Unit) Tj
+/F1 10 Tf
+1 0 0 1 72 658 Tm
 () Tj
 /F1 11 Tf
-1 0 0 1 72 658 Tm
+1 0 0 1 72 639 Tm
 (Diagnoses:) Tj
 /F1 11 Tf
-1 0 0 1 72 638 Tm
+1 0 0 1 72 619 Tm
 (- Hypertension) Tj
 /F1 11 Tf
-1 0 0 1 72 618 Tm
+1 0 0 1 72 599 Tm
 (- Type 2 diabetes) Tj
 /F1 11 Tf
-1 0 0 1 72 598 Tm
+1 0 0 1 72 579 Tm
 (- Opioid use disorder) Tj
 /F1 11 Tf
-1 0 0 1 72 578 Tm
+1 0 0 1 72 559 Tm
 (Current Medications:) Tj
 /F1 11 Tf
-1 0 0 1 72 558 Tm
+1 0 0 1 72 539 Tm
 (- Buprenorphine-naloxone 8 mg/2 mg once daily) Tj
 /F1 11 Tf
-1 0 0 1 72 538 Tm
+1 0 0 1 72 519 Tm
 (- Lisinopril 10 mg once daily) Tj
 /F1 11 Tf
-1 0 0 1 72 518 Tm
+1 0 0 1 72 499 Tm
 (- Metformin 500 mg twice daily) Tj
 /F1 11 Tf
-1 0 0 1 72 498 Tm
+1 0 0 1 72 479 Tm
 (Vital Signs:) Tj
 /F1 11 Tf
-1 0 0 1 72 478 Tm
+1 0 0 1 72 459 Tm
 (- BP 152/94) Tj
+/F1 11 Tf
+1 0 0 1 72 439 Tm
+(Plan:) Tj
+/F1 11 Tf
+1 0 0 1 72 419 Tm
+(- Start lisinopril 10 mg daily for blood pressure) Tj
+/F1 11 Tf
+1 0 0 1 72 399 Tm
+(- Recheck blood pressure in 3 months) Tj
 ET
 endstream
 endobj
@@ -71,5 +83,5 @@ xref
 trailer
 << /Size 6 /Root 1 0 R >>
 startxref
-1183
+1458
 %%EOF

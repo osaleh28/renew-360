@@ -244,11 +244,9 @@ function addTo<K>(map: Map<K, CheckEvidence[]>, key: K, evidence: CheckEvidence)
   map.set(key, list);
 }
 
-export function runSafetyChecks(first: CheckDocument, second: CheckDocument) {
-  const documents = [first, second] as const;
-  const medications = documents.map(medicationsOf);
-  const labs = documents.map((document) => document.sections ? extractLabResults(document.id, document.sections) : []);
-
+/** Applies the care-gap rules to any number of records. "Gap" means nothing in these records showed what the rule looks for. */
+export function evaluateCareRules(documents: readonly CheckDocument[], medications = documents.map(medicationsOf),
+  labs = documents.map((document) => document.sections ? extractLabResults(document.id, document.sections) : [])) {
   const context: RuleContext = {
     conditions: new Map(), medicationClasses: new Map(), medications: new Map(),
     labs: labs.flat(), followUp: "", text: "",
@@ -267,11 +265,8 @@ export function runSafetyChecks(first: CheckDocument, second: CheckDocument) {
     }
   }
 
-  const checks: SafetyCheck[] = [
-    ...duplicateTherapy(first, medications[0]),
-    ...duplicateTherapy(second, medications[1]),
-    ...resultsNotCarriedForward(documents, labs),
-  ];
+  const scope = documents.length === 2 ? "either record" : "your records";
+  const gaps: SafetyCheck[] = [];
   const rules: RuleResult[] = [];
   for (const rule of careRules) {
     const trigger = rule.appliesTo(context);
@@ -283,15 +278,41 @@ export function runSafetyChecks(first: CheckDocument, second: CheckDocument) {
       rules.push({ ruleId: rule.id, name: rule.name, status: "found", summary: `Found ${rule.lookedFor}.` });
       continue;
     }
-    rules.push({ ruleId: rule.id, name: rule.name, status: "gap", summary: `No ${rule.lookedFor} found in either record.` });
-    checks.push({
+    rules.push({ ruleId: rule.id, name: rule.name, status: "gap", summary: `No ${rule.lookedFor} found in ${scope}.` });
+    gaps.push({
       kind: "care-gap", ruleId: rule.id, priority: rule.priority,
       title: rule.gapTitle,
-      detail: `Your records mention ${trigger.label.replace(/^[-*•]\s*/, "")}, but neither record shows ${rule.lookedFor}. ${rule.why} ` +
+      detail: `Your records mention ${trigger.label.replace(/^[-*•]\s*/, "")}, but ${documents.length === 2 ? "neither record shows" : "none of them show"} ${rule.lookedFor}. ${rule.why} ` +
         "This may simply be missing from these documents. Ask your care team.",
       evidence: trigger.evidence.slice(0, 2),
     });
   }
+  return { gaps, rules };
+}
+
+/** Duplicate therapy found within each record, without repeating the same pair from several records. */
+export function findDuplicateTherapy(documents: readonly CheckDocument[]) {
+  const seen = new Set<string>();
+  return documents.flatMap((document) => duplicateTherapy(document, medicationsOf(document))).filter((check) => {
+    const key = check.ruleId + check.title + check.detail.replace(/^.*? lists /, "");
+    if (seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  });
+}
+
+export function runSafetyChecks(first: CheckDocument, second: CheckDocument) {
+  const documents = [first, second] as const;
+  const medications = documents.map(medicationsOf);
+  const labs = documents.map((document) => document.sections ? extractLabResults(document.id, document.sections) : []);
+  const { gaps, rules } = evaluateCareRules(documents, medications, labs);
+
+  const checks: SafetyCheck[] = [
+    ...duplicateTherapy(first, medications[0]),
+    ...duplicateTherapy(second, medications[1]),
+    ...resultsNotCarriedForward(documents, labs),
+    ...gaps,
+  ];
   const rank = { high: 0, medium: 1 };
   checks.sort((a, b) => rank[a.priority] - rank[b.priority]);
   return { checks, rules, labs: labs.flat(), version: careRulesVersion };

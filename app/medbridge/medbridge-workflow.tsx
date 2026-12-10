@@ -11,6 +11,7 @@ import {
   type AppointmentPreparation, type HealthSummaryData, type HandoffTaskId,
 } from "./medbridge-data.ts";
 import { HealthInformationSummary } from "./health-information-summary.tsx";
+import { PassportRecords } from "./passport-records.tsx";
 
 const sectionClass = "space-y-3 rounded-2xl border border-slate-200 bg-surface p-5 sm:p-8";
 const linkClass = "inline-flex min-h-11 items-center rounded-sm py-2 text-sm font-semibold text-teal-800 underline underline-offset-2";
@@ -173,7 +174,7 @@ export function MedBridgeWorkflow({ patient }: { patient?: Patient }) {
     <article className="health-summary max-w-4xl space-y-6">
       <header className="space-y-2">
         <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
-          <h1 className="text-3xl font-bold tracking-tight text-navy sm:text-4xl">My Health Summary</h1>
+          <h1 className="text-3xl font-bold tracking-tight text-navy sm:text-4xl">My Health Passport</h1>
           {patient && <a data-summary-screen-only href="#print-health-summary" className={linkClass}>Go to print options</a>}
         </div>
         <p className="text-sm text-slate-700">Reported information and document findings require human verification.</p>
@@ -182,8 +183,10 @@ export function MedBridgeWorkflow({ patient }: { patient?: Patient }) {
       </header>
       {patient ? (
         <>
+          <PassportRecords patient={patient} data={data} />
           <section aria-labelledby="health-information-heading" className="space-y-3">
             <h2 id="health-information-heading" className="text-2xl font-bold text-navy">My Health Information</h2>
+            <p className="text-sm text-slate-700">What you entered yourself. It is patient-reported and has not been checked against your records.</p>
             {data ? <HealthInformationSummary data={data} /> :
               <p role="status" className="text-sm text-slate-700">Loading saved health information from this browser…</p>}
           </section>

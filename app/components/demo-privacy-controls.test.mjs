@@ -145,7 +145,8 @@ test("the upload notice describes fictional data, local storage, and production 
   const html = render();
   assert.match(html, /id="upload-privacy"/);
   assert.doesNotMatch(html, /fictional|demonstration|synthetic/i);
-  assert.match(html, /can stay saved in this browser/);
+  assert.match(html, /is saved in this browser/);
+  assert.match(html, /Original files stay in browser memory/);
   assert.match(html, /AI enhancement is not available on this site/);
   assert.doesNotMatch(html, /OpenAI/);
   process.env.NODE_ENV = "development";

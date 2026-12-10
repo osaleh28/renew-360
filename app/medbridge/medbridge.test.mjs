@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
 import { registerHooks } from "node:module";
 import test from "node:test";
 import { createElement } from "react";
@@ -18,13 +19,25 @@ import {
 const component = new URL("./medbridge-workflow.tsx", import.meta.url);
 const healthInformation = new URL("./health-information-summary.tsx", import.meta.url);
 const legacyRoute = new URL("../continuity-passport/page.tsx", import.meta.url);
+const appRoot = new URL("../", import.meta.url);
+const projectRoot = new URL("../../", import.meta.url);
 const hook = registerHooks({
   resolve(specifier, context, nextResolve) {
-    return nextResolve(context.parentURL === legacyRoute.href && specifier === "next/navigation"
-      ? "next/navigation.js" : specifier, context);
+    if (context.parentURL === legacyRoute.href && specifier === "next/navigation") return nextResolve("next/navigation.js", context);
+    if (context.parentURL?.startsWith(appRoot.href) && !context.parentURL.includes("/node_modules/")) {
+      if (specifier === "next/link") return nextResolve("next/link.js", context);
+      const alias = specifier.startsWith("@/");
+      if (alias || specifier.startsWith("./") || specifier.startsWith("../")) {
+        const target = alias ? new URL(specifier.slice(2), projectRoot) : new URL(specifier, context.parentURL);
+        const source = [target.href, target.href + ".ts", target.href + ".tsx"]
+          .find((href) => /\.tsx?$/.test(href) && existsSync(fileURLToPath(href)));
+        if (source) return nextResolve(source, context);
+      }
+    }
+    return nextResolve(specifier, context);
   },
   load(url, context, nextLoad) {
-    if (![component.href, healthInformation.href, legacyRoute.href].includes(url)) return nextLoad(url, context);
+    if (!url.startsWith(appRoot.href) || !url.endsWith(".tsx")) return nextLoad(url, context);
     const { outputText: source } = ts.transpileModule(readFileSync(new URL(url), "utf8"), {
       compilerOptions: { jsx: ts.JsxEmit.ReactJSX, module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022 },
     });
@@ -89,7 +102,7 @@ test("initially displays five unchecked preparation tasks, progress, and working
   assert.match(html, /Clinic or provider name \(optional\)/);
   assert.match(html, /Questions and preparation notes \(optional\)/);
   assert.match(html, /do not book or confirm an appointment/);
-  assert.match(html, /My Health Summary[\s\S]*My Health Information[\s\S]*Prepare for My Appointment[\s\S]*Print My Health Summary/);
+  assert.match(html, /My Health Passport[\s\S]*My Health Information[\s\S]*Prepare for My Appointment[\s\S]*Print My Health Summary/);
   assert.match(html, /<button[^>]*disabled[^>]*>Print \/ Save as PDF/);
   assert.doesNotMatch(html, /demonstration data|Not for clinical use/i);
   assert.match(html, /Reported information and document findings require human verification/);

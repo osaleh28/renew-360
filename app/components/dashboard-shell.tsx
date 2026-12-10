@@ -1,19 +1,14 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
-import { primarySections } from "../dashboard-content";
+import { navigationGroups, navigationItems, type NavigationView } from "../dashboard-content";
 import { BrandLogo } from "./brand-logo";
 import { ClearDemoDataButton, DemoDataBoundary } from "./demo-privacy-controls";
 
-const [dashboard, comparison, careRoute, healthPassport] = primarySections;
-
 const viewTitles = {
-  dashboard: dashboard.title,
+  ...Object.fromEntries(navigationItems.map(({ view, title }) => [view, title])) as Record<NavigationView, string>,
   "patient-profile": "Patient Profile",
-  "handoff-intelligence": comparison.title,
   medsafe: "MedSafe",
-  careroute: careRoute.title,
   navigator: "RENEW Navigator",
-  medbridge: healthPassport.title,
 };
 
 type DashboardView = keyof typeof viewTitles;
@@ -47,9 +42,14 @@ function NavigationLink({ href, current = false, children }: {
 
 function DashboardNavigation({ view }: { view: DashboardView }) {
   return (
-    <nav aria-label="Main navigation" className="grid gap-1">
-      {primarySections.map(({ href, view: step, title }) => (
-        <NavigationLink key={href} href={href} current={view === step}>{title}</NavigationLink>
+    <nav aria-label="Main navigation" className="grid gap-4">
+      {navigationGroups.map(({ label, items }, index) => (
+        <div key={label ?? index} className="grid gap-1">
+          {label && <p className="px-3.5 pb-1 text-[0.68rem] font-bold tracking-[0.18em] text-slate-500 uppercase">{label}</p>}
+          {items.map(({ href, view: step, title }) => (
+            <NavigationLink key={href} href={href} current={view === step}>{title}</NavigationLink>
+          ))}
+        </div>
       ))}
     </nav>
   );
@@ -121,6 +121,10 @@ export function DashboardShell({
         >
           <DemoDataBoundary>{children}</DemoDataBoundary>
         </main>
+        <footer data-dashboard-chrome className="mx-auto max-w-7xl px-4 pb-8 text-xs text-slate-500 sm:px-7 lg:px-10">
+          RENEW Health is a demonstration, not a clinically validated or production-ready system. The sample patient and
+          sample records are fictional. Always confirm medical information with a healthcare professional.
+        </footer>
       </div>
     </div>
   );

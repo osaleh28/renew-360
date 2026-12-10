@@ -12,7 +12,7 @@ endobj
 << /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>
 endobj
 5 0 obj
-<< /Length 855 >>
+<< /Length 1242 >>
 stream
 BT
 /F1 16 Tf
@@ -41,25 +41,46 @@ BT
 (- Type 2 diabetes) Tj
 /F1 11 Tf
 1 0 0 1 72 578 Tm
-(Current Medications:) Tj
+(Past Surgical History:) Tj
 /F1 11 Tf
 1 0 0 1 72 558 Tm
-(- Buprenorphine-naloxone 8 mg/2 mg once daily) Tj
+(- Appendectomy \(2009\)) Tj
 /F1 11 Tf
 1 0 0 1 72 538 Tm
-(- Metformin 500 mg twice daily) Tj
+(Current Medications:) Tj
 /F1 11 Tf
 1 0 0 1 72 518 Tm
-(Drug Allergies:) Tj
+(- Buprenorphine-naloxone 8 mg/2 mg once daily) Tj
 /F1 11 Tf
 1 0 0 1 72 498 Tm
-(- Penicillin \(hives\)) Tj
+(- Metformin 500 mg twice daily) Tj
 /F1 11 Tf
 1 0 0 1 72 478 Tm
-(Vital Signs:) Tj
+(Drug Allergies:) Tj
 /F1 11 Tf
 1 0 0 1 72 458 Tm
+(- Penicillin \(hives\)) Tj
+/F1 11 Tf
+1 0 0 1 72 438 Tm
+(Vital Signs:) Tj
+/F1 11 Tf
+1 0 0 1 72 418 Tm
 (- BP 158/96) Tj
+/F1 11 Tf
+1 0 0 1 72 398 Tm
+(Laboratory Results:) Tj
+/F1 11 Tf
+1 0 0 1 72 378 Tm
+(- Hemoglobin A1c 7.4% \(H\)) Tj
+/F1 11 Tf
+1 0 0 1 72 358 Tm
+(Immunizations:) Tj
+/F1 11 Tf
+1 0 0 1 72 338 Tm
+(- Tdap \(2019\)) Tj
+/F1 11 Tf
+1 0 0 1 72 318 Tm
+(- Hepatitis B series complete) Tj
 ET
 endstream
 endobj
@@ -74,5 +95,5 @@ xref
 trailer
 << /Size 6 /Root 1 0 R >>
 startxref
-1244
+1632
 %%EOF

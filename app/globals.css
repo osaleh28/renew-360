@@ -223,6 +223,30 @@ img[src*="google-maps-attribution"] {
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
   }
+
+  /* Printable pages (visit preparation, records requests): only the sheet prints. */
+  body:has(.print-sheet) [data-dashboard-chrome],
+  body:has(.print-sheet) main > div > :not(.print-sheet),
+  .print-sheet [data-print-hide] {
+    display: none !important;
+  }
+
+  body:has(.print-sheet) main {
+    max-width: none;
+    padding: 0;
+  }
+
+  .print-sheet,
+  .print-sheet * {
+    color: #000 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    border-color: #999 !important;
+  }
+
+  .print-sheet [data-print-only] {
+    display: block !important;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

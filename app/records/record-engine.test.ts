@@ -1,0 +1,135 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import { askRenew } from "../../src/lib/ask-renew.ts";
+import { analyzeRecords } from "../../src/lib/record-analysis.ts";
+import { buildPassportHtml, buildPassportSections } from "../medbridge/passport-data.ts";
+import { buildRequestLetter, recordTypes, type RecordType } from "../records-request/records-request-data.ts";
+import { buildVisitQuestions, emptyVisitPreparation, readVisitPreparation } from "../visit-prep/visit-prep-data.ts";
+import {
+  addLibraryDocuments, emptyLibrary, getDiscrepancyStatus, maxLibraryCharacters, readDiscrepancyReviews, readRecordLibrary,
+  removeLibraryDocument, sampleLibraryDocuments, updateLibraryDocument, type DiscrepancyReviews,
+} from "./record-library.ts";
+
+const patientId = "DEMO-001";
+const sample = sampleLibraryDocuments(1000);
+const analysis = analyzeRecords(sample);
+
+test("the sample patient's records produce the conflicts the demo depends on", () => {
+  assert.equal(analysis.records.length, 6);
+  const titles = analysis.discrepancies.map(({ title }) => title.toLowerCase()).join("\n");
+  assert.match(titles, /buprenorphine/);
+  assert.match(titles, /penicillin|allerg/);
+  const high = analysis.discrepancies.filter(({ priority }) => priority === "high");
+  assert.ok(high.length >= 3, `expected several high-priority items, got ${high.length}`);
+  for (const discrepancy of analysis.discrepancies) {
+    assert.ok(discrepancy.id.startsWith("disc-"));
+    assert.ok(discrepancy.sources.length > 0, discrepancy.title);
+    assert.ok(discrepancy.explanation && discrepancy.whyItMatters && discrepancy.questions.length, discrepancy.title);
+  }
+  assert.equal(new Set(analysis.discrepancies.map(({ id }) => id)).size, analysis.discrepancies.length);
+  const a1c = analysis.labTrends.find(({ lab }) => lab === "hba1c");
+  assert.ok(a1c && a1c.results.length >= 2);
+  assert.ok(analysis.careGaps.length > 0);
+});
+
+test("analysis is stable: the same records give the same discrepancy ids", () => {
+  const again = analyzeRecords([...sample].reverse());
+  assert.deepEqual(again.discrepancies.map(({ id }) => id).sort(), analysis.discrepancies.map(({ id }) => id).sort());
+});
+
+test("the record library validates stored data, replaces by id, and refuses oversized saves", () => {
+  const library = addLibraryDocuments(emptyLibrary(patientId), sample)!;
+  assert.equal(library.documents.length, 6);
+  assert.equal(addLibraryDocuments(library, sample)!.documents.length, 6);
+  const reupload = { ...sample[0], id: "upload-0000abcd", source: "upload" as const };
+  assert.equal(addLibraryDocuments(library, [reupload])!.documents.length, 6);
+  const round = readRecordLibrary(JSON.stringify(library), patientId);
+  assert.deepEqual(round, library);
+  assert.equal(readRecordLibrary(JSON.stringify(library), "OTHER").documents.length, 0);
+  assert.equal(readRecordLibrary("not json", patientId).documents.length, 0);
+  const tampered = { ...library, documents: [...library.documents, { id: "x", name: "x", source: "server", addedAt: 1, sections: [] }] };
+  assert.equal(readRecordLibrary(JSON.stringify(tampered), patientId).documents.length, 6);
+  assert.equal(removeLibraryDocument(library, sample[0].id).documents.length, 5);
+  const dated = updateLibraryDocument(library, sample[0].id, { date: "2024-01-02", period: "before" });
+  assert.equal(dated.documents[0].date, "2024-01-02");
+  assert.equal(updateLibraryDocument(dated, sample[0].id, { date: undefined }).documents[0].date, undefined);
+  const huge = { ...sample[0], id: "huge", sections: [{ text: "x".repeat(maxLibraryCharacters) }] };
+  assert.equal(addLibraryDocuments(library, [huge]), undefined);
+});
+
+test("discrepancy reviews ignore unknown statuses and default to open", () => {
+  const raw = JSON.stringify({ version: 1, patientId, reviews: {
+    "disc-0123456789abcdef": { status: "resolved-confirmed", updatedAt: 1 },
+    "disc-fedcba9876543210": { status: "deleted", updatedAt: 1 },
+    "not-an-id": { status: "discussed", updatedAt: 1 },
+  } });
+  const reviews = readDiscrepancyReviews(raw, patientId);
+  assert.equal(getDiscrepancyStatus(reviews, "disc-0123456789abcdef"), "resolved-confirmed");
+  assert.equal(getDiscrepancyStatus(reviews, "disc-fedcba9876543210"), "open");
+  assert.deepEqual(Object.keys(reviews), ["disc-0123456789abcdef"]);
+  assert.equal(getDiscrepancyStatus(reviews, "missing"), "open");
+});
+
+test("visit questions skip resolved discrepancies and keep the patient's own questions", () => {
+  const preparation = { ...emptyVisitPreparation(patientId), custom: [{ id: "mine", text: "Can I get a 90-day supply?" }] };
+  const all = buildVisitQuestions(analysis, {}, preparation);
+  assert.ok(all.some(({ id }) => id === "mine" || id.endsWith("mine")));
+  const first = analysis.discrepancies[0];
+  const resolved: DiscrepancyReviews = { [first.id]: { status: "resolved-confirmed", updatedAt: 1 } };
+  assert.ok(!buildVisitQuestions(analysis, resolved, preparation).some(({ topic }) => topic === first.title));
+  assert.equal(readVisitPreparation(JSON.stringify({ ...preparation, appointment: { date: "tomorrow" } }), patientId).appointment.date, undefined);
+});
+
+test("the records request letter cites the patient's right of access and the requested scope", () => {
+  const type = Object.keys(recordTypes)[0] as RecordType;
+  const letter = buildRequestLetter({ facility: "Fictional Facility Medical Unit", recordTypes: [type], dateFrom: "2024-01-01", delivery: "pickup" },
+    { name: "Marcus Example" }, "2026-12-10");
+  assert.match(letter, /Fictional Facility Medical Unit/);
+  assert.match(letter, /45 CFR 164\.524/);
+  assert.match(letter, /30 days/);
+  assert.match(letter, /to the present/);
+  assert.match(letter, /Marcus Example/);
+});
+
+test("Ask RENEW answers only from records, cites sources, and admits what it cannot find", () => {
+  const empty = askRenew("What medications am I taking?", undefined);
+  assert.match(empty.lines.join(" "), /no records/i);
+  assert.equal(empty.sources.length, 0);
+
+  const medications = askRenew("What medications am I taking?", analysis);
+  assert.match(medications.lines.join("\n"), /most recent medication list/);
+  assert.ok(medications.sources.length > 0);
+  assert.ok(medications.uncertainty.length > 0);
+
+  const allergies = askRenew("Do I have any allergies?", analysis);
+  assert.match(allergies.lines.join("\n"), /penicillin/i);
+  assert.match(allergies.uncertainty, /disagree/);
+
+  const unknown = askRenew("Any xylophone lessons scheduled?", analysis);
+  assert.equal(unknown.sources.length, 0);
+  assert.match(unknown.lines.join(" "), /could not find/i);
+
+  for (const question of ["What changed in my records?", "What are my latest lab results?", "When is my next appointment?", "What might be missing from my records?"]) {
+    const answer = askRenew(question, analysis);
+    assert.ok(answer.lines.length > 0, question);
+    assert.ok(answer.uncertainty, question);
+  }
+});
+
+test("the Health Passport separates confirmed, unresolved, and record-only items and escapes its download", () => {
+  const sections = buildPassportSections(analysis, {});
+  const entries = sections.flatMap(({ entries: list }) => list);
+  assert.ok(entries.some(({ verification }) => verification === "unresolved"));
+  assert.ok(!entries.some(({ verification }) => verification === "confirmed"));
+
+  const reviews = Object.fromEntries(analysis.discrepancies.map(({ id }) => [id, { status: "resolved-confirmed" as const, updatedAt: 1 }]));
+  const confirmed = buildPassportSections(analysis, reviews).flatMap(({ entries: list }) => list);
+  assert.ok(confirmed.some(({ verification }) => verification === "confirmed"));
+  assert.ok(!confirmed.some(({ verification }) => verification === "unresolved"));
+
+  const html = buildPassportHtml("<script>alert(1)</script>", sections, [{ title: "Conditions", items: ["Asthma & <b>"] }], "December 10, 2026");
+  assert.doesNotMatch(html, /<script>/);
+  assert.match(html, /&lt;script&gt;/);
+  assert.match(html, /Asthma &amp; &lt;b&gt;/);
+  assert.match(html, /not clinically validated/);
+});

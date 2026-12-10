@@ -11,10 +11,10 @@ import type { DocumentTextSection } from "./document-reading";
 import { DocumentComparison, type ComparisonSelection } from "./document-comparison";
 import { createDocumentComparisonWorkflow, type AnalyzeForComparison } from "./document-comparison-workflow";
 import { DocumentUploadPrivacyNotice } from "./document-upload-privacy-notice";
-import { HealthTimeline } from "./health-timeline";
 import { MedicalDocumentReader } from "./medical-document-reader";
 import { UnifiedMedicalSummary } from "./unified-medical-summary";
 import { useSavedComparison } from "./use-saved-comparison";
+import { addLibraryDocuments, readRecordLibrary, recordLibraryStorageKey } from "../records/record-library";
 
 const MAX_FILE_SIZE_MB = 25;
 const BYTES_PER_MB = 1024 * 1024;
@@ -53,6 +53,15 @@ function formatFileSize(bytes: number) {
 
 function fileKey(file: File) {
   return JSON.stringify([file.name, file.size, file.lastModified]);
+}
+
+/** A stable id from the file name and text, so reading the same file twice does not add it twice. */
+function libraryId(name: string, sections: readonly DocumentTextSection[]) {
+  let hash = 0x811c9dc5;
+  for (const character of name + "\u0000" + sections.map(({ text }) => text).join("\u0000")) {
+    hash = Math.imul(hash ^ character.charCodeAt(0), 0x01000193) >>> 0;
+  }
+  return "upload-" + hash.toString(16).padStart(8, "0");
 }
 
 function addDocuments(current: SelectedDocument[], files: Pick<SelectedDocument, "id" | "file">[]): DocumentSelection {
@@ -94,6 +103,7 @@ export function MedicalDocumentUpload({ demoPatientId }: { demoPatientId?: strin
   const [summaryDocumentId, setSummaryDocumentId] = useState("");
   const [medSafeError, setMedSafeError] = useState<string>();
   const [careRouteError, setCareRouteError] = useState<string>();
+  const [libraryNotice, setLibraryNotice] = useState<string>();
   const [comparison, setComparison] = useState<ComparisonSelection>({
     firstId: "",
     secondId: "",
@@ -162,6 +172,18 @@ export function MedicalDocumentUpload({ demoPatientId }: { demoPatientId?: strin
       ...current,
       documents: current.documents.map((document) => document.id === id ? { ...document, items, sections } : document),
     }));
+    const file = documents.find((document) => document.id === id)?.file;
+    if (!demoPatientId || !file || !sections.some(({ text }) => text.trim())) return;
+    const key = recordLibraryStorageKey(demoPatientId);
+    const raw = readHealthInformationSnapshot(key);
+    const next = addLibraryDocuments(readRecordLibrary(raw, demoPatientId), [{
+      id: libraryId(file.name, sections), name: file.name, source: "upload", addedAt: Date.now(),
+      sections: sections.map(({ text, pageNumber, method }) => ({ text, method, ...(pageNumber ? { pageNumber } : {}) })),
+    }]);
+    const saved = next ? saveHealthInformationSnapshot(key, next, raw, resetVersion) : "too-large";
+    setLibraryNotice(saved === "saved" ? undefined : saved === "too-large"
+      ? `${file.name} was read, but your saved records are full. Remove a record below to make room.`
+      : `${file.name} was read, but could not be saved to your records in this browser.`);
   }
 
   function saveAiAnalysis(id: string, aiAnalysis: AiAnalysisState) {
@@ -171,6 +193,16 @@ export function MedicalDocumentUpload({ demoPatientId }: { demoPatientId?: strin
       ...current,
       documents: current.documents.map((document) => document.id === id ? { ...document, aiAnalysis } : document),
     }));
+  }
+
+  const [readingAll, setReadingAll] = useState(false);
+  async function readAllDocuments() {
+    setReadingAll(true);
+    for (const { id, items } of documents) {
+      if (items) continue;
+      await analyzers.current.get(id)?.(() => {}).catch(() => undefined);
+    }
+    setReadingAll(false);
   }
 
   function changeComparisonSelection(selection: ComparisonSelection) {
@@ -262,7 +294,7 @@ export function MedicalDocumentUpload({ demoPatientId }: { demoPatientId?: strin
       {careRouteError && <p role="alert" className="mt-3 text-sm text-slate-700">{careRouteError}</p>}
       {medSafeError && <p role="alert" className="mt-3 text-sm text-slate-700">{medSafeError}</p>}
 
-      <HealthTimeline documents={comparisonDocuments} getAnalyzer={(id) => analyzers.current.get(id)} />
+      {libraryNotice && <p role="alert" className="mt-3 text-sm text-slate-700">{libraryNotice}</p>}
 
       <div className="mt-6 border-t border-slate-200 pt-5">
         <h3 className="font-semibold text-navy">Selected Documents</h3>
@@ -271,6 +303,12 @@ export function MedicalDocumentUpload({ demoPatientId }: { demoPatientId?: strin
             ? "No files selected yet."
             : `${documents.length} ${documents.length === 1 ? "file" : "files"} selected.`}
         </p>
+        {documents.some(({ items }) => !items) && (
+          <button type="button" onClick={() => void readAllDocuments()} disabled={readingAll}
+            className="mt-3 min-h-11 rounded-lg bg-teal-800 px-4 text-sm font-semibold text-ink enabled:hover:bg-teal-900 disabled:opacity-60">
+            {readingAll ? "Reading documents…" : "Read all and add to my records"}
+          </button>
+        )}
         {documents.length > 0 && (
           <ul className="mt-3 grid gap-2">
             {documents.map(({ id, file, format, items, aiAnalysis }) => (

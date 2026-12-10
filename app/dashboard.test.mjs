@@ -42,8 +42,6 @@ const { default: CareRoutePage } = await import("./careroute/page.tsx");
 const { getNearbySearchMessage, moveResourceOption } = await import("./careroute/nearby-healthcare-search.tsx");
 hook.deregister();
 
-const primaryRoutes = ["/", "/handoff-intelligence", "/careroute", "/medbridge"];
-
 function hrefs(markup) {
   return [...markup.matchAll(/href="([^"]+)"/g)].map(([, href]) => href);
 }
@@ -101,50 +99,40 @@ test("ZIP fallback stays within official category links and empty live results p
   assert.match(getNearbySearchMessage({ status: "unavailable" }), /unavailable.*official directory links/);
 });
 
-test("Dashboard leads with the RENEW Health identity, workflow, and Compare Medical Records action", () => {
+test("Home leads with the RENEW Health identity, an empty-records start, and quick actions", () => {
   const page = renderToStaticMarkup(createElement(Home));
   const main = page.match(/<main\b[\s\S]*?<\/main>/)?.[0];
   assert.ok(main);
-  const journey = main.match(/<ul aria-label="Dashboard actions"[\s\S]*?<\/ul>/)?.[0];
-  assert.ok(journey);
-  assert.deepEqual(hrefs(journey), primaryRoutes.slice(1));
-  assert.match(journey, /Compare Medical Records[\s\S]*CareRoute[\s\S]*Health Passport/);
-  assert.match(journey, /Review possible differences and find healthcare resources\./);
-  assert.match(journey, /Prepare for an appointment and print your health information\./);
   assert.match(main, /<h1[^>]*>RENEW Health<\/h1>/);
-  assert.match(main, /Bridging the gaps between medical records\./);
-  assert.match(main, /Compare\. Verify\. Resolve\./);
-  assert.match(main, /Compare → Verify → Resolve/);
-  assert.ok(main.indexOf(journey) < main.indexOf('id="health-information-heading"'));
-  assert.match(journey, /aria-labelledby="start-comparing"/);
+  assert.match(main, /Reclaim your health\. Rebuild your future\./);
+  assert.match(main, /My records at a glance[\s\S]*href="\/handoff-intelligence"[^>]*>Upload documents[\s\S]*Load sample patient records/);
+  const actions = main.match(/id="home-actions"[\s\S]*?<\/ul>/)?.[0];
+  assert.ok(actions);
+  assert.deepEqual(hrefs(actions), ["/handoff-intelligence", "/discrepancies", "/visit-prep", "/medbridge", "/ask", "/careroute"]);
+  assert.ok(main.indexOf("home-actions") < main.indexOf('id="health-information-heading"'));
+  assert.doesNotMatch(main, /incarcerat/i);
 });
 
-test("both navigation layouts show only the four main destinations", () => {
-  const views = ["dashboard", "handoff-intelligence", "careroute", "medbridge", "medsafe", "navigator", "patient-profile"];
+test("both navigation layouts group every page under the same destinations", () => {
+  const groups = ["/", "/handoff-intelligence", "/discrepancies", "/my-health", "/journey", "/visit-prep", "/medbridge", "/records-request",
+    "/reentry-plan", "/whats-missing", "/careroute", "/ask"];
+  const views = ["dashboard", "handoff-intelligence", "careroute", "medbridge", "discrepancies", "ask", "medsafe", "navigator", "patient-profile"];
   for (const view of views) {
     const page = renderToStaticMarkup(createElement(DashboardShell, { view }));
     const primaryNavs = [...page.matchAll(/<nav aria-label="Main navigation"[\s\S]*?<\/nav>/g)];
     assert.equal(primaryNavs.length, 2);
-    assert.doesNotMatch(page, /aria-label="Additional tools"|href="\/(medsafe|navigator)"/);
+    assert.doesNotMatch(page, /href="\/(medsafe|navigator)"/);
+    assert.match(page, /Demonstration, not clinically validated|demonstration, not a clinically validated/);
     for (const [nav] of primaryNavs) {
-      assert.deepEqual(hrefs(nav), primaryRoutes, view);
-      assert.match(nav, /Dashboard<\/a>[\s\S]*Compare<\/a>[\s\S]*CareRoute<\/a>[\s\S]*Health Passport<\/a>/);
-      const primaryView = ["dashboard", "handoff-intelligence", "careroute", "medbridge"].includes(view);
+      assert.deepEqual(hrefs(nav), groups, view);
+      assert.match(nav, /Home<\/a>[\s\S]*My Records[\s\S]*My Documents<\/a>[\s\S]*Prepare[\s\S]*Health Passport<\/a>[\s\S]*My Plan[\s\S]*Ask RENEW<\/a>/);
+      const primaryView = !["medsafe", "navigator", "patient-profile"].includes(view);
       assert.equal([...nav.matchAll(/aria-current="page"/g)].length, primaryView ? 1 : 0, view);
     }
   }
 });
 
-test("the Dashboard uses neutral placeholders for unavailable comparison status and history", () => {
-  const page = renderToStaticMarkup(createElement(Home));
-  assert.match(page, /Latest Saved Comparison[\s\S]*Compare two records to see saved results here\./);
-  assert.match(page, /Verification<\/dt><dd>Not tracked yet/);
-  assert.match(page, /Resolution<\/dt><dd>Not tracked yet/);
-  assert.match(page, /Comparison history<\/dt><dd>Latest saved comparison only/);
-  assert.doesNotMatch(page, /\d+ (?:verified|resolved|comparisons)\b/i);
-});
-
-test("Dashboard keeps all patient editors and reset without standalone or planned module cards", () => {
+test("Home keeps all patient editors and reset without standalone or planned module cards", () => {
   const page = renderToStaticMarkup(createElement(Home));
   assert.doesNotMatch(page, /Additional Tools|Planned features|Patients directory|Reports|href="\/(medsafe|navigator)"/);
   assert.match(page, /id="health-information-heading"[^>]*>Manage My Information/);
@@ -154,7 +142,8 @@ test("Dashboard keeps all patient editors and reset without standalone or planne
   for (const label of ["Add Condition", "Add Medication", "Add Allergy", "Clear Saved Data"]) {
     assert.ok(page.includes(label), label);
   }
-  assert.doesNotMatch(page, /fictional|synthetic|demonstration|Not for Clinical Use/i);
+  assert.doesNotMatch(page, /synthetic|Not for Clinical Use/i);
+  assert.match(page, /fictional sample patient/);
 });
 
 test("Patient Login renders RENEW branding, the demo-only notice, and responsive layout", () => {
@@ -162,7 +151,7 @@ test("Patient Login renders RENEW branding, the demo-only notice, and responsive
   assert.match(page, /<main[^>]*min-h-dvh/);
   assert.match(page, /md:grid-cols-/);
   assert.match(page, /class="brand-mark" aria-hidden="true"/);
-  assert.match(page, /RENEW Health[\s\S]*Bridging the gaps between medical records\./);
+  assert.match(page, /RENEW Health[\s\S]*Reclaim your health\. Rebuild your future\./);
   assert.match(page, /<h1[^>]*>Welcome back<\/h1>/);
   assert.match(page, /This is a demo environment\. Do not enter or upload real patient information\./);
 });
