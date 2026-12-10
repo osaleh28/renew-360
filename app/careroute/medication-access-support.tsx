@@ -39,7 +39,7 @@ export function MedicationAccessSupportList({ concerns, showRecordDifferences = 
   const records = showRecordDifferences ? concerns.filter((action) => action.source === "medical-record-discrepancy") : [];
   if (!supply.length && !records.length) {
     return <p className="mt-3 text-sm text-slate-700">
-      {showRecordDifferences ? "No medication access concerns are listed from saved MedSafe data." : "No medication supply concerns are listed from saved MedSafe data."}
+      {showRecordDifferences ? "No medication access concerns are listed from saved information." : "No medication supply concerns are listed from saved estimates."}
     </p>;
   }
   return (

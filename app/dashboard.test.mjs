@@ -56,28 +56,22 @@ test("Dashboard leads with the RENEW Health identity, workflow, and Compare Medi
   assert.match(main, /Bridging the gaps between medical records\./);
   assert.match(main, /Compare\. Verify\. Resolve\./);
   assert.match(main, /Compare → Verify → Resolve/);
-  assert.ok(main.indexOf(journey) < main.indexOf('id="additional-tools"'));
-  assert.ok(main.indexOf('id="additional-tools"') < main.indexOf('id="health-information-heading"'));
+  assert.ok(main.indexOf(journey) < main.indexOf('id="health-information-heading"'));
   assert.match(journey, /aria-labelledby="start-comparing"/);
 });
 
-test("both navigation layouts distinguish the four primary destinations from additional tools", () => {
+test("both navigation layouts show only the four main destinations", () => {
   const views = ["dashboard", "handoff-intelligence", "careroute", "medbridge", "medsafe", "navigator", "patient-profile"];
   for (const view of views) {
     const page = renderToStaticMarkup(createElement(DashboardShell, { view }));
     const primaryNavs = [...page.matchAll(/<nav aria-label="Main navigation"[\s\S]*?<\/nav>/g)];
-    const secondaryNavs = [...page.matchAll(/<nav aria-label="Additional tools"[\s\S]*?<\/nav>/g)];
     assert.equal(primaryNavs.length, 2);
-    assert.equal(secondaryNavs.length, 2);
+    assert.doesNotMatch(page, /aria-label="Additional tools"|href="\/(medsafe|navigator)"/);
     for (const [nav] of primaryNavs) {
       assert.deepEqual(hrefs(nav), primaryRoutes, view);
       assert.match(nav, /Dashboard<\/a>[\s\S]*Compare<\/a>[\s\S]*CareRoute<\/a>[\s\S]*Health Passport<\/a>/);
       const primaryView = ["dashboard", "handoff-intelligence", "careroute", "medbridge"].includes(view);
       assert.equal([...nav.matchAll(/aria-current="page"/g)].length, primaryView ? 1 : 0, view);
-    }
-    for (const [nav] of secondaryNavs) {
-      const manageHref = view === "dashboard" ? "#health-information-heading" : "/#health-information-heading";
-      assert.deepEqual(hrefs(nav), ["/medsafe", "/navigator", manageHref], view);
     }
   }
 });
@@ -91,12 +85,10 @@ test("the Dashboard uses neutral placeholders for unavailable comparison status 
   assert.doesNotMatch(page, /\d+ (?:verified|resolved|comparisons)\b/i);
 });
 
-test("supporting links, all patient editors, and the reset control remain reachable", () => {
+test("Dashboard keeps all patient editors and reset without standalone or planned module cards", () => {
   const page = renderToStaticMarkup(createElement(Home));
-  const tools = page.match(/<section id="additional-tools"[\s\S]*?<\/section>/)?.[0];
-  assert.ok(tools);
-  assert.deepEqual(hrefs(tools), ["/medsafe", "/navigator"]);
-  assert.match(tools, /Planned features[\s\S]*Patients directory[\s\S]*Reports/);
+  assert.doesNotMatch(page, /Additional Tools|Planned features|Patients directory|Reports|href="\/(medsafe|navigator)"/);
+  assert.match(page, /id="health-information-heading"[^>]*>Manage My Information/);
   assert.match(page, /href="\/patients\/DEMO-001"[^>]*>View Patient Profile/);
   assert.match(page, /id="healthcare-barriers"/);
   for (const label of ["Add Condition", "Add Medication", "Add Allergy", "Add Barrier", "Clear Demo Data"]) {

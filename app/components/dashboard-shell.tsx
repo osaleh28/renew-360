@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
-import { additionalTools, primarySections, productName } from "../dashboard-content";
+import { primarySections, productName } from "../dashboard-content";
 import { ClearDemoDataButton, DemoDataBoundary } from "./demo-privacy-controls";
 
 const [dashboard, comparison, careRoute, healthPassport] = primarySections;
@@ -46,27 +46,12 @@ function NavigationLink({ href, current = false, children }: {
 }
 
 function DashboardNavigation({ view }: { view: DashboardView }) {
-  const manageHref = view === "dashboard" ? "#health-information-heading" : "/#health-information-heading";
   return (
-    <>
-      <nav aria-label="Main navigation" className="grid gap-1">
-        {primarySections.map(({ href, view: step, title }) => (
-          <NavigationLink key={href} href={href} current={view === step}>{title}</NavigationLink>
-        ))}
-      </nav>
-      <details open={view === "medsafe" || view === "navigator" || view === "patient-profile"}
-        className="mt-4 border-t border-white/15 pt-3">
-        <summary className="min-h-11 cursor-pointer rounded-lg px-3.5 py-3 text-sm font-semibold text-slate-200 hover:bg-white/10">
-          Additional Tools
-        </summary>
-        <nav aria-label="Additional tools" className="grid gap-1">
-          {additionalTools.map(({ href, view: tool, title }) => (
-            <NavigationLink key={href} href={href} current={view === tool}>{title}</NavigationLink>
-          ))}
-          <NavigationLink href={manageHref}>Manage My Information</NavigationLink>
-        </nav>
-      </details>
-    </>
+    <nav aria-label="Main navigation" className="grid gap-1">
+      {primarySections.map(({ href, view: step, title }) => (
+        <NavigationLink key={href} href={href} current={view === step}>{title}</NavigationLink>
+      ))}
+    </nav>
   );
 }
 

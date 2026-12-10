@@ -21,8 +21,3 @@ export const primarySections = [
     description: "Prepare for an appointment and print your health information.",
   },
 ] as const;
-
-export const additionalTools = [
-  { href: "/medsafe", view: "medsafe", title: "MedSafe", description: "Review your medication list and track your reported supply." },
-  { href: "/navigator", view: "navigator", title: "RENEW Navigator", description: "Explore questions about your records, appointments, and healthcare access." },
-] as const;

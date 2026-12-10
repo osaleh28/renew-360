@@ -3,7 +3,7 @@ import { demoPatients } from "@/src/data/demo-patients";
 import { DashboardShell } from "./components/dashboard-shell";
 import { DashboardComparisonOverview } from "./components/dashboard-comparison-overview";
 import { HealthInformation } from "./components/health-information";
-import { additionalTools, primarySections, productName, productTagline } from "./dashboard-content";
+import { primarySections, productName, productTagline } from "./dashboard-content";
 
 const [, comparison, ...nextSteps] = primarySections;
 
@@ -50,26 +50,6 @@ export default function Home() {
           </ul>
         </section>
         <DashboardComparisonOverview patientId={demoPatient?.patientId} />
-        <section id="additional-tools" aria-labelledby="additional-tools-heading" className="scroll-mt-4 border-t border-slate-200 pt-5">
-          <h2 id="additional-tools-heading" className="text-xl font-bold tracking-tight text-navy">Additional Tools</h2>
-          <ul className="mt-3 grid gap-2 sm:grid-cols-2">
-            {additionalTools.map(({ href, title, description }) => (
-              <li key={href} className="min-w-0">
-                <Link href={href} className="group block h-full min-h-11 rounded-lg border border-slate-200 bg-white px-4 py-3 hover:border-teal-600">
-                  <h3 className="font-semibold text-teal-900 group-hover:underline">{title}</h3>
-                  <p className="mt-1 text-sm text-slate-700">{description}</p>
-                </Link>
-              </li>
-            ))}
-          </ul>
-          <details className="mt-2 text-sm text-slate-700">
-            <summary className="min-h-11 w-fit cursor-pointer py-3 font-semibold text-teal-900">Planned features</summary>
-            <ul className="list-disc space-y-1 pb-2 ps-5">
-              <li>Patients directory</li>
-              <li>Reports</li>
-            </ul>
-          </details>
-        </section>
         {demoPatient && <HealthInformation patient={demoPatient} />}
       </div>
     </DashboardShell>

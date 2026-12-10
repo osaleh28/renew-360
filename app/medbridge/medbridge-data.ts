@@ -7,8 +7,8 @@ import { medicationIssuesStorageKey } from "../medsafe/medication-issues.ts";
 import { appointmentReviewQuestions } from "../navigator/navigator-answers.ts";
 
 export const handoffTasks = [
-  { id: "review-medications", label: "Review my medications and possible discrepancies.", href: "/medsafe", link: "Review medications in MedSafe" },
-  { id: "check-supply", label: "Check my remaining medication supply.", href: "/medsafe#medsafe-medications-heading", link: "Check supply in MedSafe" },
+  { id: "review-medications", label: "Review my medications and possible discrepancies.", href: "#health-information-heading", link: "Review my health information" },
+  { id: "check-supply", label: "Check my remaining medication supply.", href: "/medsafe#medsafe-medications-heading", link: "Open medication supply calculator" },
   { id: "review-access", label: "Review healthcare barriers and available resources.", href: "/careroute#careroute-plan-heading", link: "Review barriers and resources in CareRoute" },
   { id: "prepare-questions", label: "Prepare questions for my first healthcare appointment.", href: "#medbridge-appointment", link: "Prepare appointment questions" },
   { id: "review-passport", label: "Review and print My Health Summary.", href: "#print-health-summary", link: "Go to print options" },

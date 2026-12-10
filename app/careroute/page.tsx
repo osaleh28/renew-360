@@ -51,8 +51,8 @@ export default function CareRoutePage() {
           <section aria-labelledby="careroute-medication-access-heading" className="rounded-2xl border border-slate-200 bg-white p-5 sm:p-8">
             <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
               <h2 id="careroute-medication-access-heading" className="text-xl font-bold text-navy sm:text-2xl">Medication Access Support</h2>
-              <Link href="/medsafe" className="inline-flex min-h-11 items-center rounded-sm text-sm font-semibold text-teal-800 hover:underline">
-                View details in MedSafe
+              <Link href="/medsafe#medsafe-medications-heading" className="inline-flex min-h-11 items-center rounded-sm text-sm font-semibold text-teal-800 hover:underline">
+                Medication supply calculator and checklist
               </Link>
             </div>
             {patient ? <MedicationAccessSupport patientId={patient.patientId} medications={patient.medications} />

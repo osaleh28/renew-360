@@ -96,7 +96,10 @@ test("initially displays five unchecked preparation tasks, progress, and working
   assert.match(html, /Fictional demonstration data only/);
   assert.match(html, /Reported information and document findings require human verification/);
   assert.match(html, /class="grid gap-3 sm:grid-cols-2"/);
-  assert.doesNotMatch(html, /href="\/continuity-passport"/);
+  assert.match(html, /href="#health-information-heading"[^>]*>Review my health information/);
+  assert.match(html, /id="health-information-heading"[^>]*>My Health Information/);
+  assert.match(html, /href="\/medsafe#medsafe-medications-heading"[^>]*>Open medication supply calculator/);
+  assert.doesNotMatch(html, /href="\/(continuity-passport|medsafe|navigator)"/);
 });
 
 test("the old Passport route redirects once to the primary health summary", () => {

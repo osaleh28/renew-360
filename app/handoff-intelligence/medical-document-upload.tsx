@@ -136,7 +136,7 @@ export function MedicalDocumentUpload({ demoPatientId }: { demoPatientId?: strin
       try {
         discardMedicationIssuesForDocument(window.localStorage, demoPatientId, id);
       } catch {
-        setMedSafeError("Could not clear the saved MedSafe excerpts for this document.");
+        setMedSafeError("Could not clear the saved medication excerpts for this document.");
       }
       notifyHealthInformationStorageChanged();
     }
@@ -207,7 +207,7 @@ export function MedicalDocumentUpload({ demoPatientId }: { demoPatientId?: strin
           notifyHealthInformationStorageChanged();
           setMedSafeError(undefined);
         } catch {
-          setMedSafeError("Comparison completed. Could not save medication issue excerpts to MedSafe.");
+          setMedSafeError("Comparison completed. Could not save the medication discrepancy excerpts.");
         }
       },
       onError: (error) => setComparison({ firstId, secondId, error }),

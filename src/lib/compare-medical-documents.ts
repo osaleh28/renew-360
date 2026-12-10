@@ -49,18 +49,51 @@ function isComparable(item: ExtractedMedicalItem) {
 }
 
 const strengthPattern = /(?<![\w.])(\d+(?:\.\d+)?|\.\d+)\s*(mcg|μg|mg|g|ml|iu|units?)\b(?:\s*\/\s*(?:(\d+(?:\.\d+)?|\.\d+)\s*)?(ml|mg|g|units?)\b)?/;
-const frequencyPattern = /\b(?:(?:once|twice|three times|four times|\d+ times)[ -]+(?:daily|weekly|(?:a|per) (?:day|week))|every\s+\d+\s+hours?|daily|weekly|nightly|at bedtime|as needed)\b(?:\s+(?:as needed|prn)\b)?/;
+const frequencyPattern = /(?<![\p{L}\p{N}./-])((?:b\.?i\.?d|t\.?i\.?d|q\.?i\.?d|q\.?d|q\.?h\.?s)\.?|q\s*12\s*h\.?|(?:once|twice|(?:two|three|four|\d+) times)[ -]+(?:daily|weekly|(?:a|per) (?:day|week))|every \d+ hours?|daily|weekly|nightly|at bedtime|as needed)(?![\p{L}\p{N}/-])([\s,.]+(?:as needed|prn)\b)?/gu;
+const frequencyAliases: Readonly<Record<string, string>> = {
+  bid: "twice daily",
+  tid: "three times daily",
+  qid: "four times daily",
+  qd: "daily",
+  qhs: "nightly",
+  q12h: "every 12 hours",
+  "every 12 hour": "every 12 hours",
+  "at bedtime": "nightly",
+};
 const routePattern = /\b(?:by mouth|orally|intravenously|intramuscularly|subcutaneously|topically)\b/;
+const historicalMedication = /\b(?:previous(?:ly)?|former(?:ly)?|historical|history of|(?:past|prior) use of|discontinued|stopped|held|used to|no longer|not taking)\b/;
+const scheduleSeparators = /[\s,;:.()[\]]/g;
 
 type Medication = { name: string; strength?: string; frequency?: string; item: ExtractedMedicalItem };
 
 export function readMedication(item: ExtractedMedicalItem): Medication | undefined {
   const text = normalize(item.text);
+  if (nonEntry.test(text) || historicalMedication.test(text)) return undefined;
+
   const strength = strengthPattern.exec(text);
-  const frequency = frequencyPattern.exec(text);
   const route = routePattern.exec(text);
-  const nameEnd = Math.min(strength?.index ?? text.length, frequency?.index ?? text.length, route?.index ?? text.length);
-  const name = text.slice(0, nameEnd).replace(/[\s:,(;-]+$/, "");
+  const regimenStart = Math.min(strength?.index ?? text.length, route?.index ?? text.length);
+  const scheduleMatches = [...text.matchAll(frequencyPattern)];
+  // A schedule on its own is not a medication name. Do not attach it across lines.
+  if (scheduleMatches[0]?.index === 0 && regimenStart === text.length) return undefined;
+  const frequencies = scheduleMatches.filter(({ index }) =>
+    regimenStart < text.length ? index >= regimenStart : index > 0);
+  const [frequency] = frequencies;
+  const beforeFrequency = text.slice(regimenStart, frequency?.index)
+    .replace(strengthPattern, "").replace(routePattern, "").replace(scheduleSeparators, "");
+  const afterFrequency = frequency ? text.slice(frequency.index + frequency[0].length).replace(routePattern, "").trim() : "";
+  // Compare one explicit schedule. Leave alternatives, tapers, and other qualified schedules unknown.
+  const clearFrequency = frequencies.length === 1 &&
+    /^(?:po|oral)?$/.test(beforeFrequency) &&
+    /^[\s,;:.)\]]*(?:(?:po|oral)\b[\s,;:.)\]]*)?(?:for \d+ (?:days?|weeks?)[\s,;:.)\]]*)?$/.test(afterFrequency) &&
+    !/\b(?:not|never|except)\b/.test(text);
+  if (frequency && regimenStart === text.length && !clearFrequency) return undefined;
+
+  const nameEnd = Math.min(regimenStart, frequency?.index ?? text.length);
+  const nameText = text.slice(0, nameEnd).replace(/[\s:,([;-]+$/, "");
+  const name = regimenStart === text.length && clearFrequency
+    ? nameText.replace(/\s+(?:po|oral)$/, "")
+    : nameText;
 
   // Only match a recognizable name portion. Leave narrative or ambiguous entries for review.
   if ((strength && /\d\s*[-/]\s*$/.test(text.slice(0, strength.index))) ||
@@ -80,15 +113,20 @@ export function readMedication(item: ExtractedMedicalItem): Medication | undefin
     }
   }
 
-  const frequencyValue = frequency?.[0]
+  const [, schedule, asNeeded] = clearFrequency && frequency ? frequency : [];
+  const frequencyKey = schedule?.replace(/[.]/g, "").replace(/^q\s*12\s*h$/, "q12h");
+  const frequencyValue = frequencyKey && (frequencyAliases[frequencyKey] ?? frequencyKey
     .replace(/-/g, " ")
     .replace(/\b(?:a|per) day\b/g, "daily")
     .replace(/\b(?:a|per) week\b/g, "weekly")
     .replace(/\b(?:once|1 times) (daily|weekly)\b/g, "$1")
-    .replace(/\b2 times (daily|weekly)\b/g, "twice $1")
-    .replace(/\bprn\b/g, "as needed");
+    .replace(/\b(?:two|2) times (daily|weekly)\b/g, "twice $1")
+    .replace(/\b3 times (daily|weekly)\b/g, "three times $1")
+    .replace(/\b4 times (daily|weekly)\b/g, "four times $1"));
 
-  return { name, strength: strengthValue, frequency: frequencyValue, item };
+  return { name, strength: strengthValue, frequency: frequencyValue && asNeeded
+    ? frequencyValue + " as needed"
+    : frequencyValue, item };
 }
 
 type Allergen = { name: string; reaction?: string; item: ExtractedMedicalItem };

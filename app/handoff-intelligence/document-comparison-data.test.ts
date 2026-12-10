@@ -23,6 +23,96 @@ function candidate(documentId: string, pageNumber: number, sourceText: string, t
   return { category: "medications", documentId, pageNumber, sourceText, text, ...flags } as const;
 }
 
+async function compareMedicationLines(first: string, second: string) {
+  const left = await analyze("synthetic-left", [page(2, "Medications: " + first)]);
+  const right = await analyze("synthetic-right", [page(7, "Medications: " + second)]);
+  const result = compareUnifiedDocuments([left, right], left.id, right.id);
+  assert.ok(result);
+  return result;
+}
+
+for (const [first, second] of [
+  ["5 mg BID", "5 mg twice daily"],
+  ["5 mg, (b.I.d.)", "5 mg two times a day"],
+  ["5 mg TID", "5 mg three times daily"],
+  ["5 mg TID", "5 mg three times a day"],
+  ["5 mg QID", "5 mg four times daily"],
+  ["5 mg QID", "5 mg four times a day"],
+  ["5 mg q.d.", "5 mg once daily"],
+  ["5 mg QD", "5 mg daily"],
+  ["5 mg QHS", "5 mg nightly"],
+  ["5 mg PO (Q.H.S.)", "5 mg at bedtime"],
+  ["5 mg q12h", "5 mg every 12 hours"],
+  ["BID", "twice daily"],
+  ["PO BID", "twice daily"],
+]) {
+  test(`compares equivalent medication instructions ${first} and ${second}`, async () => {
+    const result = await compareMedicationLines("Ramipril " + first, "Ramipril " + second);
+    assert.deepEqual(result.findings, []);
+    assert.deepEqual(result.oneSidedObservations, []);
+    assert.ok(result.coverage.every(({ uncertain, unavailable }) =>
+      !uncertain.includes("medications") && !unavailable.includes("medications")));
+  });
+}
+
+for (const [first, second] of [
+  ["BID", "TID"],
+  ["BID", "every 12 hours"],
+  ["BID as needed", "BID"],
+]) {
+  test(`preserves the documented frequency difference between ${first} and ${second}`, async () => {
+    const values = [`Ramipril 5 mg ${first}`, `Ramipril 5 mg ${second}`];
+    const result = await compareMedicationLines(values[0], values[1]);
+    assert.equal(result.findings.length, 1);
+    const [finding] = result.findings;
+    assert.equal(finding.category, "medications");
+    assert.equal(finding.type, "different-value");
+    assert.match(finding.description, /different frequency/);
+    for (const [index, evidence] of [finding.document1, finding.document2].entries()) {
+      const record = result.documents[index];
+      assert.equal(record.comparisonDocument.name, index ? "synthetic-right.pdf" : "synthetic-left.pdf");
+      assert.equal(evidence.items[0].text, values[index]);
+      assert.equal(evidence.items[0].requiresHumanVerification, true);
+      const { citations, incomplete } = getComparisonCitations(record, evidence);
+      assert.equal(incomplete, false);
+      assert.deepEqual(citations.map(({ pageNumber, sourceText }) => [pageNumber, sourceText]),
+        [[index ? 7 : 2, "Medications: " + values[index]]]);
+    }
+  });
+}
+
+for (const wording of ["", " QOD", " BIW", " BID or TID", " BID for 7 days then daily", " daily dose listed elsewhere", " not daily"]) {
+  test(`leaves frequency unknown for ${wording.trim() || "an omitted frequency"}`, async () => {
+    const result = await compareMedicationLines("Ramipril 5 mg" + wording, "Ramipril 5 mg BID");
+    assert.deepEqual(result.findings, []);
+    assert.deepEqual(result.oneSidedObservations, []);
+    assert.ok(result.coverage.some(({ uncertain }) => uncertain.includes("medications")));
+  });
+}
+
+test("keeps daily in a medication name separate from its documented frequency", async () => {
+  const result = await compareMedicationLines("Fictional Daily Tablet 5 mg", "Fictional Daily Tablet 5 mg QD");
+  assert.deepEqual(result.findings, []);
+  assert.deepEqual(result.oneSidedObservations, []);
+  assert.ok(result.coverage.every(({ uncertain }) => uncertain.includes("medications")));
+});
+
+for (const wording of ["Not taking Ramipril 5 mg BID", "Previously Ramipril 5 mg BID", "Ramipril 5 mg BID discontinued", "History of Ramipril 5 mg BID"]) {
+  test(`does not compare ${wording} as current medication instructions`, async () => {
+    const result = await compareMedicationLines(wording, "Ramipril 5 mg TID");
+    assert.deepEqual(result.findings, []);
+    assert.ok(result.coverage[0].unavailable.includes("medications"));
+    assert.ok(result.oneSidedObservations.every(({ document1 }) => document1.items.length === 0));
+  });
+}
+
+test("does not assume that a separate schedule line belongs to the preceding medication", async () => {
+  const result = await compareMedicationLines("Ramipril 5 mg\nBID", "Ramipril 5 mg TID");
+  assert.deepEqual(result.findings, []);
+  assert.deepEqual(result.oneSidedObservations, []);
+  assert.ok(result.coverage[0].uncertain.includes("medications"));
+});
+
 test("compares local and AI-only medications with both document IDs and all exact source citations", async () => {
   const leftQuote = "The patient takes ramipril 5 mg daily.";
   const rightQuote = "The patient takes ramipril 10 mg daily.";
