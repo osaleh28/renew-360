@@ -5,7 +5,7 @@ import { demoPatients } from "@/src/data/demo-patients";
 import { MedicalDocumentUpload } from "./medical-document-upload";
 
 export const metadata: Metadata = {
-  title: "Handoff Intelligence | RENEW 360",
+  title: "Compare My Records",
 };
 
 const documentDateFormat = new Intl.DateTimeFormat("en-US", {
@@ -19,7 +19,7 @@ export default function HandoffIntelligencePage() {
       <div className="space-y-6 sm:space-y-8">
         <div>
           <h1 className="text-3xl font-bold tracking-tight text-navy sm:text-4xl">
-            Handoff Intelligence
+            Compare My Records
           </h1>
           <p className="mt-3 w-fit rounded-lg border border-teal-200 bg-teal-50 px-3 py-2 text-sm font-semibold text-teal-900">
             Synthetic Demo — Use Fictional Documents Only.

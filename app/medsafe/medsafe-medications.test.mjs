@@ -70,7 +70,7 @@ test("shows missing fields and leaves dose, supply, and verification independent
 test("shows the empty state for a new profile and for a saved empty list", () => {
   for (const html of [render(null), render("[]", ["Seed medication"])]) {
     assert.match(html, /No medications have been entered/);
-    assert.match(html, /My Health Information on the Dashboard/);
+    assert.match(html, /Manage My Information on the Dashboard/);
     assert.doesNotMatch(html, /<li\b|Seed medication/);
   }
 });

@@ -3,6 +3,7 @@
 import { useEffect, useId, useRef, useState } from "react";
 import type { Patient } from "@/src/types/patient";
 import { HealthInformationCard } from "./health-information-card";
+import { medicalConditionsStorageKey, readMedicalConditions } from "./medical-condition-storage";
 import { useHealthInformationStorage } from "./use-health-information-storage";
 
 const primaryButton =
@@ -11,21 +12,6 @@ const textButton =
   "min-h-11 rounded-md px-2 text-sm font-semibold text-teal-800 hover:bg-teal-50";
 
 type ConditionEditor = "add" | { index: number; name: string; snapshot: string | null };
-
-function getConditions(snapshot: string | null, initialConditions: string[]) {
-  if (snapshot === null) return initialConditions;
-
-  try {
-    const parsed: unknown = JSON.parse(snapshot);
-    if (Array.isArray(parsed) && parsed.every((item) => typeof item === "string")) {
-      return parsed;
-    }
-  } catch {
-    // An unreadable browser entry should not prevent the card from loading.
-  }
-
-  return initialConditions;
-}
 
 function ConditionForm({
   initialValue,
@@ -88,9 +74,8 @@ export function MedicalConditionsCard({
   patientId,
   medicalConditions = [],
 }: Pick<Patient, "patientId" | "medicalConditions">) {
-  const storageKey = `renew360:medical-conditions:${patientId}`;
-  const { snapshot, save } = useHealthInformationStorage(storageKey);
-  const conditions = getConditions(snapshot, medicalConditions);
+  const { snapshot, save } = useHealthInformationStorage(medicalConditionsStorageKey(patientId));
+  const conditions = readMedicalConditions(snapshot, medicalConditions);
   const [editor, setEditor] = useState<ConditionEditor | null>(null);
   const [error, setError] = useState<string | null>(null);
   const addButtonRef = useRef<HTMLButtonElement>(null);

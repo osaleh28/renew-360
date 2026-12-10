@@ -25,7 +25,9 @@ export function compareUnifiedDocuments(documents: readonly DocumentComparisonSo
   const result = compareMedicalDocuments(left.comparisonDocument, right.comparisonDocument);
   // A one-sided observation does not establish a discrepancy. Require eligible evidence on both sides.
   const findings = result.findings.filter(({ document1, document2 }) => document1.items.length && document2.items.length);
-  return { documents: [left, right] as const, findings, coverage: result.coverage };
+  const oneSidedObservations = result.findings.filter(({ type, document1, document2 }) =>
+    type === "present-in-one" && Boolean(document1.items.length) !== Boolean(document2.items.length));
+  return { documents: [left, right] as const, findings, oneSidedObservations, coverage: result.coverage };
 }
 
 export type DocumentComparisonResult = NonNullable<ReturnType<typeof compareUnifiedDocuments>>;

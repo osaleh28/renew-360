@@ -1,10 +1,11 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import type { Patient } from "@/src/types/patient";
 import { HealthInformationCard, HealthInformationField } from "./health-information-card";
 import {
-  barrierTypes, healthcareBarrierStorageKey, isBarrierType, readBarriers, type Barrier, type BarrierDetails,
+  barrierTypes, getBarrierSituation, getBarrierSituations, healthcareBarrierStorageKey, isBarrierType, isSameBarrier,
+  readBarriers, type Barrier, type BarrierDetails,
 } from "./healthcare-barrier-storage";
 import { useHealthInformationStorage } from "./use-health-information-storage";
 import { removeAccessProgress } from "../careroute/healthcare-access-progress";
@@ -24,6 +25,11 @@ function BarrierForm({ entry, onSave, onCancel }: {
   onCancel: () => void;
 }) {
   const typeInput = useRef<HTMLSelectElement>(null);
+  const [type, setType] = useState<BarrierDetails["type"] | "">(entry?.type ?? "");
+  const situationHelpId = useId();
+  const situations = getBarrierSituations(type);
+  const savedSituation = entry?.type === type ? entry.situation : undefined;
+  const situationRequired = entry?.type !== type || savedSituation !== undefined;
 
   useEffect(() => {
     typeInput.current?.focus();
@@ -38,9 +44,14 @@ function BarrierForm({ entry, onSave, onCancel }: {
         const fields = new FormData(event.currentTarget);
         const type = fields.get("type");
         if (!isBarrierType(type)) return;
+        const choices = getBarrierSituations(type);
+        const selection = fields.get("situation");
+        const situation = getBarrierSituation(type, selection);
+        if (choices.length && !situation && (selection || situationRequired)) return;
 
         onSave({
           type,
+          situation: choices.length ? situation?.id : savedSituation,
           description: String(fields.get("description") ?? "").trim() || undefined,
           dateIdentified: String(fields.get("dateIdentified") ?? "") || undefined,
         });
@@ -48,13 +59,34 @@ function BarrierForm({ entry, onSave, onCancel }: {
     >
       <p className="text-sm text-slate-600">Enter fictional information only.</p>
       <HealthInformationField label="Barrier type" required>
-        <select ref={typeInput} name="type" required defaultValue={entry?.type ?? ""} className={inputClass}>
+        <select ref={typeInput} name="type" required value={type} className={inputClass} onChange={(event) => {
+          const value = event.currentTarget.value;
+          if (value === "" || isBarrierType(value)) setType(value);
+        }}>
           <option value="">Select barrier type</option>
           {barrierTypes.map((type) => (
             <option key={type} value={type}>{type}</option>
           ))}
         </select>
       </HealthInformationField>
+      {situations.length > 0 && (
+        <>
+          <HealthInformationField label="Which situation describes you?" required={situationRequired}>
+            <select
+              key={type}
+              name="situation"
+              required={situationRequired}
+              defaultValue={situations.find(({ id }) => id === savedSituation)?.id ?? ""}
+              aria-describedby={situationHelpId}
+              className={inputClass}
+            >
+              <option value="">Choose a situation</option>
+              {situations.map(({ id, label }) => <option key={id} value={id}>{label}</option>)}
+            </select>
+          </HealthInformationField>
+          <p id={situationHelpId} className="text-sm text-slate-600">CareRoute uses your selected situation to offer next steps.</p>
+        </>
+      )}
       <HealthInformationField label="Description">
         <textarea name="description" rows={3} defaultValue={entry?.description} className={inputClass} />
       </HealthInformationField>
@@ -101,6 +133,13 @@ export function HealthcareBarriersCard({
 
   function saveBarrier(details: BarrierDetails) {
     if (!editor) return;
+
+    const original = editor === "add" ? undefined : editor.entry;
+    if ((!original || !isSameBarrier(original, details)) &&
+      entries.some((entry) => entry.id !== original?.id && isSameBarrier(entry, details))) {
+      setError("This barrier is already saved. Choose a different situation or edit the existing entry.");
+      return;
+    }
 
     if (editor === "add") {
       const id = crypto.getRandomValues(new Uint32Array(4)).join("-");
@@ -161,6 +200,9 @@ export function HealthcareBarriersCard({
           {entries.map((entry) => (
             <li key={entry.id} className="space-y-1 py-2">
               <p className="text-sm font-semibold wrap-anywhere text-navy">{entry.type}</p>
+              {getBarrierSituation(entry.type, entry.situation)?.label && (
+                <p className="text-sm text-slate-700">{getBarrierSituation(entry.type, entry.situation)?.label}</p>
+              )}
               {entry.description && (
                 <p className="text-sm wrap-anywhere whitespace-pre-wrap text-slate-600">{entry.description}</p>
               )}

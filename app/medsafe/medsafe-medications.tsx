@@ -21,7 +21,7 @@ export function MedicationList({ patientId, entries }: { patientId: string; entr
   if (!entries.length) {
     return (
       <p className="mt-4 rounded-xl border border-slate-200 bg-canvas p-4 text-sm text-slate-700">
-        No medications have been entered. Add a fictional medication in My Health Information on the Dashboard to see it here.
+        No medications have been entered. Use Manage My Information on the Dashboard to add a fictional medication.
       </p>
     );
   }

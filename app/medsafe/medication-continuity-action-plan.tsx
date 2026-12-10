@@ -1,9 +1,8 @@
 "use client";
 
-import { useSyncExternalStore } from "react";
 import type { Patient } from "../../src/types/patient";
-import { readHealthInformationSnapshot, subscribeToHealthInformationStorage } from "../components/use-health-information-storage.ts";
-import { getMedicationContinuityPlan, type MedicationContinuityAction } from "./medication-continuity-plan.ts";
+import type { MedicationContinuityAction } from "./medication-continuity-plan.ts";
+import { useMedicationContinuityPlan } from "./use-medication-continuity-plan.ts";
 
 export function MedicationContinuityActions({ actions }: { actions: readonly MedicationContinuityAction[] }) {
   if (!actions.length) {
@@ -30,11 +29,5 @@ export function MedicationContinuityActions({ actions }: { actions: readonly Med
 }
 
 export function MedicationContinuityActionPlan(patient: Pick<Patient, "patientId" | "medications">) {
-  const snapshot = useSyncExternalStore(
-    subscribeToHealthInformationStorage,
-    // A serialized result stays stable between React snapshot reads when the actions are unchanged.
-    () => JSON.stringify(getMedicationContinuityPlan(patient, readHealthInformationSnapshot)),
-    () => "[]",
-  );
-  return <MedicationContinuityActions actions={JSON.parse(snapshot) as MedicationContinuityAction[]} />;
+  return <MedicationContinuityActions actions={useMedicationContinuityPlan(patient)} />;
 }

@@ -7,7 +7,7 @@ import { DashboardShell } from "@/app/components/dashboard-shell";
 import { PatientOverview } from "@/app/components/patient-overview";
 
 export const metadata: Metadata = {
-  title: "Patient Profile | RENEW 360",
+  title: "Patient Profile",
 };
 
 export function generateStaticParams() {

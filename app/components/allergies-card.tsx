@@ -3,13 +3,9 @@
 import { useEffect, useRef, useState } from "react";
 import type { Patient } from "@/src/types/patient";
 import { HealthInformationCard, HealthInformationField } from "./health-information-card";
+import { allergiesStorageKey, isSeverity, readAllergyHistory, severities, type Allergy, type AllergyDetails, type AllergyHistory } from "./allergy-storage";
 import { useHealthInformationStorage } from "./use-health-information-storage";
 
-const severities = ["Mild", "Moderate", "Severe", "Unknown"] as const;
-type Severity = (typeof severities)[number];
-type AllergyDetails = { allergen: string; reaction?: string; severity?: Severity };
-type Allergy = AllergyDetails & { id: string };
-type AllergyHistory = { unknown: boolean; entries: Allergy[] };
 type AllergyEditor = "add" | { entry: Allergy; snapshot: string | null };
 
 const primaryButton =
@@ -18,42 +14,6 @@ const textButton =
   "min-h-11 rounded-md px-2 text-sm font-semibold text-teal-800 hover:bg-teal-50";
 const inputClass =
   "min-h-11 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-base text-navy";
-
-function isSeverity(value: unknown): value is Severity {
-  return severities.some((severity) => severity === value);
-}
-
-function isAllergy(value: unknown): value is Allergy {
-  if (typeof value !== "object" || value === null) return false;
-  const entry = value as Record<string, unknown>;
-  return (
-    typeof entry.id === "string" && entry.id.length > 0 &&
-    typeof entry.allergen === "string" && entry.allergen.trim().length > 0 &&
-    (entry.reaction === undefined || typeof entry.reaction === "string") &&
-    (entry.severity === undefined || isSeverity(entry.severity))
-  );
-}
-
-function readHistory(snapshot: string | null, initialAllergies: readonly string[]): AllergyHistory {
-  if (snapshot !== null) {
-    try {
-      const parsed: unknown = JSON.parse(snapshot);
-      if (typeof parsed === "object" && parsed !== null && "unknown" in parsed && "entries" in parsed) {
-        const { unknown, entries } = parsed;
-        if (typeof unknown === "boolean" && Array.isArray(entries) && entries.every(isAllergy)) {
-          return { unknown, entries };
-        }
-      }
-    } catch {
-      // Fall back to the demo data if the browser data is unreadable.
-    }
-  }
-
-  return {
-    unknown: false,
-    entries: initialAllergies.map((allergen, index) => ({ id: `demo-${index}`, allergen })),
-  };
-}
 
 function AllergyForm({ entry, onSave, onCancel }: {
   entry?: Allergy;
@@ -116,8 +76,8 @@ function AllergyForm({ entry, onSave, onCancel }: {
 }
 
 export function AllergiesCard({ patientId, allergies = [] }: Pick<Patient, "patientId" | "allergies">) {
-  const { snapshot, save } = useHealthInformationStorage(`renew360:allergies:${patientId}`);
-  const history = readHistory(snapshot, allergies);
+  const { snapshot, save } = useHealthInformationStorage(allergiesStorageKey(patientId));
+  const history = readAllergyHistory(snapshot, allergies);
   const [editor, setEditor] = useState<AllergyEditor | null>(null);
   const [error, setError] = useState<string | null>(null);
   const addButton = useRef<HTMLButtonElement>(null);

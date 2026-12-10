@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
+import { productName, productTagline } from "./dashboard-content";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Dashboard | RENEW 360",
-  description: "Connecting the pieces of healthcare after incarceration.",
+  title: { default: productName, template: `%s | ${productName}` },
+  description: productTagline,
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

@@ -3,16 +3,18 @@ import { AllergiesCard } from "./allergies-card";
 import { HealthcareBarriersCard } from "./healthcare-barriers-card";
 import { MedicalConditionsCard } from "./medical-conditions-card";
 import { MedicationsCard } from "./medications-card";
+import { PatientOverview } from "./patient-overview";
 
 export function HealthInformation({ patient }: { patient: Patient }) {
   return (
     <section aria-labelledby="health-information-heading">
       <h2
         id="health-information-heading"
-        className="text-xl font-bold tracking-tight text-navy sm:text-2xl"
+        className="scroll-mt-4 text-xl font-bold tracking-tight text-navy sm:text-2xl"
       >
-        My Health Information
+        Manage My Information
       </h2>
+      <div className="mt-3"><PatientOverview patient={patient} /></div>
       <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <MedicalConditionsCard
           key={patient.patientId}

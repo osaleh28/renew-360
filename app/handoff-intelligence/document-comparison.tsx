@@ -1,16 +1,18 @@
 "use client";
 
-import { useId } from "react";
-import type { ComparisonFinding } from "@/src/lib/compare-medical-documents";
+import Link from "next/link";
+import { useEffect, useId } from "react";
 import { medicalInformationCategories } from "@/src/lib/extract-medical-information";
 import { DocumentEvidence } from "./comparison-evidence";
-import { getComparisonCitations, type DocumentComparisonResult, type DocumentComparisonSource } from "./document-comparison-data";
+import { careRouteHref, comparisonFindingId, type ComparisonSnapshot, type SavedFinding } from "./comparison-snapshot";
+import type { DocumentComparisonResult, DocumentComparisonSource } from "./document-comparison-data";
 import type { ComparisonProgress } from "./document-comparison-workflow";
 
 export type ComparisonSelection = {
   firstId: string;
   secondId: string;
   result?: DocumentComparisonResult;
+  evidence?: ComparisonSnapshot;
   progress?: ComparisonProgress;
   error?: string;
 };
@@ -19,13 +21,14 @@ type PreparedDocument = DocumentComparisonResult["documents"][number];
 const categoryLabels = new Map(medicalInformationCategories.map(({ id, label }) => [id, label]));
 const listFormat = new Intl.ListFormat("en-US", { style: "long", type: "conjunction" });
 
-function DocumentValues({ title, evidence }: { title: string; evidence: ComparisonFinding["document1"] }) {
+function DocumentValues({ title, values }: { title: string; values: SavedFinding["sources"][number]["values"] }) {
   return (
     <section className="min-w-0 rounded-lg border border-slate-200 bg-canvas p-3 text-sm">
       <h6 className="font-semibold wrap-anywhere text-navy">{title}</h6>
+      {values.length === 0 && <p className="mt-1 text-slate-700">No matching entry was identified in this record.</p>}
       <ul className="mt-1 space-y-2">
-        {evidence.items.map((item) => (
-          <li key={JSON.stringify([item.text, item.sectionIndex, item.sourceStart, item.medicationStatus, item.conditionStatus])}>
+        {[...new Map(values.map((item) => [JSON.stringify(item), item])).entries()].map(([key, item]) => (
+          <li key={key}>
             <p className="wrap-anywhere whitespace-pre-wrap text-navy">{item.text}</p>
             <p className="text-xs text-slate-700">
               {item.pageNumber === undefined ? "Page number unavailable" : `Page ${item.pageNumber}`}
@@ -39,28 +42,29 @@ function DocumentValues({ title, evidence }: { title: string; evidence: Comparis
   );
 }
 
-function FindingCard({ finding, documents }: {
-  finding: ComparisonFinding;
-  documents: DocumentComparisonResult["documents"];
+function FindingCard({ id, finding, documents, saved }: {
+  id: string;
+  finding: SavedFinding;
+  documents: ComparisonSnapshot["documents"];
+  saved: boolean;
 }) {
   const [first, second] = documents;
-  const firstName = first.comparisonDocument.name;
-  const secondName = second.comparisonDocument.name;
+  const [firstSource, secondSource] = finding.sources;
   return (
-    <li className="min-w-0 rounded-xl border border-slate-200 bg-white p-4">
-      <h5 className="font-semibold text-navy">Possible Discrepancy — Human Review Required</h5>
+    <li id={id} tabIndex={-1} className="min-w-0 scroll-mt-4 rounded-xl border border-slate-200 bg-white p-4 target:border-teal-700">
+      <h5 className="font-semibold text-navy">{finding.type === "present-in-one" ? "Documentation Difference" : "Possible Discrepancy"} — Human Review Required</h5>
       <p className="mt-1 text-sm text-slate-700">{categoryLabels.get(finding.category)} · {finding.description}</p>
       <div className="mt-3 grid gap-2 md:grid-cols-2">
-        <DocumentValues title={firstName} evidence={finding.document1} />
-        <DocumentValues title={secondName} evidence={finding.document2} />
+        <DocumentValues title={first.name} values={firstSource.values} />
+        <DocumentValues title={second.name} values={secondSource.values} />
       </div>
-      <details className="mt-3 border-t border-slate-200 pt-1">
+      <details open={saved || undefined} className="mt-3 border-t border-slate-200 pt-1">
         <summary className="w-fit cursor-pointer rounded-sm py-3 text-sm font-semibold text-teal-800">
           View Supporting Evidence
         </summary>
         <div className="grid gap-2 md:grid-cols-2">
-          <DocumentEvidence title={firstName} {...getComparisonCitations(first, finding.document1)} />
-          <DocumentEvidence title={secondName} {...getComparisonCitations(second, finding.document2)} />
+          <DocumentEvidence title={first.name} citations={firstSource.citations} incomplete={firstSource.incomplete} canPreview={!saved} />
+          <DocumentEvidence title={second.name} citations={secondSource.citations} incomplete={secondSource.incomplete} canPreview={!saved} />
         </div>
       </details>
     </li>
@@ -102,17 +106,33 @@ function ComparisonCoverage({ record, coverage }: {
   );
 }
 
-export function DocumentComparison({ documents, selection, onSelectionChange, onCompare }: {
+export function DocumentComparison({ documents, selection, savedComparison, onSelectionChange, onCompare }: {
   documents: readonly DocumentComparisonSource[];
   selection: ComparisonSelection;
+  savedComparison?: ComparisonSnapshot;
   onSelectionChange: (selection: ComparisonSelection) => void;
   onCompare: () => void;
 }) {
   const headingId = useId();
   const hasEnoughDocuments = documents.length >= 2;
   const { firstId, secondId, result, progress, error } = selection;
+  const evidence = selection.evidence ?? (progress ? undefined : savedComparison);
   const canCompare = firstId !== secondId && documents.some(({ id }) => id === firstId) && documents.some(({ id }) => id === secondId);
   const selectClass = "min-h-11 w-full min-w-0 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-navy";
+
+  useEffect(() => {
+    if (!evidence) return;
+    const index = evidence.findings.findIndex((_, index) =>
+      window.location.hash === "#" + comparisonFindingId(evidence.comparisonId, index));
+    if (index < 0) return;
+    const target = document.getElementById(comparisonFindingId(evidence.comparisonId, index));
+    if (target) {
+      const details = target.querySelector("details");
+      if (details) details.open = true;
+      target.focus({ preventScroll: true });
+      target.scrollIntoView();
+    }
+  }, [evidence]);
 
   return (
     <section id="document-comparison" aria-labelledby={headingId} className="mt-6 border-t border-slate-200 pt-5">
@@ -159,25 +179,32 @@ export function DocumentComparison({ documents, selection, onSelectionChange, on
       </p>
       {error && <p role="alert" className="mt-2 text-sm wrap-anywhere text-slate-700">{error}</p>}
 
-      {result && (
+      {evidence && (
         <section className="mt-5 space-y-3">
-          <h4 className="font-semibold text-navy">Potential Discrepancies</h4>
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <h4 className="font-semibold text-navy">{result ? "Comparison Results" : "Latest Saved Comparison Results"}</h4>
+            <Link href={careRouteHref} className="inline-flex min-h-11 items-center rounded-lg bg-teal-800 px-4 py-2 text-sm font-semibold text-white hover:bg-teal-900">
+              What should I do next?
+            </Link>
+          </div>
           <p role="status" className="text-sm font-semibold text-navy">
-            {result.findings.length === 0
-              ? "No possible discrepancies identified from comparable findings."
-              : `${result.findings.length} possible ${result.findings.length === 1 ? "discrepancy" : "discrepancies"} identified`}
+            {evidence.findings.length === 0
+              ? "No differences identified from comparable findings."
+              : `${evidence.findings.length} ${evidence.findings.length === 1 ? "difference needs" : "differences need"} review`}
           </p>
           <p className="rounded-lg border border-teal-200 bg-teal-50 p-3 text-sm leading-relaxed text-teal-900">
-            Results include local analysis and any AI findings available when you selected Compare Documents. Missing documentation leaves the clinical status unknown. Review possible discrepancies against both original records.
+            {result ? "Results include local analysis and any AI findings available when you selected Compare Documents. " : "Saved excerpts are shown below. Original files are available only while they are open. "}
+            Missing documentation leaves the clinical status unknown. Review differences against both original records.
           </p>
-          {result.documents.map((record, index) => (
+          {result?.documents.map((record, index) => (
             <ComparisonCoverage key={record.comparisonDocument.id} record={record} coverage={result.coverage[index]} />
           ))}
-          {result.findings.length > 0 && (
+          {evidence.findings.length > 0 && (
             <ul className="grid gap-3">
-              {result.findings.map((finding, index) => (
-                <FindingCard key={finding.category + "-" + index} finding={finding} documents={result.documents} />
-              ))}
+              {evidence.findings.map((finding, index) => {
+                const id = comparisonFindingId(evidence.comparisonId, index);
+                return <FindingCard key={id} id={id} finding={finding} documents={evidence.documents} saved={!result} />;
+              })}
             </ul>
           )}
         </section>

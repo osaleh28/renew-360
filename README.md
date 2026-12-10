@@ -36,6 +36,23 @@ Local analysis and comparison work without an API key. To enable optional AI enh
 
 AI enhancement sends the selected document’s extracted text to OpenAI only after you explicitly confirm it is fictional and approved for external processing. The enhancement route is limited to local development. Provider charges may apply.
 
+### Optional live nearby healthcare search
+
+CareRoute can use Google Places API (New) to look up clinics, pharmacies, and doctor or clinic listings that may be relevant to primary care. This feature is off by default. The official resource links, including HRSA ZIP search, work without Google credentials.
+
+To enable live search deliberately, configure the following server environment variables and rebuild. For a hosted demo, keep Preview disabled unless it has its own controls.
+
+| Environment variable | Purpose |
+| --- | --- |
+| `GOOGLE_PLACES_LIVE_SEARCH` | Set to `true` only after configuring the key and limiter. |
+| `GOOGLE_PLACES_API_KEY` | A billing-enabled server key restricted to Places API (New). Apply a server IP restriction if using fixed egress. |
+| `UPSTASH_REDIS_REST_URL` | The HTTPS REST endpoint of a shared Upstash Redis database for request counters. |
+| `UPSTASH_REDIS_REST_TOKEN` | The server-only read/write REST token used for the atomic counter update. |
+
+Before enabling, set a conservative quota for Nearby Search (New) in Google Cloud and configure budget alerts. Budget alerts notify you about spend. Use quotas and the application’s request cap to limit usage. The application allows up to **5 searches per UTC minute and 25 per UTC day**, shared across instances using the same Redis database. It stops before calling Google if the limiter is missing or unavailable. Redis receives counter keys only. Keep request-body logging disabled. [Places API quotas and billing](https://developers.google.com/maps/documentation/places/web-service/usage-and-billing), [Google Cloud budget alerts](https://docs.cloud.google.com/billing/docs/how-to/budgets)
+
+Live search uses current browser coordinates only after a separate user click. Google receives coordinates and a category, while ZIP searches use the existing official resource links. Searches return at most five listings within 8 km. Results and coordinates stay in temporary memory. See the in-app [location search terms and privacy notice](http://127.0.0.1:3000/nearby-healthcare-privacy) and [Google’s Places API policies](https://developers.google.com/maps/documentation/places/web-service/policies).
+
 ## Checks
 
 Run these commands from the repository root:

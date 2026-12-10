@@ -1,36 +1,35 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
+import { additionalTools, primaryJourney, productName } from "../dashboard-content";
 import { ClearDemoDataButton, DemoDataBoundary } from "./demo-privacy-controls";
 
-const plannedModules = [
-  "Patients",
-  "MedBridge",
-  "AI Navigator",
-  "Reports",
-];
+const [comparison, nextSteps, healthSummary] = primaryJourney;
 
 const viewTitles = {
   dashboard: "Dashboard",
   "patient-profile": "Patient Profile",
-  "handoff-intelligence": "Handoff Intelligence",
+  "handoff-intelligence": comparison.title,
   medsafe: "MedSafe",
-  careroute: "CareRoute",
+  careroute: nextSteps.title,
+  navigator: "RENEW Navigator",
+  medbridge: healthSummary.title,
 };
 
 type DashboardView = keyof typeof viewTitles;
 
-function Brand() {
+function Brand({ current }: { current: boolean }) {
   return (
-    <Link href="/" className="flex w-fit items-center gap-3 rounded-md">
+    <Link href="/" aria-label={`${productName} Dashboard`} aria-current={current ? "page" : undefined}
+      className="flex min-h-11 w-fit items-center gap-3 rounded-md">
       <span className="brand-mark" aria-hidden="true" />
-      <span className="text-xl font-bold tracking-tight">RENEW 360</span>
+      <span className="text-xl font-bold tracking-tight">{productName}</span>
     </Link>
   );
 }
 
-function NavigationLink({ href, current, children }: {
+function NavigationLink({ href, current = false, children }: {
   href: string;
-  current: boolean;
+  current?: boolean;
   children: ReactNode;
 }) {
   return (
@@ -51,23 +50,23 @@ function DashboardNavigation({ view }: { view: DashboardView }) {
   return (
     <nav aria-label="Main navigation">
       <div className="grid gap-1">
-        <NavigationLink href="/" current={view === "dashboard"}>Dashboard</NavigationLink>
-        <NavigationLink href="/handoff-intelligence" current={view === "handoff-intelligence"}>
-          Handoff Intelligence
-        </NavigationLink>
-        <NavigationLink href="/medsafe" current={view === "medsafe"}>MedSafe</NavigationLink>
-        <NavigationLink href="/careroute" current={view === "careroute"}>CareRoute</NavigationLink>
-      </div>
-      <p className="mt-6 mb-2 px-3.5 text-xs font-semibold tracking-widest text-slate-300 uppercase">
-        Planned modules
-      </p>
-      <ul className="grid gap-0.5">
-        {plannedModules.map((module) => (
-          <li key={module} className="px-3.5 py-2.5 text-sm text-slate-300">
-            {module}
-          </li>
+        {primaryJourney.map(({ href, view: step, title }) => (
+          <NavigationLink key={href} href={href} current={view === step}>{title}</NavigationLink>
         ))}
-      </ul>
+      </div>
+      <div className="mt-4 grid gap-1 border-t border-white/15 pt-3">
+        {view === "dashboard" ? <NavigationLink href="#additional-tools">Additional Tools</NavigationLink> : (
+          <>
+            <p className="px-3.5 pt-1 text-xs font-semibold text-slate-300">Additional Tools</p>
+            {additionalTools.map(({ href, view: tool, title }) => (
+              <NavigationLink key={href} href={href} current={view === tool}>{title}</NavigationLink>
+            ))}
+          </>
+        )}
+        <NavigationLink href={view === "dashboard" ? "#health-information-heading" : "/#health-information-heading"}>
+          Manage My Information
+        </NavigationLink>
+      </div>
     </nav>
   );
 }
@@ -80,24 +79,25 @@ export function DashboardShell({
   view?: DashboardView;
 }) {
   return (
-    <div className="min-h-dvh lg:grid lg:grid-cols-[16rem_minmax(0,1fr)]">
+    <div data-dashboard-view={view} className="min-h-dvh lg:grid lg:grid-cols-[16rem_minmax(0,1fr)]">
       <a
         href="#main-content"
+        data-dashboard-chrome
         className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-10 focus:rounded-md focus:bg-white focus:px-4 focus:py-2 focus:text-navy"
       >
         Skip to content
       </a>
 
-      <aside className="sticky top-0 hidden h-dvh overflow-y-auto bg-navy px-5 py-7 text-white lg:block">
+      <aside data-dashboard-chrome className="sticky top-0 hidden h-dvh overflow-y-auto bg-navy px-5 py-7 text-white lg:block">
         <div className="mb-7 border-b border-white/12 px-2 pb-7">
-          <Brand />
+          <Brand current={view === "dashboard"} />
         </div>
         <DashboardNavigation view={view} />
       </aside>
 
-      <header className="relative bg-navy px-4 py-4 text-white sm:px-7 lg:hidden">
-        <div className="absolute top-5 left-4 sm:left-7">
-          <Brand />
+      <header data-dashboard-chrome className="relative bg-navy px-4 py-4 text-white sm:px-7 lg:hidden">
+        <div className="absolute top-4 left-4 sm:left-7">
+          <Brand current={view === "dashboard"} />
         </div>
         <details className="group">
           <summary className="ml-auto flex min-h-11 w-fit cursor-pointer list-none items-center gap-2 rounded-lg border border-white/25 px-3 text-sm font-medium group-open:bg-white/10 [&::-webkit-details-marker]:hidden">
@@ -114,7 +114,7 @@ export function DashboardShell({
       </header>
 
       <div className="min-w-0">
-        <div className="border-b border-slate-200 bg-white">
+        <div data-dashboard-chrome className="border-b border-slate-200 bg-white">
           <div className="mx-auto flex min-h-16 max-w-7xl flex-wrap items-center justify-between gap-x-5 gap-y-2 px-4 py-3 sm:px-7 lg:px-10">
             <span className="text-sm font-semibold text-navy">
               {viewTitles[view]}

@@ -7,7 +7,7 @@ import { MedicationIssues } from "./medication-issues-list";
 import { MedicationContinuityActionPlan } from "./medication-continuity-action-plan";
 
 export const metadata: Metadata = {
-  title: "MedSafe Medication Dashboard | RENEW 360",
+  title: "MedSafe",
 };
 
 export default function MedSafePage() {
@@ -46,7 +46,7 @@ export default function MedSafePage() {
             <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
               <h2 id="medsafe-issues-heading" className="text-xl font-bold text-navy sm:text-2xl">Medication Issues from Medical Records</h2>
               <Link href="/handoff-intelligence#document-comparison" className="inline-flex min-h-11 items-center rounded-sm text-sm font-semibold text-teal-800 hover:underline">
-                Review in Handoff Intelligence
+                Open Compare My Records
               </Link>
             </div>
             <MedicationIssues patientId={patient.patientId} />

@@ -10,7 +10,7 @@ export function MedicationIssuesList({ snapshot }: { snapshot?: MedicationIssues
     return (
       <p className="mt-4 rounded-xl border border-slate-200 bg-canvas p-4 text-sm text-slate-700">
         {snapshot ? "No supported medication issues were found in the latest saved comparison."
-          : "No medication issues are saved in this browser. Compare two fictional records in Handoff Intelligence to see possible issues here."}
+          : "No medication issues are saved in this browser. Use Compare My Records to review two fictional records for possible differences."}
       </p>
     );
   }
@@ -18,7 +18,7 @@ export function MedicationIssuesList({ snapshot }: { snapshot?: MedicationIssues
   return (
     <>
       <p className="mt-3 text-sm text-slate-700">
-        These excerpts come from the latest completed comparison saved in this browser. Review the original records in Handoff Intelligence. If the uploads are gone, upload both fictional records and compare them again.
+        These excerpts come from the latest completed comparison saved in this browser. Open Compare My Records to review the original records. If the uploads are gone, upload both fictional records and compare them again.
       </p>
       <ul className="mt-4 grid gap-3">
         {snapshot.issues.map((issue, index) => (

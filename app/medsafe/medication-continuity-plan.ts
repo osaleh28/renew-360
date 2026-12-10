@@ -4,13 +4,23 @@ import { medicationIssuesStorageKey, readMedicationIssues, type MedicationIssues
 import { getMedicationSupplyStatus } from "./medication-supply-status.ts";
 import { calculateMedicationSupply, medicationSupplyStorageKey, readSupplyInputs } from "./medication-supply.ts";
 
+type RecordSource = {
+  documentId: string;
+  documentName: string;
+  pageNumbers: number[];
+  hasUnknownPage: boolean;
+  needsSourceReview: boolean;
+};
+
 export type MedicationContinuityAction = {
   id: string;
   medicationName?: string;
   concern: string;
   nextStep: string;
-  source: "patient-reported-supply" | "medical-record-discrepancy";
-};
+} & (
+  | { source: "patient-reported-supply"; estimatedFullDays: number }
+  | { source: "medical-record-discrepancy"; recordSources: RecordSource[] }
+);
 
 function discrepancyKey(issue: MedicationIssuesSnapshot["issues"][number]) {
   // Repeated citations for the same documented difference should produce one action.
@@ -31,7 +41,9 @@ export function getMedicationContinuityPlan(
   for (const { id, name } of entries) {
     if (supplyActions.has(id)) continue;
     const inputs = readSupplyInputs(readSnapshot(medicationSupplyStorageKey(patientId, id)));
-    const status = getMedicationSupplyStatus(calculateMedicationSupply(inputs).fullDays);
+    const { fullDays } = calculateMedicationSupply(inputs);
+    if (fullDays === undefined) continue;
+    const status = getMedicationSupplyStatus(fullDays);
     if (status.kind !== "low" && status.kind !== "possibly-exhausted") continue;
 
     supplyActions.set(id, {
@@ -40,12 +52,15 @@ export function getMedicationContinuityPlan(
       concern: status.label,
       nextStep: status.message,
       source: "patient-reported-supply",
+      estimatedFullDays: Number(fullDays),
     });
   }
 
-  const recordActions = new Map<string, MedicationContinuityAction>();
   const snapshot = readMedicationIssues(readSnapshot(medicationIssuesStorageKey(patientId)), patientId);
-  for (const issue of snapshot?.issues ?? []) {
+  if (!snapshot) return [...supplyActions.values()];
+
+  const recordActions = new Map<string, MedicationContinuityAction>();
+  for (const issue of snapshot.issues) {
     const key = discrepancyKey(issue);
     const existing = recordActions.get(key);
     if (existing && (existing.medicationName || !issue.medicationName)) continue;
@@ -56,6 +71,16 @@ export function getMedicationContinuityPlan(
       concern: "Medication information differs",
       nextStep: "Your medical records contain different medication information. Ask a pharmacist or healthcare professional to review the documented instructions.",
       source: "medical-record-discrepancy",
+      recordSources: issue.sources.map((source, index) => {
+        const pages = source.citations.map(({ pageNumber }) => pageNumber);
+        return {
+          documentId: source.documentId,
+          documentName: snapshot.documents[index].name,
+          pageNumbers: [...new Set(pages.filter((page) => page !== undefined))].sort((a, b) => a - b),
+          hasUnknownPage: pages.includes(undefined),
+          needsSourceReview: source.needsSourceReview,
+        };
+      }),
     });
   }
 

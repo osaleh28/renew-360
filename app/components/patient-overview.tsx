@@ -10,7 +10,7 @@ export function PatientOverview({
   patient,
   variant = "dashboard",
 }: PatientOverviewProps) {
-  const Heading = variant === "profile" ? "h1" : "h2";
+  const Heading = variant === "profile" ? "h1" : "h3";
 
   return (
     <article className="flex flex-wrap items-end justify-between gap-6 rounded-2xl border border-slate-200 border-t-4 border-t-teal-600 bg-white p-5 shadow-sm sm:p-8">
@@ -40,7 +40,7 @@ export function PatientOverview({
       {variant === "dashboard" && (
         <Link
           href={`/patients/${encodeURIComponent(patient.patientId)}`}
-          className="inline-flex min-h-11 w-full items-center justify-center rounded-lg bg-teal-800 px-4 py-2 text-center text-sm font-semibold text-white transition-colors hover:bg-teal-900 sm:w-auto"
+          className="inline-flex min-h-11 w-full items-center justify-center rounded-lg border border-teal-700 px-4 py-2 text-center text-sm font-semibold text-teal-900 transition-colors hover:bg-teal-50 sm:w-auto"
         >
           View Patient Profile
         </Link>

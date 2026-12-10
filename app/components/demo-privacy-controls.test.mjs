@@ -112,6 +112,22 @@ test("pending saves cannot restore cleared data even when the original storage v
   assert.equal(storage.getItem(supply), null);
 });
 
+test("CareRoute progress updates persist per patient and stay cleared after reset", (t) => {
+  const otherPatient = accessProgressKey("DEMO-002", "saved-barrier");
+  const { storage } = mockBrowser(t, [[otherPatient, '{"status":"worked"}']]);
+  const version = readDemoResetVersion();
+  assert.equal(readActionStatus(storage.getItem(progress)), "not-tried");
+  for (const status of ["did-not-work", "worked", "not-tried"]) {
+    assert.equal(saveHealthInformationSnapshot(progress, { status }, storage.getItem(progress), version), "saved");
+    assert.equal(readActionStatus(storage.getItem(progress)), status);
+    assert.equal(readActionStatus(storage.getItem(otherPatient)), "worked");
+  }
+  assert.equal(requestDemoDataReset(), "cleared");
+  assert.equal(saveHealthInformationSnapshot(progress, { status: "worked" }, null, version), "changed");
+  assert.equal(storage.getItem(progress), null);
+  assert.equal(storage.getItem(otherPatient), null);
+});
+
 test("unavailable storage is reported and invalidates pending work in the current tab", (t) => {
   const { storage, changed } = mockBrowser(t, []);
   t.mock.method(storage, "setItem", () => { throw new Error("Storage unavailable"); });

@@ -3,15 +3,17 @@
 import { useEffect, useId, useMemo, useRef, useState, type ChangeEvent } from "react";
 import type { ExtractedMedicalItem } from "@/src/lib/extract-medical-information";
 import { readDemoResetVersion } from "../components/demo-data-reset";
-import { notifyHealthInformationStorageChanged, useDemoResetVersion } from "../components/use-health-information-storage";
+import { notifyHealthInformationStorageChanged, readHealthInformationSnapshot, saveHealthInformationSnapshot, useDemoResetVersion } from "../components/use-health-information-storage";
 import { createMedicationIssuesSnapshot, discardMedicationIssuesForDocument, saveMedicationIssues } from "../medsafe/medication-issues";
 import type { AiAnalysisState } from "./ai-analysis-state";
+import { comparisonStorageKey, createComparisonSnapshot, readComparisonSnapshot } from "./comparison-snapshot";
 import type { DocumentTextSection } from "./document-reading";
 import { DocumentComparison, type ComparisonSelection } from "./document-comparison";
 import { createDocumentComparisonWorkflow, type AnalyzeForComparison } from "./document-comparison-workflow";
 import { DocumentUploadPrivacyNotice } from "./document-upload-privacy-notice";
 import { MedicalDocumentReader } from "./medical-document-reader";
 import { UnifiedMedicalSummary } from "./unified-medical-summary";
+import { useSavedComparison } from "./use-saved-comparison";
 
 const MAX_FILE_SIZE_MB = 25;
 const BYTES_PER_MB = 1024 * 1024;
@@ -90,12 +92,14 @@ export function MedicalDocumentUpload({ demoPatientId }: { demoPatientId?: strin
   });
   const [summaryDocumentId, setSummaryDocumentId] = useState("");
   const [medSafeError, setMedSafeError] = useState<string>();
+  const [careRouteError, setCareRouteError] = useState<string>();
   const [comparison, setComparison] = useState<ComparisonSelection>({
     firstId: "",
     secondId: "",
   });
   const [comparisonWorkflow] = useState(createDocumentComparisonWorkflow);
   const resetVersion = useDemoResetVersion();
+  const savedComparison = useSavedComparison(demoPatientId);
   const analyzers = useRef(new Map<string, AnalyzeForComparison>());
   useEffect(() => comparisonWorkflow.cancel, [comparisonWorkflow]);
 
@@ -123,11 +127,18 @@ export function MedicalDocumentUpload({ demoPatientId }: { demoPatientId?: strin
   function removeDocument(id: string) {
     if (demoPatientId) {
       try {
+        const key = comparisonStorageKey(demoPatientId);
+        const snapshot = readComparisonSnapshot(window.localStorage.getItem(key), demoPatientId);
+        if (snapshot?.documents.some((document) => document.id === id)) window.localStorage.removeItem(key);
+      } catch {
+        setCareRouteError("Could not clear the saved comparison excerpts for this document.");
+      }
+      try {
         discardMedicationIssuesForDocument(window.localStorage, demoPatientId, id);
-        notifyHealthInformationStorageChanged();
       } catch {
         setMedSafeError("Could not clear the saved MedSafe excerpts for this document.");
       }
+      notifyHealthInformationStorageChanged();
     }
     if (comparison.firstId === id || comparison.secondId === id) comparisonWorkflow.cancel();
     setSelection((current) => ({
@@ -178,14 +189,19 @@ export function MedicalDocumentUpload({ demoPatientId }: { demoPatientId?: strin
       onProgress: (progress) => setComparison({ firstId, secondId, progress }),
       onComplete: (result) => {
         if (readDemoResetVersion() !== resetVersion) return;
-        setComparison({ firstId, secondId, result });
+        const identity = {
+          patientId: demoPatientId ?? "",
+          comparisonId: crypto.getRandomValues(new Uint32Array(4)).join("-"),
+          completedAt: Date.now(),
+        };
+        const evidence = createComparisonSnapshot(result, identity);
+        setComparison({ firstId, secondId, result, evidence });
         if (!demoPatientId) return;
+        const key = comparisonStorageKey(demoPatientId);
+        const saved = saveHealthInformationSnapshot(key, evidence, readHealthInformationSnapshot(key), resetVersion);
+        setCareRouteError(saved === "saved" ? undefined : "Comparison completed. Could not save these excerpts for CareRoute.");
         try {
-          const snapshot = createMedicationIssuesSnapshot(result, {
-            patientId: demoPatientId,
-            comparisonId: crypto.getRandomValues(new Uint32Array(4)).join("-"),
-            completedAt: Date.now(),
-          });
+          const snapshot = createMedicationIssuesSnapshot(result, identity);
           if (readDemoResetVersion() !== resetVersion) return;
           saveMedicationIssues(window.localStorage, snapshot);
           notifyHealthInformationStorageChanged();
@@ -238,9 +254,11 @@ export function MedicalDocumentUpload({ demoPatientId }: { demoPatientId?: strin
       <DocumentComparison
         documents={comparisonDocuments}
         selection={comparison}
+        savedComparison={savedComparison}
         onSelectionChange={changeComparisonSelection}
         onCompare={compareSelectedDocuments}
       />
+      {careRouteError && <p role="alert" className="mt-3 text-sm text-slate-700">{careRouteError}</p>}
       {medSafeError && <p role="alert" className="mt-3 text-sm text-slate-700">{medSafeError}</p>}
 
       <div className="mt-6 border-t border-slate-200 pt-5">
