@@ -7,7 +7,7 @@ import { medicalConditionsStorageKey, readMedicalConditions } from "./medical-co
 import { useHealthInformationStorage } from "./use-health-information-storage";
 
 const primaryButton =
-  "min-h-11 rounded-lg bg-teal-800 px-3 py-1.5 text-sm font-semibold text-white enabled:hover:bg-teal-900 disabled:opacity-50";
+  "min-h-11 rounded-lg bg-teal-800 px-3 py-1.5 text-sm font-semibold text-ink enabled:hover:bg-teal-900 disabled:opacity-50";
 const textButton =
   "min-h-11 rounded-md px-2 text-sm font-semibold text-teal-800 hover:bg-teal-50";
 
@@ -47,7 +47,6 @@ function ConditionForm({
       <input
         ref={inputRef}
         id={inputId}
-        aria-describedby={`${inputId}-hint`}
         type="text"
         value={value}
         onChange={(event) => setValue(event.target.value)}
@@ -55,9 +54,6 @@ function ConditionForm({
         required
         className="min-h-11 w-full rounded-lg border border-slate-300 px-3 text-base text-navy"
       />
-      <p id={`${inputId}-hint`} className="text-sm text-slate-600">
-        Enter fictional information only.
-      </p>
       <div className="flex flex-wrap gap-2">
         <button type="submit" className={primaryButton} disabled={!condition}>
           {submitLabel}

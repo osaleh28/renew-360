@@ -5,7 +5,7 @@ import { useHealthInformationStorage } from "../components/use-health-informatio
 import { calculateMedicationSupply, readSupplyInputs, supplyInputMaxLength, type SupplyInputs } from "./medication-supply.ts";
 import { getMedicationSupplyStatus } from "./medication-supply-status.ts";
 
-const inputClass = "mt-1 min-h-11 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-base text-navy";
+const inputClass = "mt-1 min-h-11 w-full rounded-lg border border-slate-300 bg-surface px-3 py-2 text-base text-navy";
 
 export function MedicationSupplyCalculator({ storageKey }: { storageKey: string }) {
   const { snapshot, save } = useHealthInformationStorage(storageKey);

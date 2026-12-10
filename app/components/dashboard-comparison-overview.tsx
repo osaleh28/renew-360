@@ -24,10 +24,10 @@ export function DashboardComparisonOverview({ patientId }: { patientId?: string 
   const helpCount = statuses.filter((status) => status === "needs-help").length;
 
   return (
-    <section aria-labelledby="comparison-overview-heading" className="rounded-xl border border-slate-200 bg-white p-4 sm:p-5">
+    <section aria-labelledby="comparison-overview-heading" className="rounded-xl border border-slate-200 bg-surface p-4 sm:p-5">
       <h2 id="comparison-overview-heading" className="text-xl font-bold tracking-tight text-navy">Latest Saved Comparison</h2>
       <p role="status" className="mt-1 text-sm text-slate-700">
-        {count === undefined ? "Compare two fictional records to see saved results here." : (
+        {count === undefined ? "Compare two records to see saved results here." : (
           count === 0 ? "No possible differences were saved for this comparison." :
             `${count} possible ${count === 1 ? "difference needs" : "differences need"} human review.`
         )}

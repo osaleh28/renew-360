@@ -1,7 +1,6 @@
 import { useId, type ReactNode } from "react";
 import { getComparisonGuidance } from "../careroute/comparison-guidance.ts";
 import { findingFollowUpLabels } from "../careroute/finding-follow-up.ts";
-import { getBarrierSituation } from "../components/healthcare-barrier-storage.ts";
 import { comparisonFindingId, type SavedFinding } from "../handoff-intelligence/comparison-snapshot.ts";
 import { findingReviewId } from "../handoff-intelligence/finding-review.ts";
 import { medicationVerificationTasks } from "../medsafe/medication-verification.ts";
@@ -10,7 +9,7 @@ import type { HealthSummaryData } from "./medbridge-data.ts";
 function SummarySection({ title, children }: { title: string; children: ReactNode }) {
   const heading = useId();
   return (
-    <section aria-labelledby={heading} className="summary-section rounded-xl border border-slate-200 bg-white p-4 sm:p-5">
+    <section aria-labelledby={heading} className="summary-section rounded-xl border border-slate-200 bg-surface p-4 sm:p-5">
       <h3 id={heading} className="text-lg font-bold text-navy">{title}</h3>
       <div className="mt-2 space-y-2 text-sm leading-relaxed text-slate-700">{children}</div>
     </section>
@@ -25,12 +24,6 @@ function SummaryField({ label, value }: { label: string; value?: string | number
     </div>
   );
 }
-
-const progressLabels = {
-  "not-tried": "Not tried.",
-  worked: "Reported that the first step worked.",
-  "did-not-work": "Reported that the first step didn’t work.",
-} as const;
 
 function ComparisonSource({ name, source }: { name: string; source: SavedFinding["sources"][number] }) {
   const pageNumbers = [...source.citations, ...source.values].map(({ pageNumber }) => pageNumber);
@@ -61,7 +54,7 @@ function ComparisonSource({ name, source }: { name: string; source: SavedFinding
 }
 
 export function HealthInformationSummary({ data }: { data: HealthSummaryData }) {
-  const { overview, conditions, medications, allergies, supplyConcerns, accessPlan } = data.healthInformation;
+  const { overview, conditions, medications, allergies, supplyConcerns } = data.healthInformation;
   const { comparison, followUps } = data;
 
   return (
@@ -69,7 +62,7 @@ export function HealthInformationSummary({ data }: { data: HealthSummaryData }) 
       <SummarySection title="Patient overview">
         <dl className="summary-item grid gap-2 sm:grid-cols-2">
           <SummaryField label="Name" value={overview.name} />
-          <SummaryField label="Demonstration patient ID" value={overview.patientId} />
+          <SummaryField label="Patient ID" value={overview.patientId} />
           <SummaryField label="Age" value={overview.age} />
           <SummaryField label="Insurance information" value={overview.insuranceInformation} />
         </dl>
@@ -166,25 +159,6 @@ export function HealthInformationSummary({ data }: { data: HealthSummaryData }) 
         )}
       </SummarySection>
 
-      <SummarySection title="Healthcare access concerns">
-        {accessPlan.length ? (
-          <ul className="divide-y divide-slate-200">
-            {accessPlan.map(({ barrier, guidance, status }) => {
-              const situation = getBarrierSituation(barrier.type, barrier.situation);
-              return (
-                <li key={barrier.id} className="summary-item space-y-1 py-2">
-                  <h4 className="font-semibold text-navy">{barrier.type}</h4>
-                  {situation && <p>{situation.label}</p>}
-                  {barrier.description && <p className="wrap-anywhere whitespace-pre-wrap">{barrier.description}</p>}
-                  {guidance && <p><strong>Suggested first step</strong> {guidance.primary}</p>}
-                  {guidance && status === "did-not-work" && <p><strong>Alternative step</strong> {guidance.alternative}</p>}
-                  {status && <p><strong>User-reported progress</strong> {progressLabels[status]}</p>}
-                </li>
-              );
-            })}
-          </ul>
-        ) : <p>Not entered.</p>}
-      </SummarySection>
     </>
   );
 }

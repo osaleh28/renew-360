@@ -41,7 +41,7 @@ function ImagePreview({ file }: { file: File }) {
   return (
     <>
       {/* eslint-disable-next-line @next/next/no-img-element -- The image comes from a temporary browser object URL. */}
-      <img ref={image} alt={`Original document ${file.name}`} onError={() => setFailed(true)} hidden={failed} className="mt-3 h-auto max-w-full rounded-lg border border-slate-200 bg-white" />
+      <img ref={image} alt={`Original document ${file.name}`} onError={() => setFailed(true)} hidden={failed} className="mt-3 h-auto max-w-full rounded-lg border border-slate-200 bg-surface" />
       {failed && <p role="alert" className="mt-3 text-sm text-slate-700">Could not display the original image.</p>}
     </>
   );
@@ -78,7 +78,7 @@ function PdfPagePreview({ file, pageNumber }: { file: File; pageNumber: number }
         role="img"
         aria-label={`Original PDF page ${pageNumber}`}
         hidden={status !== "ready"}
-        className="mt-3 h-auto max-w-full rounded-lg border border-slate-200 bg-white"
+        className="mt-3 h-auto max-w-full rounded-lg border border-slate-200 bg-surface"
       />
     </>
   );
@@ -132,7 +132,7 @@ export function OriginalDocumentPreview({ documentId, file, pageCount }: {
               <select
                 value={pageNumber}
                 onChange={(event) => setPageNumber(Number(event.currentTarget.value))}
-                className="min-h-11 rounded-lg border border-slate-300 bg-white px-2 text-sm"
+                className="min-h-11 rounded-lg border border-slate-300 bg-surface px-2 text-sm"
               >
                 {Array.from({ length: pageCount }, (_, index) => (
                   <option key={index + 1} value={index + 1}>Page {index + 1}</option>

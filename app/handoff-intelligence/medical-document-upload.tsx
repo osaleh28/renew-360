@@ -217,7 +217,7 @@ export function MedicalDocumentUpload({ demoPatientId }: { demoPatientId?: strin
   return (
     <section
       aria-labelledby="upload-records-heading"
-      className="min-w-0 rounded-2xl border border-slate-200 border-t-4 border-t-teal-600 bg-white p-5 shadow-sm sm:p-8"
+      className="min-w-0 rounded-2xl border border-slate-200 border-t-4 border-t-teal-600 bg-surface p-5 shadow-sm sm:p-8"
     >
       <h2 id="upload-records-heading" className="text-xl font-bold text-navy sm:text-2xl">
         Upload Medical Records
@@ -239,7 +239,7 @@ export function MedicalDocumentUpload({ demoPatientId }: { demoPatientId?: strin
         />
         <label
           htmlFor={inputId}
-          className="inline-flex min-h-11 cursor-pointer items-center rounded-lg bg-teal-800 px-4 py-2 text-sm font-semibold text-white hover:bg-teal-900 peer-focus-visible:outline-2 peer-focus-visible:outline-offset-4 peer-focus-visible:outline-teal-700"
+          className="inline-flex min-h-11 cursor-pointer items-center rounded-lg bg-teal-800 px-4 py-2 text-sm font-semibold text-ink hover:bg-teal-900 peer-focus-visible:outline-2 peer-focus-visible:outline-offset-4 peer-focus-visible:outline-teal-700"
         >
           Choose medical record files
         </label>
@@ -281,7 +281,7 @@ export function MedicalDocumentUpload({ demoPatientId }: { demoPatientId?: strin
                     type="button"
                     aria-label={`Remove ${file.name}`}
                     onClick={() => removeDocument(id)}
-                    className="min-h-11 rounded-lg border border-teal-200 bg-white px-3 text-sm font-semibold text-teal-800 hover:bg-teal-50"
+                    className="min-h-11 rounded-lg border border-teal-200 bg-surface px-3 text-sm font-semibold text-teal-800 hover:bg-teal-50"
                   >
                     Remove
                   </button>

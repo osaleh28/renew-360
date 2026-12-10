@@ -7,6 +7,5 @@ export type Patient = {
   allergies?: string[];
   medicalRecords?: string[];
   insuranceInformation?: string;
-  healthcareBarriers?: string[];
   followUpTasks?: string[];
 };

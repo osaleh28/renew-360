@@ -1,5 +1,8 @@
 import type { Patient } from "../../src/types/patient";
-import { getBarrierSituation } from "../components/healthcare-barrier-storage.ts";
+import {
+  currentLevel, getActiveAttempt, getConcernStatus, getUnsuccessfulEvent, navigationLevels, navigationStorageKey, readNavigation,
+  unsuccessfulReasons,
+} from "../careroute/care-navigation.ts";
 import { readContinuityPassport, type ContinuityPassportData } from "../continuity-passport/passport-data.ts";
 
 export const navigatorQuestions = [
@@ -13,7 +16,7 @@ export type NavigatorQuestion = (typeof navigatorQuestions)[number]["id"];
 
 const medSafe = { href: "/medsafe", label: "Review in MedSafe" };
 const handoff = { href: "/handoff-intelligence#document-comparison", label: "Review sources in Compare My Records" };
-const careRoute = { href: "/careroute#careroute-plan-heading", label: "Review your plan and resource links in CareRoute" };
+const careRoute = { href: "/careroute#care-route", label: "Open My Care Route in CareRoute" };
 export const healthSummaryLink = { href: "/medbridge", label: "Open Health Passport" };
 type NavigatorLink = { href: string; label: string };
 
@@ -24,7 +27,6 @@ const detailLimit = 3;
 export const appointmentReviewQuestions = {
   supply: "Can we review my reported supply and plan how I can keep getting my medication?",
   medications: "Can you review the differing medication information in my records? The differences need human review.",
-  access: "Can you help me plan a next step for the healthcare barriers I recorded?",
 };
 
 export function recordDifferenceItems(discrepancies: ContinuityPassportData["discrepancies"]) {
@@ -46,11 +48,31 @@ function medicationItems({ supplyConcerns, discrepancies }: ContinuityPassportDa
   return [...supply, ...recordDifferenceItems(discrepancies)];
 }
 
+const needLabels = { clinic: "clinic or health center", pharmacy: "pharmacy" } as const;
+
+/** Summarizes My Care Route without provider names, which are not saved for Google listings. */
+export function careRouteItems(patientId: string, readSnapshot: (key: string) => string | null) {
+  const navigation = readNavigation(readSnapshot(navigationStorageKey(patientId)), patientId);
+  const items: string[] = [];
+  const active = getActiveAttempt(navigation);
+  if (active) {
+    const level = navigationLevels.find(({ level }) => level === currentLevel(active))!;
+    items.push(`Current attempt (${needLabels[active.need]}): ${level.label.toLowerCase()} · ${level.basis.toLowerCase()}.`);
+  }
+  const unsuccessful = navigation.attempts.filter((attempt) => getUnsuccessfulEvent(attempt));
+  if (unsuccessful.length) {
+    const last = getUnsuccessfulEvent(unsuccessful.at(-1)!)!;
+    items.push(`${unsuccessful.length} earlier ${unsuccessful.length === 1 ? "attempt" : "attempts"} didn’t work and ${unsuccessful.length === 1 ? "is" : "are"} saved in your route history. Most recent reason: ${unsuccessfulReasons[last.reason].toLowerCase()}.`);
+  }
+  const discussed = Object.keys(navigation.concerns).filter((id) => getConcernStatus(navigation, id) === "discussed").length;
+  if (discussed) items.push(`${discussed} medication ${discussed === 1 ? "concern is" : "concerns are"} reported as discussed at a visit.`);
+  return { started: navigation.attempts.length > 0, items };
+}
+
 export function readNavigatorAnswer(question: NavigatorQuestion, patient: Patient, readSnapshot: (key: string) => string | null): NavigatorAnswer {
   const data = readContinuityPassport(patient, readSnapshot);
   const hasRecordDifferences = !!data.discrepancies?.issues.length;
   const hasSupplyConcerns = data.supplyConcerns.length > 0;
-  const hasAccessBarriers = data.accessPlan.length > 0;
 
   switch (question) {
     case "medications": {
@@ -73,10 +95,6 @@ export function readNavigatorAnswer(question: NavigatorQuestion, patient: Patien
         items.push(appointmentReviewQuestions.medications);
         links.push(handoff);
       }
-      if (hasAccessBarriers) {
-        items.push(appointmentReviewQuestions.access);
-        links.push(careRoute);
-      }
       return {
         summary: items.length ? "Here are questions you can bring up based on what you saved."
           : "No concerns are currently saved in this browser. If you have a question, bring it to your healthcare professional.",
@@ -84,19 +102,15 @@ export function readNavigatorAnswer(question: NavigatorQuestion, patient: Patien
         links,
       };
     }
-    case "access":
+    case "access": {
+      const route = careRouteItems(patient.patientId, readSnapshot);
       return {
-        summary: hasAccessBarriers ? "Open CareRoute for the full list of saved barriers, suggested next steps, and resource links for supported barriers."
-          : "No healthcare access barriers are currently saved in this browser. You can record a barrier on the Dashboard if you have one.",
-        items: data.accessPlan.slice(0, detailLimit).map(({ barrier, guidance, status }) => {
-          const label = getBarrierSituation(barrier.type, barrier.situation)?.label ?? barrier.type;
-          if (!guidance) return `${label}. No suggested step is listed for this saved barrier.`;
-          if (status === "worked") return `${label}. You reported that the first step worked.`;
-          if (status === "did-not-work") return `${label}. You reported that the first step didn’t work. ${guidance.alternative}`;
-          return `${label}. ${guidance.primary}`;
-        }),
+        summary: route.started ? "My Care Route tracks each step toward care. Steps you report are labeled as reported by you."
+          : "You haven’t started a care route yet. In CareRoute, choose a clinic, pharmacy, or official directory and track each step toward care.",
+        items: route.items,
         links: [careRoute],
       };
+    }
     case "appointment": {
       const items: string[] = [];
       if (data.conditions.length || data.medications.length || data.allergies.unknown || data.allergies.entries.length) {
@@ -104,7 +118,6 @@ export function readNavigatorAnswer(question: NavigatorQuestion, patient: Patien
       }
       if (hasSupplyConcerns) items.push("Bring your saved supply estimates if you want to discuss how much medication you have available.");
       if (hasRecordDifferences) items.push("If available, bring the source records for any possible medication discrepancies so a healthcare professional can compare them.");
-      if (hasAccessBarriers) items.push("Bring any questions about the healthcare access barriers you recorded.");
       return {
         summary: "Review My Health Summary before an appointment. You can print or save a copy to bring with you.",
         items,

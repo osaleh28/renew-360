@@ -1,5 +1,4 @@
 import type { Patient } from "../../src/types/patient";
-import { healthcareBarrierStorageKey, readBarriers } from "../components/healthcare-barrier-storage.ts";
 import { readContinuityPassport } from "../continuity-passport/passport-data.ts";
 import { appointmentPreparationKey, readAppointmentPreparation } from "../medbridge/medbridge-data.ts";
 import { medicationIssuesStorageKey, readMedicationIssues } from "../medsafe/medication-issues.ts";
@@ -27,7 +26,7 @@ export const navigatorTopics = {
   },
   access: {
     title: "Finding healthcare resources",
-    response: "CareRoute shows suggested steps for supported barriers and links you can open yourself.",
+    response: "CareRoute helps you find clinics and pharmacies and tracks each step toward care, including attempts that didn’t work.",
     followUps: ["access", "resources"],
   },
   information: {
@@ -70,7 +69,6 @@ export function nextNavigatorStep(step: NavigatorStep, choice: NavigatorChoice):
 const appointmentPrep = { href: "/medbridge#medbridge-appointment", label: "Open appointment preparation" };
 const records = { href: "/handoff-intelligence#document-comparison", label: "Review sources in Compare My Records" };
 const medSafe = { href: "/medsafe#medsafe-issues-heading", label: "See saved medication differences in MedSafe" };
-const careRoute = { href: "/careroute#careroute-plan-heading", label: "Find resources in CareRoute" };
 const dateFormat = new Intl.DateTimeFormat("en-US", { dateStyle: "long", timeZone: "UTC" });
 
 export function readNavigatorFollowUp(question: NavigatorFollowUp, patient: Patient, readSnapshot: (key: string) => string | null): NavigatorAnswer {
@@ -101,12 +99,10 @@ export function readNavigatorFollowUp(question: NavigatorFollowUp, patient: Pati
       };
     }
     case "resources": {
-      const barriers = readBarriers(readSnapshot(healthcareBarrierStorageKey(patient.patientId)), patient.healthcareBarriers ?? []);
       return {
-        summary: barriers.length ? "In CareRoute, open Find Resources under a supported saved barrier. Confirm services and eligibility directly with the resource."
-          : "No healthcare access barriers are saved. You can add one on the Dashboard and check CareRoute for suggested steps and resource links.",
+        summary: "In CareRoute, use Find Resources to search nearby clinics and pharmacies or open official directories. Confirm services and eligibility directly with each provider.",
         items: [],
-        links: barriers.length ? [careRoute] : [{ href: "/#healthcare-barriers", label: "Edit healthcare barriers on the Dashboard" }, careRoute],
+        links: [{ href: "/careroute#find-resources", label: "Find Resources in CareRoute" }],
       };
     }
     default: {

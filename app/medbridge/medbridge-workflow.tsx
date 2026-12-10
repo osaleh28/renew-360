@@ -12,9 +12,9 @@ import {
 } from "./medbridge-data.ts";
 import { HealthInformationSummary } from "./health-information-summary.tsx";
 
-const sectionClass = "space-y-3 rounded-2xl border border-slate-200 bg-white p-5 sm:p-8";
+const sectionClass = "space-y-3 rounded-2xl border border-slate-200 bg-surface p-5 sm:p-8";
 const linkClass = "inline-flex min-h-11 items-center rounded-sm py-2 text-sm font-semibold text-teal-800 underline underline-offset-2";
-const fieldClass = "mt-1 min-h-11 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-base text-navy";
+const fieldClass = "mt-1 min-h-11 w-full rounded-lg border border-slate-300 bg-surface px-3 py-2 text-base text-navy";
 
 export function HandoffChecklist({ completed, onToggle }: {
   completed: readonly HandoffTaskId[];
@@ -146,7 +146,7 @@ function AppointmentPrep({ patientId, suggestions }: { patientId: string; sugges
           <textarea rows={4} className={fieldClass} maxLength={questionsMaxLength} value={fields.questions} onChange={(event) => change("questions", event.currentTarget.value)} />
         </label>
         <div className="flex flex-wrap gap-2">
-          <button type="submit" disabled={!draft} className="min-h-11 rounded-lg bg-teal-800 px-4 py-2 text-sm font-semibold text-white enabled:hover:bg-teal-900 disabled:opacity-60">
+          <button type="submit" disabled={!draft} className="min-h-11 rounded-lg bg-teal-800 px-4 py-2 text-sm font-semibold text-ink enabled:hover:bg-teal-900 disabled:opacity-60">
             Save preparation notes
           </button>
           {draft && (
@@ -176,7 +176,6 @@ export function MedBridgeWorkflow({ patient }: { patient?: Patient }) {
           <h1 className="text-3xl font-bold tracking-tight text-navy sm:text-4xl">My Health Summary</h1>
           {patient && <a data-summary-screen-only href="#print-health-summary" className={linkClass}>Go to print options</a>}
         </div>
-        <p className="font-semibold text-navy">Fictional demonstration data only. Not for clinical use.</p>
         <p className="text-sm text-slate-700">Reported information and document findings require human verification.</p>
         <p data-summary-screen-only className="text-sm text-slate-700">Your checklist and appointment notes stay in this browser.</p>
         <p data-summary-print-only className="hidden text-sm">Review this summary with a healthcare professional. Keep this copy private and share it only if you choose.</p>
@@ -198,12 +197,12 @@ export function MedBridgeWorkflow({ patient }: { patient?: Patient }) {
             <h2 id="print-health-summary-heading" className="text-2xl font-bold text-navy">Print My Health Summary</h2>
             <p className="text-sm text-slate-700">The printout includes your health information and saved appointment notes. Save any edits you want to include first.</p>
             <button type="button" disabled={!data} onClick={() => window.print()}
-              className="min-h-11 rounded-lg bg-teal-800 px-4 py-2 text-sm font-semibold text-white enabled:hover:bg-teal-900 disabled:opacity-60">
+              className="min-h-11 rounded-lg bg-teal-800 px-4 py-2 text-sm font-semibold text-ink enabled:hover:bg-teal-900 disabled:opacity-60">
               Print / Save as PDF
             </button>
           </section>
         </>
-      ) : <p className="text-sm text-slate-700">No fictional patient profile is available.</p>}
+      ) : <p className="text-sm text-slate-700">No patient profile is available.</p>}
     </article>
   );
 }

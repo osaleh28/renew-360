@@ -68,7 +68,7 @@ test("CareRoute keeps comparison follow-up above the resource finder and leaves 
   assert.match(main, /Live resource search is unavailable[\s\S]*disabled=""[^>]*>Use My Location/);
   assert.match(main, /Or enter your ZIP code[\s\S]*HRSA Find a Health Center/);
   assert.match(main, /This option didn&#x27;t work — show another/);
-  assert.match(page, /Clear Demo Data/);
+  assert.match(page, /Clear Saved Data/);
   assert.doesNotMatch(main, /<h[1-6][^>]*>(?:Your Healthcare Barriers|Your Healthcare Access Plan|Medication Access Support)<|Share location and search<\/button>/i);
   assert.equal(fetch.mock.callCount(), 0);
 });
@@ -137,7 +137,7 @@ test("both navigation layouts show only the four main destinations", () => {
 
 test("the Dashboard uses neutral placeholders for unavailable comparison status and history", () => {
   const page = renderToStaticMarkup(createElement(Home));
-  assert.match(page, /Latest Saved Comparison[\s\S]*Compare two fictional records to see saved results here\./);
+  assert.match(page, /Latest Saved Comparison[\s\S]*Compare two records to see saved results here\./);
   assert.match(page, /Verification<\/dt><dd>Not tracked yet/);
   assert.match(page, /Resolution<\/dt><dd>Not tracked yet/);
   assert.match(page, /Comparison history<\/dt><dd>Latest saved comparison only/);
@@ -150,11 +150,11 @@ test("Dashboard keeps all patient editors and reset without standalone or planne
   assert.match(page, /id="health-information-heading"[^>]*>Manage My Information/);
   assert.match(page, /<a[^>]*href="\/login"[^>]*>Patient Login<\/a>/);
   assert.match(page, /href="\/patients\/DEMO-001"[^>]*>View Patient Profile/);
-  assert.match(page, /id="healthcare-barriers"/);
-  for (const label of ["Add Condition", "Add Medication", "Add Allergy", "Add Barrier", "Clear Demo Data"]) {
+  assert.doesNotMatch(page, /healthcare-barriers|Healthcare Barriers|Add Barrier/);
+  for (const label of ["Add Condition", "Add Medication", "Add Allergy", "Clear Saved Data"]) {
     assert.ok(page.includes(label), label);
   }
-  assert.match(page, /Synthetic Demo — Not for Clinical Use\./);
+  assert.doesNotMatch(page, /fictional|synthetic|demonstration|Not for Clinical Use/i);
 });
 
 test("Patient Login renders RENEW branding, the demo-only notice, and responsive layout", () => {
@@ -164,7 +164,7 @@ test("Patient Login renders RENEW branding, the demo-only notice, and responsive
   assert.match(page, /class="brand-mark" aria-hidden="true"/);
   assert.match(page, /RENEW Health[\s\S]*Bridging the gaps between medical records\./);
   assert.match(page, /<h1[^>]*>Welcome back<\/h1>/);
-  assert.match(page, /Use fictional data only\. Do not enter or upload real patient information\./);
+  assert.match(page, /This is a demo environment\. Do not enter or upload real patient information\./);
 });
 
 test("Patient Login disables credential entry and has no credential submission mechanism", () => {

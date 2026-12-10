@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
-import { primarySections, productName } from "../dashboard-content";
+import { primarySections } from "../dashboard-content";
+import { BrandLogo } from "./brand-logo";
 import { ClearDemoDataButton, DemoDataBoundary } from "./demo-privacy-controls";
 
 const [dashboard, comparison, careRoute, healthPassport] = primarySections;
@@ -17,11 +18,10 @@ const viewTitles = {
 
 type DashboardView = keyof typeof viewTitles;
 
-function Brand() {
+function Brand({ idPrefix }: { idPrefix: string }) {
   return (
-    <div className="flex min-h-11 w-fit items-center gap-3">
-      <span className="brand-mark" aria-hidden="true" />
-      <span className="text-xl font-bold tracking-tight">{productName}</span>
+    <div className="flex min-h-11 w-fit items-center">
+      <BrandLogo idPrefix={idPrefix} />
     </div>
   );
 }
@@ -67,21 +67,21 @@ export function DashboardShell({
       <a
         href="#main-content"
         data-dashboard-chrome
-        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-10 focus:rounded-md focus:bg-white focus:px-4 focus:py-2 focus:text-navy"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-10 focus:rounded-md focus:bg-surface focus:px-4 focus:py-2 focus:text-navy"
       >
         Skip to content
       </a>
 
-      <aside data-dashboard-chrome className="sticky top-0 hidden h-dvh overflow-y-auto bg-navy px-5 py-7 text-white lg:block">
+      <aside data-dashboard-chrome className="sticky top-0 hidden h-dvh overflow-y-auto bg-ink px-5 py-7 text-white lg:block">
         <div className="mb-7 border-b border-white/12 px-2 pb-7">
-          <Brand />
+          <Brand idPrefix="sidebar-logo" />
         </div>
         <DashboardNavigation view={view} />
       </aside>
 
-      <header data-dashboard-chrome className="relative bg-navy px-4 py-4 text-white sm:px-7 lg:hidden">
+      <header data-dashboard-chrome className="relative bg-ink px-4 py-4 text-white sm:px-7 lg:hidden">
         <div className="absolute top-4 left-4 sm:left-7">
-          <Brand />
+          <Brand idPrefix="header-logo" />
         </div>
         <details className="group">
           <summary className="ml-auto flex min-h-11 w-fit cursor-pointer list-none items-center gap-2 rounded-lg border border-white/25 px-3 text-sm font-medium group-open:bg-white/10 [&::-webkit-details-marker]:hidden">
@@ -98,15 +98,11 @@ export function DashboardShell({
       </header>
 
       <div className="min-w-0">
-        <div data-dashboard-chrome className="border-b border-slate-200 bg-white">
+        <div data-dashboard-chrome className="border-b border-slate-200 bg-surface">
           <div className="mx-auto flex min-h-16 max-w-7xl flex-wrap items-center justify-between gap-x-5 gap-y-2 px-4 py-3 sm:px-7 lg:px-10">
             <span className="text-sm font-semibold text-navy">
               {viewTitles[view]}
             </span>
-            <p className="inline-flex max-w-full items-center gap-2 rounded-full border border-teal-200 bg-teal-50 px-3 py-1.5 text-xs leading-4 font-semibold text-teal-900">
-              <span aria-hidden="true" className="size-1.5 shrink-0 rounded-full bg-teal-700" />
-              Synthetic Demo — Not for Clinical Use.
-            </p>
             <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
               {view === "dashboard" && (
                 <Link href="/login" className="inline-flex min-h-11 items-center rounded-sm text-sm font-semibold text-teal-800 underline underline-offset-4 hover:text-teal-950">

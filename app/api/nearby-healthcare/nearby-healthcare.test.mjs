@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { registerHooks } from "node:module";
 import test from "node:test";
-import { getHealthcareResourceLinks } from "../../careroute/healthcare-resources.ts";
+import { getResourceFinderLinks } from "../../careroute/healthcare-resources.ts";
 import { submitNearbySearch } from "../../careroute/nearby-search-client.ts";
 
 const hook = registerHooks({
@@ -167,7 +167,7 @@ test("the browser sends nothing until consent, never uses ZIP as GPS, and posts 
   const location = { latitude: payload.latitude, longitude: payload.longitude, patientId: "DEMO-001" };
   assert.equal((await submitNearbySearch("clinics", location, false, signal)).status, "unavailable");
   assert.equal((await submitNearbySearch("clinics", { zip: "02108" }, true, signal)).status, "unavailable");
-  const [fallback] = getHealthcareResourceLinks({ id: "barrier", type: "Primary care access", situation: "no-primary-care-provider" }, "02108");
+  const [fallback] = getResourceFinderLinks("low-cost", "02108");
   assert.match(fallback.zipHref, /zip=02108$/);
   assert.equal(fetchMock.mock.callCount(), 0);
   assert.deepEqual(await submitNearbySearch("clinics", location, true, signal), { status: "results", places: [] });

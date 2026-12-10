@@ -12,44 +12,41 @@ endobj
 << /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>
 endobj
 5 0 obj
-<< /Length 727 >>
+<< /Length 621 >>
 stream
 BT
 /F1 16 Tf
 1 0 0 1 72 740 Tm
 (Community Clinic Intake Note) Tj
-/F1 9 Tf
+/F1 10 Tf
 1 0 0 1 72 715 Tm
-(Fictional demonstration record - synthetic information only) Tj
+(Patient: Marcus Robinson - New patient intake) Tj
 /F1 10 Tf
-1 0 0 1 72 697 Tm
-(Patient: Marcus Robinson \(fictional\) - New patient intake) Tj
-/F1 10 Tf
-1 0 0 1 72 678 Tm
+1 0 0 1 72 696 Tm
 () Tj
 /F1 11 Tf
-1 0 0 1 72 659 Tm
+1 0 0 1 72 677 Tm
 (PMH:) Tj
 /F1 11 Tf
-1 0 0 1 72 639 Tm
+1 0 0 1 72 657 Tm
 (- Hypertension) Tj
 /F1 11 Tf
-1 0 0 1 72 619 Tm
+1 0 0 1 72 637 Tm
 (- Type 2 diabetes) Tj
 /F1 11 Tf
-1 0 0 1 72 599 Tm
+1 0 0 1 72 617 Tm
 (Meds:) Tj
 /F1 11 Tf
-1 0 0 1 72 579 Tm
+1 0 0 1 72 597 Tm
 (- Lisinopril 10 mg once daily) Tj
 /F1 11 Tf
-1 0 0 1 72 559 Tm
+1 0 0 1 72 577 Tm
 (- Metformin 500 mg twice daily) Tj
 /F1 11 Tf
-1 0 0 1 72 539 Tm
+1 0 0 1 72 557 Tm
 (Allergies: No Known Allergies) Tj
 /F1 11 Tf
-1 0 0 1 72 519 Tm
+1 0 0 1 72 537 Tm
 (Follow-up: Primary care visit in 30 days.) Tj
 ET
 endstream
@@ -65,5 +62,5 @@ xref
 trailer
 << /Size 6 /Root 1 0 R >>
 startxref
-1116
+1010
 %%EOF

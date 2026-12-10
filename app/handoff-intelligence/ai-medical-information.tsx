@@ -35,9 +35,9 @@ export function AiMedicalInformation({ documentId, sections, analysis, onAnalysi
 
   const buttonStyle = "min-h-11 rounded-lg border border-teal-800 px-3 text-sm font-semibold text-teal-900 enabled:hover:bg-teal-50 disabled:opacity-60";
   return (
-    <div className="my-3 rounded-lg border border-slate-200 bg-white p-3">
+    <div className="my-3 rounded-lg border border-slate-200 bg-surface p-3">
       <p id={noticeId} className="mb-2 text-sm text-slate-700">
-        Optional AI enhancement sends this document’s extracted text to OpenAI. Only send fictional demonstration data approved for external processing.
+        Optional AI enhancement sends this document’s extracted text to OpenAI for processing.
       </p>
       <button
         ref={enhanceButton}
@@ -55,7 +55,7 @@ export function AiMedicalInformation({ documentId, sections, analysis, onAnalysi
         {status === "confirming" && (
           <div className="flex flex-wrap gap-2">
             <button type="button" aria-describedby={noticeId} onClick={enhance} className={buttonStyle}>
-              Confirm this fictional document is approved and send to OpenAI
+              Confirm and send to OpenAI
             </button>
             <button
               type="button"

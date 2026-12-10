@@ -7,7 +7,6 @@ import { renderToStaticMarkup } from "react-dom/server";
 import ts from "typescript";
 import { extractMedicalInformation } from "../../src/lib/extract-medical-information.ts";
 import { readDemoResetVersion, requestDemoDataReset } from "../components/demo-data-reset.ts";
-import { healthcareBarrierStorageKey } from "../components/healthcare-barrier-storage.ts";
 import { getMedicationContinuityPlan } from "../medsafe/medication-continuity-plan.ts";
 import { createMedicationIssuesSnapshot, medicationIssuesStorageKey } from "../medsafe/medication-issues.ts";
 import { medicationSupplyStorageKey } from "../medsafe/medication-supply.ts";
@@ -25,7 +24,7 @@ import {
 import { saveFindingFollowUp } from "./use-finding-follow-ups.ts";
 
 const componentFiles = [
-  "./comparison-next-steps.tsx", "./healthcare-resource-assistance.tsx",
+  "./comparison-next-steps.tsx",
   "./medication-access-support.tsx", "./resource-location.tsx",
   "../handoff-intelligence/document-comparison.tsx", "../handoff-intelligence/comparison-evidence.tsx",
   "../handoff-intelligence/original-document-preview.tsx", "./finding-urgency.tsx",
@@ -51,9 +50,8 @@ const hook = registerHooks({
   },
 });
 const [
-  { ComparisonNextStepsContent }, { HealthcareResourceAssistance }, { MedicationAccessSupportList },
-  { DocumentComparison },
-] = await Promise.all([0, 1, 2, 4].map((index) => import(componentFiles[index])));
+  { ComparisonNextStepsContent }, { MedicationAccessSupportList }, { DocumentComparison },
+] = await Promise.all([0, 1, 3].map((index) => import(componentFiles[index])));
 hook.deregister();
 
 const identity = { patientId: "DEMO-001", comparisonId: "fictional-comparison", completedAt: 1000 };
@@ -279,9 +277,9 @@ test("patient-reported follow-up survives reload and stays separate from evidenc
   const existingReview = JSON.stringify({
     version: 1, patientId, comparisonId, statuses: { [firstId]: "reviewed-documents" },
   });
-  const legacyBarriers = '[{"id":"fictional-barrier","type":"transportation"}]';
-  const barrierKey = healthcareBarrierStorageKey(patientId);
-  const entries = new Map([[comparisonKey, evidence], [reviewKey, existingReview], [barrierKey, legacyBarriers]]);
+  const otherData = '{"unrelated":true}';
+  const otherKey = "renew360:unrelated-saved-data";
+  const entries = new Map([[comparisonKey, evidence], [reviewKey, existingReview], [otherKey, otherData]]);
   mockBrowserStorage(t, entries);
 
   const resetVersion = readDemoResetVersion();
@@ -305,7 +303,7 @@ test("patient-reported follow-up survives reload and stays separate from evidenc
   assert.match(html, /Fictional discharge\.pdf<\/p><ul[^>]*><li><p[^>]*>Page 2/);
   assert.equal(entries.get(comparisonKey), evidence);
   assert.equal(entries.get(reviewKey), existingReview);
-  assert.equal(entries.get(barrierKey), legacyBarriers);
+  assert.equal(entries.get(otherKey), otherData);
 
   for (const scope of [{ ...saved, patientId: "DEMO-002" }, { ...saved, comparisonId: "another-comparison" }]) {
     assert.notEqual(findingFollowUpsStorageKey(scope), followUpKey);
@@ -382,16 +380,4 @@ test("save keys and read validation isolate patients, and Clear Demo Data remove
   const saved = readSavedComparison(patientId, entries.get(comparisonStorageKey(patientId)) ?? null,
     entries.get(medicationIssuesStorageKey(patientId)) ?? null);
   assert.match(renderNextSteps(saved), /No follow-up items yet\. Compare two medical records to get started\./);
-});
-
-test("resource assistance exposes official links without automatically requesting services or requiring location", (t) => {
-  const fetch = t.mock.method(globalThis, "fetch", () => assert.fail("render requested an external service"));
-  const html = renderToStaticMarkup(createElement(HealthcareResourceAssistance));
-  for (const text of [
-    "HRSA Find a Health Center", "Medicare Help with Drug Costs", "Find nearby pharmacies",
-    "Medicaid Transportation Information", "HealthCare.gov Plans and Prices", "USAGov State Motor Vehicle Services",
-    "Use a ZIP code or current location (optional)",
-  ]) assert.ok(html.includes(text), text);
-  assert.doesNotMatch(html, /[?&]zip=|<iframe|<img/);
-  assert.equal(fetch.mock.callCount(), 0);
 });

@@ -1,6 +1,4 @@
-import type { Barrier } from "../components/healthcare-barrier-storage.ts";
 import { validateZipCode } from "./browser-location.ts";
-import { getHealthcareResourceCategory, type HealthcareResourceCategory } from "./healthcare-access-plan.ts";
 
 type Resource = { name: string; description: string; href: string; acceptsZip?: boolean };
 
@@ -21,54 +19,16 @@ const medicaidCoverage: Resource = {
   href: "https://www.healthcare.gov/medicaid-chip/getting-medicaid-chip/",
 };
 
-const resourcesByCategory: Record<HealthcareResourceCategory, readonly Resource[]> = {
-  insurance: [
-    {
-      name: "HealthCare.gov Plans and Prices",
-      description: "Preview Marketplace coverage and get information about applying for insurance.",
-      href: "https://www.healthcare.gov/see-plans/",
-    },
-    { ...medicaidCoverage, description: "Learn about coverage and how to apply through your state." },
-  ],
-  transportation: [
-    {
-      name: "Medicaid Transportation Information",
-      description: "Learn about Medicaid transportation and ask your state program which options may apply.",
-      href: "https://www.medicaid.gov/medicaid/benefits/assurance-of-transportation",
-    },
-    { ...localHelp, description: "Ask your local 211 about transportation assistance for healthcare appointments." },
-  ],
-  identification: [
-    {
-      name: "USAGov State Motor Vehicle Services",
-      description: "Find your state agency and check how to apply for a state-issued ID.",
-      href: "https://www.usa.gov/state-motor-vehicle-services",
-    },
-    {
-      name: "USAGov Replace Lost Documents",
-      description: "Find instructions for replacing IDs and other important documents.",
-      href: "https://www.usa.gov/replace-vital-documents",
-    },
-  ],
-  primaryCare: [healthCenters, localHelp],
-  medication: [
-    healthCenters,
-    {
-      name: "Medicare Help with Drug Costs",
-      description: "Learn about prescription cost assistance, including Extra Help for people with Medicare.",
-      href: "https://www.medicare.gov/basics/costs/help/drug-costs",
-    },
-  ],
+const drugCostHelp: Resource = {
+  name: "Medicare Help with Drug Costs",
+  description: "Learn about prescription cost assistance, including Extra Help for people with Medicare.",
+  href: "https://www.medicare.gov/basics/costs/help/drug-costs",
 };
-
-export function getHealthcareResourceLinks(barrier: Barrier, acceptedZip?: string) {
-  const category = getHealthcareResourceCategory(barrier);
-  return category ? getHealthcareResourceLinksForCategory(category, acceptedZip) : [];
-}
-
-export function getHealthcareResourceLinksForCategory(category: HealthcareResourceCategory, acceptedZip?: string) {
-  return withZipLinks(resourcesByCategory[category], acceptedZip);
-}
+const medicaidTransportation: Resource = {
+  name: "Medicaid Transportation Information",
+  description: "Learn about Medicaid transportation and ask your state program which options may apply.",
+  href: "https://www.medicaid.gov/medicaid/benefits/assurance-of-transportation",
+};
 
 export const resourceFinderCategories = {
   "low-cost": { label: "Free or low-cost clinics", search: "clinics" },
@@ -82,8 +42,8 @@ export type ResourceFinderCategory = keyof typeof resourceFinderCategories;
 const finderResources: Record<ResourceFinderCategory, readonly Resource[]> = {
   "low-cost": [healthCenters, localHelp],
   medicaid: [healthCenters, medicaidCoverage],
-  pharmacy: resourcesByCategory.medication,
-  transportation: resourcesByCategory.transportation,
+  pharmacy: [healthCenters, drugCostHelp],
+  transportation: [medicaidTransportation, { ...localHelp, description: "Ask your local 211 about transportation assistance for healthcare appointments." }],
 };
 
 export function getResourceFinderLinks(category: ResourceFinderCategory, acceptedZip?: string) {

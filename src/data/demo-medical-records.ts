@@ -7,10 +7,8 @@ export const demoMedicalRecords: MedicalRecord[] = [
     documentTitle: "Correctional Facility Discharge Summary",
     documentType: "Discharge Summary",
     documentDate: "2026-11-01",
-    sourceOrganization: "Fictional Correctional Healthcare Facility",
-    originalDocumentText: `Fictional demonstration record
-
-Medical History:
+    sourceOrganization: "Correctional Health Services",
+    originalDocumentText: `Medical History:
 - Hypertension
 - Type 2 Diabetes Mellitus
 
@@ -31,10 +29,8 @@ Follow-up:
     documentTitle: "Community Hospital Discharge Summary",
     documentType: "Discharge Summary",
     documentDate: "2026-11-05",
-    sourceOrganization: "Fictional Community Hospital",
-    originalDocumentText: `Fictional demonstration record
-
-Medical History:
+    sourceOrganization: "Community Hospital",
+    originalDocumentText: `Medical History:
 - Hypertension
 
 Medications:

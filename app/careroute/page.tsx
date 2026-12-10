@@ -18,7 +18,7 @@ export default function CareRoutePage() {
       <div className="space-y-6 sm:space-y-8">
         <header>
           <h1 className="text-3xl font-bold tracking-tight text-navy sm:text-4xl">CareRoute — My Next Steps</h1>
-          {patient && <p className="mt-2 text-sm text-slate-600">Fictional patient · {patient.name}</p>}
+          {patient && <p className="mt-2 text-sm text-slate-600">{patient.name} · Patient ID {patient.patientId}</p>}
         </header>
         <ComparisonNextSteps patient={patient} />
         <CareRouteWorkflow patient={patient} />

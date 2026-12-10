@@ -9,7 +9,7 @@ import { appointmentReviewQuestions } from "../navigator/navigator-answers.ts";
 export const handoffTasks = [
   { id: "review-medications", label: "Review my medications and possible discrepancies.", href: "#health-information-heading", link: "Review my health information" },
   { id: "check-supply", label: "Check my remaining medication supply.", href: "/medsafe#medsafe-medications-heading", link: "Open medication supply calculator" },
-  { id: "review-access", label: "Review healthcare barriers and available resources.", href: "/careroute#careroute-plan-heading", link: "Review barriers and resources in CareRoute" },
+  { id: "review-access", label: "Track my path to care.", href: "/careroute#care-route", link: "Open My Care Route in CareRoute" },
   { id: "prepare-questions", label: "Prepare questions for my first healthcare appointment.", href: "#medbridge-appointment", link: "Prepare appointment questions" },
   { id: "review-passport", label: "Review and print My Health Summary.", href: "#print-health-summary", link: "Go to print options" },
 ] as const;
@@ -80,7 +80,6 @@ export function readHealthSummary(patient: Patient, readSnapshot: (key: string) 
   const questions = new Set<string>();
   if (healthInformation.supplyConcerns.length) questions.add(appointmentReviewQuestions.supply);
   for (const finding of comparison?.findings ?? []) questions.add(getComparisonGuidance(finding).question);
-  if (healthInformation.accessPlan.some(({ status }) => status !== "worked")) questions.add(appointmentReviewQuestions.access);
   return { healthInformation, comparison, followUps, suggestedQuestions: [...questions] };
 }
 

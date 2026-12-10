@@ -1,6 +1,6 @@
 // Generates the fictional "Marcus Robinson" demo records used in the capstone walkthrough.
 // Run: node scripts/make-story-fixtures.mjs
-// All content is synthetic. The two records intentionally disagree so a comparison surfaces
+// All content is synthetic (a made-up patient for the demo). The two records intentionally disagree so a comparison surfaces
 // a missing medication, a dose difference, an allergy conflict, and different follow-up timing.
 import { mkdirSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -11,8 +11,7 @@ const outputDirectory = join(dirname(fileURLToPath(import.meta.url)), "..", "fix
 const records = {
   "01-facility-release-summary.pdf": [
     ["Facility Release Health Summary", 16],
-    ["Fictional demonstration record - synthetic information only", 9],
-    ["Patient: Marcus Robinson (fictional) - Release health summary", 10],
+    ["Patient: Marcus Robinson - Release health summary", 10],
     ["", 10],
     ["Past Medical History:", 11],
     ["- Opioid use disorder", 11],
@@ -29,8 +28,7 @@ const records = {
   ],
   "02-community-clinic-intake.pdf": [
     ["Community Clinic Intake Note", 16],
-    ["Fictional demonstration record - synthetic information only", 9],
-    ["Patient: Marcus Robinson (fictional) - New patient intake", 10],
+    ["Patient: Marcus Robinson - New patient intake", 10],
     ["", 10],
     ["PMH:", 11],
     ["- Hypertension", 11],

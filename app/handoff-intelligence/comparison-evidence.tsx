@@ -38,7 +38,7 @@ export function DocumentEvidence({ title, citations, incomplete, canPreview = tr
   canPreview?: boolean;
 }) {
   return (
-    <section className="min-w-0 rounded-xl border border-slate-200 bg-white p-3">
+    <section className="min-w-0 rounded-xl border border-slate-200 bg-surface p-3">
       <h6 className="text-sm font-bold wrap-anywhere text-navy">{title}</h6>
       {citations.length > 0 && (
         <ul className="mt-2 grid gap-2">

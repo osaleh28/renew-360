@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { productName, productTagline } from "../dashboard-content";
+import { BrandLogo } from "../components/brand-logo";
+import { productTagline } from "../dashboard-content";
 
 export const metadata: Metadata = { title: "Patient Login" };
 
@@ -9,13 +10,10 @@ const disabledInput = "mt-1.5 block min-h-11 w-full cursor-not-allowed rounded-l
 export default function LoginPage() {
   return (
     <main className="grid min-h-dvh place-items-center px-4 py-5 sm:px-8 sm:py-10">
-      <div className="grid w-full max-w-4xl overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm md:grid-cols-[2fr_3fr]">
-        <header className="welcome-panel flex flex-col gap-3 bg-navy px-6 py-6 text-white sm:px-8 md:gap-8 md:p-10">
-          <div className="flex items-center gap-3">
-            <span className="brand-mark" aria-hidden="true" />
-            <span className="text-xl font-bold tracking-tight">{productName}</span>
-          </div>
-          <p className="max-w-xs text-base leading-snug text-teal-50 md:text-3xl md:font-semibold md:tracking-tight">
+      <div className="grid w-full max-w-4xl overflow-hidden rounded-2xl border border-slate-200 bg-surface shadow-sm md:grid-cols-[2fr_3fr]">
+        <header className="welcome-panel flex flex-col gap-3 bg-ink px-6 py-6 text-white sm:px-8 md:gap-8 md:p-10">
+          <BrandLogo idPrefix="login-logo" />
+          <p className="max-w-xs text-base leading-snug text-slate-700 md:text-3xl md:font-semibold md:tracking-tight">
             {productTagline}
           </p>
         </header>
@@ -49,9 +47,9 @@ export default function LoginPage() {
 
           <div className="mt-3 border-t border-slate-200 pt-5">
             <p id="demo-privacy-notice" className="mb-3 text-sm text-slate-700">
-              Use fictional data only. Do not enter or upload real patient information.
+              This is a demo environment. Do not enter or upload real patient information.
             </p>
-            <Link href="/" prefetch={false} aria-describedby="demo-privacy-notice" className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-lg bg-navy px-4 text-sm font-semibold text-white hover:bg-teal-950">
+            <Link href="/" prefetch={false} aria-describedby="demo-privacy-notice" className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-lg bg-navy px-4 text-sm font-semibold text-ink hover:bg-teal-950">
               Explore Demo <span aria-hidden="true">&rarr;</span>
             </Link>
           </div>

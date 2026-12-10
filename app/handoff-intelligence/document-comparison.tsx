@@ -57,7 +57,7 @@ function FindingCard({ id, finding, documents, saved, reviewStatus, saveReview }
   const reviewNote = useId();
   const [reviewFeedback, setReviewFeedback] = useState("");
   return (
-    <li id={id} tabIndex={-1} className="min-w-0 scroll-mt-4 rounded-xl border border-slate-200 bg-white p-4 target:border-teal-700">
+    <li id={id} tabIndex={-1} className="min-w-0 scroll-mt-4 rounded-xl border border-slate-200 bg-surface p-4 target:border-teal-700">
       <h5 className="font-semibold text-navy">{finding.type === "present-in-one" ? "Documentation Difference" : "Possible Discrepancy"} — Human Review Required</h5>
       <p className="mt-1 text-sm text-slate-700">{categoryLabels.get(finding.category)} · {finding.description}</p>
       <div className="mt-3 grid gap-2 md:grid-cols-2">
@@ -77,7 +77,7 @@ function FindingCard({ id, finding, documents, saved, reviewStatus, saveReview }
         <label className="grid max-w-sm gap-1 font-semibold text-navy">
           Your review of this finding
           <select value={reviewStatus} aria-describedby={reviewNote}
-            className="min-h-11 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-base font-normal"
+            className="min-h-11 w-full rounded-lg border border-slate-300 bg-surface px-3 py-2 text-base font-normal"
             onChange={(event) => {
               const status = event.currentTarget.value;
               if (!isFindingReviewStatus(status)) return;
@@ -107,7 +107,7 @@ function ComparisonCoverage({ record, coverage }: {
       !record.medicationDoseConflicts.length && record.aiStatus !== "processing" && record.aiStatus !== "error") return null;
 
   return (
-    <div className="rounded-lg border border-slate-200 bg-white p-3 text-sm wrap-anywhere text-slate-700">
+    <div className="rounded-lg border border-slate-200 bg-surface p-3 text-sm wrap-anywhere text-slate-700">
       <p className="font-semibold text-navy">{record.comparisonDocument.name}</p>
       {unavailable.length > 0 && (
         <p className="mt-1">No eligible extracted information for {listFormat.format(unavailable.map((category) => categoryLabels.get(category) ?? category))}.</p>
@@ -144,7 +144,7 @@ export function DocumentComparison({ documents, selection, savedComparison, onSe
   const evidence = selection.evidence ?? (progress ? undefined : savedComparison);
   const { reviews, saveReview } = useFindingReviews(evidence);
   const canCompare = firstId !== secondId && documents.some(({ id }) => id === firstId) && documents.some(({ id }) => id === secondId);
-  const selectClass = "min-h-11 w-full min-w-0 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-navy";
+  const selectClass = "min-h-11 w-full min-w-0 rounded-lg border border-slate-300 bg-surface px-3 py-2 text-sm text-navy";
 
   useEffect(() => {
     if (!evidence) return;
@@ -192,7 +192,7 @@ export function DocumentComparison({ documents, selection, savedComparison, onSe
             </label>
           </div>
         )}
-        <button type="submit" disabled={!canCompare || !!progress} className="min-h-11 rounded-lg bg-teal-800 px-3 text-sm font-semibold text-white enabled:hover:bg-teal-900 disabled:opacity-60">
+        <button type="submit" disabled={!canCompare || !!progress} className="min-h-11 rounded-lg bg-teal-800 px-3 text-sm font-semibold text-ink enabled:hover:bg-teal-900 disabled:opacity-60">
           Compare Documents
         </button>
       </form>
@@ -209,7 +209,7 @@ export function DocumentComparison({ documents, selection, savedComparison, onSe
         <section className="mt-5 space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <h4 className="font-semibold text-navy">{result ? "Comparison Results" : "Latest Saved Comparison Results"}</h4>
-            <Link href={careRouteHref} className="inline-flex min-h-11 items-center rounded-lg bg-teal-800 px-4 py-2 text-sm font-semibold text-white hover:bg-teal-900">
+            <Link href={careRouteHref} className="inline-flex min-h-11 items-center rounded-lg bg-teal-800 px-4 py-2 text-sm font-semibold text-ink hover:bg-teal-900">
               What should I do next?
             </Link>
           </div>

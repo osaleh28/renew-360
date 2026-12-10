@@ -15,8 +15,8 @@ import { useCareNavigation, useMedicationConcerns, type MedicationConcern } from
 
 type Apply = ReturnType<typeof useCareNavigation>["apply"];
 
-const primaryButton = "min-h-11 rounded-lg bg-teal-800 px-4 py-2 text-sm font-semibold text-white hover:bg-teal-900 disabled:opacity-60";
-const secondaryButton = "min-h-11 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-semibold text-navy hover:bg-slate-50 disabled:opacity-60";
+const primaryButton = "min-h-11 rounded-lg bg-teal-800 px-4 py-2 text-sm font-semibold text-ink hover:bg-teal-900 disabled:opacity-60";
+const secondaryButton = "min-h-11 rounded-lg border border-slate-300 bg-surface px-3 py-2 text-sm font-semibold text-navy hover:bg-slate-50 disabled:opacity-60";
 const linkClass = "inline-flex min-h-11 items-center font-semibold text-teal-800 underline";
 const needLabels: Record<CareNeed, string> = { clinic: "Clinic or health center", pharmacy: "Pharmacy" };
 
@@ -136,7 +136,7 @@ function UnsuccessfulForm({ attempt, apply, onDone }: { attempt: CareAttempt; ap
     }}>
       <label htmlFor={selectId} className="block font-semibold text-navy">What happened?</label>
       <select id={selectId} value={reason} onChange={(event) => setReason(event.currentTarget.value as UnsuccessfulReason)}
-        className="mt-1 min-h-11 w-full max-w-sm rounded-lg border border-slate-300 bg-white px-3 py-2 text-base">
+        className="mt-1 min-h-11 w-full max-w-sm rounded-lg border border-slate-300 bg-surface px-3 py-2 text-base">
         {Object.entries(unsuccessfulReasons).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
       </select>
       <button type="submit" className={`mt-2 ${primaryButton}`}>Record and find another option</button>
@@ -171,7 +171,7 @@ function ActiveAttempt({ attempt, apply }: { attempt: CareAttempt; apply: Apply 
           <label htmlFor={dateId} className="grid gap-1 font-semibold text-navy">
             Appointment date (optional)
             <input id={dateId} type="date" value={appointmentDate} onChange={(event) => setAppointmentDate(event.currentTarget.value)}
-              className="min-h-11 rounded-lg border border-slate-300 bg-white px-3 py-2 text-base font-normal" />
+              className="min-h-11 rounded-lg border border-slate-300 bg-surface px-3 py-2 text-base font-normal" />
           </label>
           <button type="button" className={primaryButton} onClick={() => report("scheduled")}>Appointment scheduled</button>
         </>}
@@ -188,7 +188,7 @@ function ActiveAttempt({ attempt, apply }: { attempt: CareAttempt; apply: Apply 
           <p className="mt-1 text-slate-700">
             In a real deployment, a clinic or health plan would confirm this visit. This button stands in for that confirmation so the full workflow can be shown. It never confirms real care.
           </p>
-          <button type="button" className="mt-2 min-h-11 rounded-lg border border-violet-700 bg-white px-3 py-2 text-sm font-semibold text-violet-900 hover:bg-violet-100"
+          <button type="button" className="mt-2 min-h-11 rounded-lg border border-violet-700 bg-surface px-3 py-2 text-sm font-semibold text-violet-900 hover:bg-violet-100"
             onClick={() => {
               const result = apply((current) => simulateVerification(current, attempt.id, Date.now()));
               setFeedback(result === "saved" ? "Simulated confirmation recorded. It is labeled as simulated." : "Could not save. Try again.");
@@ -219,7 +219,7 @@ function SuggestionCard({ suggestion, onAdd, disabled }: { suggestion: PathwaySu
   const provider: ProviderRef = suggestion.kind === "google"
     ? { source: "google", placeId: suggestion.placeId } : { source: "directory", directoryId: suggestion.directoryId };
   return (
-    <li className="rounded-xl border border-slate-200 bg-white p-4 text-sm">
+    <li className="rounded-xl border border-slate-200 bg-surface p-4 text-sm">
       <p className="text-xs font-semibold text-teal-900">{suggestion.kind === "google" ? "Nearby listing" : "Official directory"} · {needLabels[suggestion.need]}</p>
       <div className="mt-1"><ProviderName provider={provider} withDetails /></div>
       <button type="button" className={`mt-2 ${primaryButton}`} disabled={disabled} onClick={onAdd}>Try this one</button>
@@ -249,7 +249,7 @@ function NextPathways({ navigation, apply, hasOpenMedicationConcerns }: {
         <div role="group" aria-label="Type of care" className="flex gap-1">
           {(["clinic", "pharmacy"] as const).map((option) => (
             <button key={option} type="button" aria-pressed={need === option} onClick={() => setNeed(option)}
-              className={`min-h-11 rounded-lg px-3 text-sm font-semibold ${need === option ? "bg-navy text-white" : "border border-slate-300 bg-white text-navy"}`}>
+              className={`min-h-11 rounded-lg px-3 text-sm font-semibold ${need === option ? "bg-navy text-ink" : "border border-slate-300 bg-surface text-navy"}`}>
               {needLabels[option]}
             </button>
           ))}
@@ -296,7 +296,7 @@ function MedicationConcerns({ concerns, navigation, apply }: { concerns: Medicat
         {concerns.map((concern) => {
           const status = getConcernStatus(navigation, concern.id);
           return (
-            <li key={concern.id} className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-slate-200 bg-white p-3">
+            <li key={concern.id} className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-slate-200 bg-surface p-3">
               <div className="min-w-0">
                 <p className="font-semibold wrap-anywhere text-navy">{concern.medicationName}</p>
                 <p className="text-slate-700">{concern.detail}</p>
@@ -320,7 +320,7 @@ function MedicationConcerns({ concerns, navigation, apply }: { concerns: Medicat
 function History({ attempts }: { attempts: readonly CareAttempt[] }) {
   if (!attempts.length) return null;
   return (
-    <details className="rounded-xl border border-slate-200 bg-white p-4 text-sm" open={attempts.length > 1}>
+    <details className="rounded-xl border border-slate-200 bg-surface p-4 text-sm" open={attempts.length > 1}>
       <summary className="min-h-11 cursor-pointer content-center font-bold text-navy">Route history ({attempts.length})</summary>
       <ol className="mt-2 space-y-2">
         {[...attempts].reverse().map((attempt) => {
@@ -350,7 +350,7 @@ export function CareRouteWorkflow({ patient }: { patient?: Pick<Patient, "patien
   const openConcerns = concerns.some(({ id }) => getConcernStatus(navigation, id) === "open");
 
   return (
-    <section id="care-route" aria-labelledby="care-route-heading" className="scroll-mt-4 space-y-4 rounded-2xl border border-slate-200 border-t-4 border-t-navy bg-white p-5 shadow-sm sm:p-8">
+    <section id="care-route" aria-labelledby="care-route-heading" className="scroll-mt-4 space-y-4 rounded-2xl border border-slate-200 border-t-4 border-t-navy bg-surface p-5 shadow-sm sm:p-8">
       <div>
         <h2 id="care-route-heading" className="text-xl font-bold text-navy sm:text-2xl">My Care Route</h2>
         <p className="mt-2 text-sm text-slate-700">

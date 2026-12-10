@@ -10,7 +10,7 @@ export function MedicationIssuesList({ snapshot }: { snapshot?: MedicationIssues
     return (
       <p className="mt-4 rounded-xl border border-slate-200 bg-canvas p-4 text-sm text-slate-700">
         {snapshot ? "No supported medication issues were found in the latest saved comparison."
-          : "No medication issues are saved in this browser. Use Compare My Records to review two fictional records for possible differences."}
+          : "No medication issues are saved in this browser. Use Compare My Records to review two records for possible differences."}
       </p>
     );
   }
@@ -18,7 +18,7 @@ export function MedicationIssuesList({ snapshot }: { snapshot?: MedicationIssues
   return (
     <>
       <p className="mt-3 text-sm text-slate-700">
-        These excerpts come from the latest completed comparison saved in this browser. Open Compare My Records to review the original records. If the uploads are gone, upload both fictional records and compare them again.
+        These excerpts come from the latest completed comparison saved in this browser. Open Compare My Records to review the original records. If the uploads are gone, upload both records and compare them again.
       </p>
       <ul className="mt-4 grid gap-3">
         {snapshot.issues.map((issue, index) => (
@@ -27,7 +27,7 @@ export function MedicationIssuesList({ snapshot }: { snapshot?: MedicationIssues
             <p className="mt-1 text-sm font-semibold text-teal-900">Possible discrepancy · Unverified · Human review required</p>
             <div className="mt-3 grid gap-3 md:grid-cols-2">
               {issue.sources.map((source, side) => (
-                <div key={source.documentId} className="min-w-0 rounded-lg border border-slate-200 bg-white p-3">
+                <div key={source.documentId} className="min-w-0 rounded-lg border border-slate-200 bg-surface p-3">
                   <h4 className="text-sm font-semibold wrap-anywhere text-navy">{snapshot.documents[side].name}</h4>
                   <ul className="mt-2 space-y-2">
                     {source.values.map(({ text, pageNumber, medicationStatus }, itemIndex) => (

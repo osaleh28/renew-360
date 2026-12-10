@@ -41,7 +41,7 @@ export default function PatientProfile({ params }: PatientProfileProps) {
       </Link>
       <Suspense
         fallback={
-          <p role="status" className="min-h-52 rounded-2xl border border-slate-200 border-t-4 border-t-teal-600 bg-white p-5 text-sm text-slate-600 shadow-sm sm:p-8">
+          <p role="status" className="min-h-52 rounded-2xl border border-slate-200 border-t-4 border-t-teal-600 bg-surface p-5 text-sm text-slate-600 shadow-sm sm:p-8">
             Loading patient profile…
           </p>
         }

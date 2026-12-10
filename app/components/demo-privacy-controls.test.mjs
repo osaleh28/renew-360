@@ -5,12 +5,11 @@ import test from "node:test";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import ts from "typescript";
-import { accessProgressKey, readActionStatus } from "../careroute/healthcare-access-progress.ts";
+import { emptyNavigation, navigationStorageKey, readNavigation, suggestProvider } from "../careroute/care-navigation.ts";
 import { medicationIssuesStorageKey } from "../medsafe/medication-issues.ts";
 import { medicationSupplyStorageKey, readSupplyInputs } from "../medsafe/medication-supply.ts";
 import { medicationVerificationStorageKey, readMedicationVerification } from "../medsafe/medication-verification.ts";
 import { healthInformationChanged, readDemoResetVersion, requestDemoDataReset } from "./demo-data-reset.ts";
-import { healthcareBarrierStorageKey } from "./healthcare-barrier-storage.ts";
 import { getMedications, medicationStorageKey } from "./medication-storage.ts";
 import { saveHealthInformationSnapshot } from "./use-health-information-storage.ts";
 
@@ -33,7 +32,8 @@ const patientId = "DEMO-001";
 const medications = medicationStorageKey(patientId);
 const supply = medicationSupplyStorageKey(patientId, "saved-medication");
 const verification = medicationVerificationStorageKey(patientId, "saved-medication");
-const progress = accessProgressKey(patientId, "saved-barrier");
+const progress = navigationStorageKey(patientId);
+const startRoute = (id) => JSON.stringify(suggestProvider(emptyNavigation(id), "a1", "clinic", { source: "directory", directoryId: "hrsa-health-center" }, 1000));
 const issues = medicationIssuesStorageKey(patientId);
 
 function mockBrowser(t, initial, confirm = true) {
@@ -58,7 +58,7 @@ function mockBrowser(t, initial, confirm = true) {
 }
 
 test("offers Clear Demo Data and preserves the current demo when confirmation is canceled", (t) => {
-  assert.match(renderToStaticMarkup(createElement(ClearDemoDataButton)), /<button\b[^>]*>Clear Demo Data<\/button>/);
+  assert.match(renderToStaticMarkup(createElement(ClearDemoDataButton)), /<button\b[^>]*>Clear Saved Data<\/button>/);
   const { browser, storage, changed } = mockBrowser(t, [[medications, "[]"]], false);
   const version = readDemoResetVersion();
   assert.equal(requestDemoDataReset(), "cancelled");
@@ -73,10 +73,9 @@ test("confirmation removes saved profile data, medication progress, CareRoute pr
     [medications, '[{"id":"saved-medication","name":"Fictional medication"}]'],
     ["renew360:medical-conditions:DEMO-001", "[]"],
     ["renew360:allergies:DEMO-001", "[]"],
-    [healthcareBarrierStorageKey(patientId), "[]"],
     [supply, '{"quantity":"6","dailyUse":"1"}'],
     [verification, '{"completed":["contact"]}'],
-    [progress, '{"status":"worked"}'],
+    [progress, startRoute(patientId)],
     [issues, '{"fictionalExcerpt":"Medication issue"}'],
     [medicationStorageKey("DEMO-002"), "[]"],
     ["some-other-app:key", "keep"],
@@ -90,7 +89,7 @@ test("confirmation removes saved profile data, medication progress, CareRoute pr
   assert.deepEqual(getMedications(storage.getItem(medications), ["Built-in medication"]), [{ id: "demo-0", name: "Built-in medication" }]);
   assert.deepEqual(readSupplyInputs(storage.getItem(supply)), { quantity: "", dailyUse: "" });
   assert.deepEqual(readMedicationVerification(storage.getItem(verification)), []);
-  assert.equal(readActionStatus(storage.getItem(progress)), "not-tried");
+  assert.deepEqual(readNavigation(storage.getItem(progress), patientId), emptyNavigation(patientId));
   assert.equal(storage.getItem(issues), null);
 });
 
@@ -112,18 +111,16 @@ test("pending saves cannot restore cleared data even when the original storage v
   assert.equal(storage.getItem(supply), null);
 });
 
-test("CareRoute progress updates persist per patient and stay cleared after reset", (t) => {
-  const otherPatient = accessProgressKey("DEMO-002", "saved-barrier");
-  const { storage } = mockBrowser(t, [[otherPatient, '{"status":"worked"}']]);
+test("My Care Route saves persist per patient and stay cleared after reset", (t) => {
+  const otherPatient = navigationStorageKey("DEMO-002");
+  const { storage } = mockBrowser(t, [[otherPatient, startRoute("DEMO-002")]]);
   const version = readDemoResetVersion();
-  assert.equal(readActionStatus(storage.getItem(progress)), "not-tried");
-  for (const status of ["did-not-work", "worked", "not-tried"]) {
-    assert.equal(saveHealthInformationSnapshot(progress, { status }, storage.getItem(progress), version), "saved");
-    assert.equal(readActionStatus(storage.getItem(progress)), status);
-    assert.equal(readActionStatus(storage.getItem(otherPatient)), "worked");
-  }
+  assert.deepEqual(readNavigation(storage.getItem(progress), patientId), emptyNavigation(patientId));
+  assert.equal(saveHealthInformationSnapshot(progress, JSON.parse(startRoute(patientId)), null, version), "saved");
+  assert.equal(readNavigation(storage.getItem(progress), patientId).attempts.length, 1);
+  assert.equal(readNavigation(storage.getItem(otherPatient), "DEMO-002").attempts.length, 1);
   assert.equal(requestDemoDataReset(), "cleared");
-  assert.equal(saveHealthInformationSnapshot(progress, { status: "worked" }, null, version), "changed");
+  assert.equal(saveHealthInformationSnapshot(progress, JSON.parse(startRoute(patientId)), null, version), "changed");
   assert.equal(storage.getItem(progress), null);
   assert.equal(storage.getItem(otherPatient), null);
 });
@@ -147,9 +144,9 @@ test("the upload notice describes fictional data, local storage, and production 
   const render = () => renderToStaticMarkup(createElement(DocumentUploadPrivacyNotice, { id: "upload-privacy" }));
   const html = render();
   assert.match(html, /id="upload-privacy"/);
-  assert.match(html, /Fictional demonstration data only\. Do not upload real patient records\./);
+  assert.doesNotMatch(html, /fictional|demonstration|synthetic/i);
   assert.match(html, /can stay saved in this browser/);
-  assert.match(html, /AI enhancement is unavailable in the public demo/);
+  assert.match(html, /AI enhancement is not available on this site/);
   assert.doesNotMatch(html, /OpenAI/);
   process.env.NODE_ENV = "development";
   assert.match(render(), /OpenAI after you confirm/);

@@ -34,7 +34,7 @@ function Finding({ item }: { item: UnifiedMedicalFinding }) {
   const pages = [...new Set(item.evidence.map(({ pageNumber }) => pageLabel(pageNumber)))];
   const statuses = [item.conditionStatus, item.medicationStatus && `Medication status: ${item.medicationStatus}`].filter(Boolean);
   return (
-    <div className="min-w-0 rounded-lg border border-slate-200 bg-white p-3">
+    <div className="min-w-0 rounded-lg border border-slate-200 bg-surface p-3">
       <p className="text-sm font-semibold wrap-anywhere whitespace-pre-wrap text-navy">{item.text}</p>
       <p className="mt-1 text-xs leading-relaxed text-slate-700">
         {methodLabels[item.method]} · {pages.join(", ")} · Human verification required
@@ -101,7 +101,7 @@ export function UnifiedMedicalSummary({ documents, selectedId, onSelect }: {
             id={selectId}
             value={summary.document.id}
             onChange={(event) => onSelect(event.currentTarget.value)}
-            className="mt-1 min-h-11 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm text-navy focus-visible:outline-2 focus-visible:outline-teal-700 sm:max-w-md"
+            className="mt-1 min-h-11 w-full rounded-lg border border-slate-300 bg-surface px-3 text-sm text-navy focus-visible:outline-2 focus-visible:outline-teal-700 sm:max-w-md"
           >
             {documents.map(({ id, file }, index) => (
               <option key={id} value={id}>

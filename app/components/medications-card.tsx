@@ -13,7 +13,7 @@ import { removeMedicationVerification } from "../medsafe/medication-verification
 type MedicationEditor = "add" | { medication: Medication; snapshot: string | null };
 
 const primaryButton =
-  "min-h-11 rounded-lg bg-teal-800 px-3 py-1.5 text-sm font-semibold text-white hover:bg-teal-900";
+  "min-h-11 rounded-lg bg-teal-800 px-3 py-1.5 text-sm font-semibold text-ink hover:bg-teal-900";
 const textButton =
   "min-h-11 rounded-md px-2 text-sm font-semibold text-teal-800 hover:bg-teal-50";
 const inputClass =
@@ -52,7 +52,6 @@ function MedicationForm({
         });
       }}
     >
-      <p className="text-sm text-slate-600">Enter fictional information only.</p>
       <HealthInformationField label="Medication name" required>
         <input
           ref={nameRef}

@@ -6,7 +6,6 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import ts from "typescript";
 import { requestDemoDataReset, readDemoResetVersion } from "../components/demo-data-reset.ts";
-import { healthcareBarrierStorageKey } from "../components/healthcare-barrier-storage.ts";
 import { medicationStorageKey } from "../components/medication-storage.ts";
 import { saveHealthInformationSnapshot } from "../components/use-health-information-storage.ts";
 import { medicationIssuesStorageKey } from "../medsafe/medication-issues.ts";
@@ -44,7 +43,6 @@ const preparation = appointmentPreparationKey(patientId);
 const profileKey = medicationStorageKey(patientId);
 const supplyKey = medicationSupplyStorageKey(patientId, "medication-a");
 const issuesKey = medicationIssuesStorageKey(patientId);
-const barrierKey = healthcareBarrierStorageKey(patientId);
 
 function recordSource(documentId, text, pageNumber) {
   return { documentId, values: [{ text, pageNumber }], citations: [{ sourceText: text, pageNumber, method: "PDF text" }], needsSourceReview: false };
@@ -93,7 +91,7 @@ test("initially displays five unchecked preparation tasks, progress, and working
   assert.match(html, /do not book or confirm an appointment/);
   assert.match(html, /My Health Summary[\s\S]*My Health Information[\s\S]*Prepare for My Appointment[\s\S]*Print My Health Summary/);
   assert.match(html, /<button[^>]*disabled[^>]*>Print \/ Save as PDF/);
-  assert.match(html, /Fictional demonstration data only/);
+  assert.doesNotMatch(html, /demonstration data|Not for clinical use/i);
   assert.match(html, /Reported information and document findings require human verification/);
   assert.match(html, /class="grid gap-3 sm:grid-cols-2"/);
   assert.match(html, /href="#health-information-heading"[^>]*>Review my health information/);
@@ -149,24 +147,23 @@ test("appointment preparation saves edits separately by patient and ignores malf
   assert.equal(isAppointmentDate("2026-4-01"), false);
 });
 
-test("MedBridge shows saved supply concerns, discrepancies needing human review, barriers, and related questions without writes or requests", (t) => {
+test("MedBridge shows saved supply concerns, discrepancies needing human review, and related questions without writes or requests", (t) => {
   const network = t.mock.method(globalThis, "fetch", () => { throw new Error("Unexpected request"); });
   const { storage, entries } = mockBrowser(t, [
     [profileKey, '[{"id":"medication-a","name":"Fictional medication"}]'],
     [supplyKey, '{"quantity":"1","dailyUse":"2"}'],
     [issuesKey, JSON.stringify(comparison)],
-    [barrierKey, '[{"id":"transport","type":"Transportation","situation":"transportation-difficulty"}]'],
   ]);
   const before = [...entries];
   const data = readHealthSummary(patient, storage.getItem);
   const html = renderToStaticMarkup(createElement(HealthInformationSummary, { data }));
-  for (const text of ["Fictional medication", "0 full days", "saved patient-reported inputs", "Possible discrepancies requiring professional review", "unverified and require human review", "Transportation", "5 mg daily", "10 mg daily"]) {
+  for (const text of ["Fictional medication", "0 full days", "saved patient-reported inputs", "Possible discrepancies requiring professional review", "unverified and require human review", "5 mg daily", "10 mg daily"]) {
     assert.ok(html.includes(text), text);
   }
-  for (const text of ["reported supply", "confirm your current medication instructions", "healthcare barriers I recorded"]) {
+  for (const text of ["reported supply", "confirm your current medication instructions"]) {
     assert.ok(data.suggestedQuestions.some((question) => question.includes(text)), text);
   }
-  assert.doesNotMatch(html, /clinician reviewed|resolved/i);
+  assert.doesNotMatch(html, /clinician reviewed|resolved|barrier|Healthcare access concerns/i);
   assert.deepEqual([...entries], before);
   assert.equal(network.mock.callCount(), 0);
 });
@@ -176,12 +173,10 @@ test("missing, malformed, and other-patient concerns produce an empty state", (t
     [profileKey, null],
     [supplyKey, '{"quantity":"0","dailyUse":"invalid"}'],
     [medicationIssuesStorageKey("DEMO-002"), JSON.stringify(comparison)],
-    [healthcareBarrierStorageKey("DEMO-002"), '[{"id":"other","type":"Insurance coverage","situation":"uninsured"}]'],
     [handoffChecklistKey("DEMO-002"), '{"completed":["review-passport"]}'],
   ]);
   const data = readHealthSummary(patient, storage.getItem);
   assert.deepEqual(data.healthInformation.supplyConcerns, []);
-  assert.deepEqual(data.healthInformation.accessPlan, []);
   assert.equal(data.comparison, undefined);
   assert.deepEqual(data.suggestedQuestions, []);
   assert.match(renderToStaticMarkup(createElement(HealthInformationSummary, { data })), /currently saved/);

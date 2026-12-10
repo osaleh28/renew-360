@@ -18,7 +18,7 @@ const locationMessage: Record<LocationState["status"], string> = {
   "zip-accepted": "ZIP code format accepted.",
 };
 
-const primaryButton = "min-h-11 rounded-md bg-teal-800 px-4 py-2 text-sm font-semibold text-white hover:bg-teal-900 disabled:opacity-60";
+const primaryButton = "min-h-11 rounded-md bg-teal-800 px-4 py-2 text-sm font-semibold text-ink hover:bg-teal-900 disabled:opacity-60";
 const secondaryButton = "min-h-11 rounded-md border border-slate-300 px-4 py-2 text-sm font-semibold text-navy hover:bg-slate-50";
 
 export function HealthcareLocation({ gpsEnabled = true }: { gpsEnabled?: boolean }) {
@@ -102,7 +102,7 @@ export function HealthcareLocation({ gpsEnabled = true }: { gpsEnabled?: boolean
             }}
             aria-describedby={zipHelpId}
             aria-invalid={zipError || undefined}
-            className="min-h-11 w-full min-w-0 flex-1 rounded-lg border border-slate-300 bg-white px-3 py-2 text-base text-navy"
+            className="min-h-11 w-full min-w-0 flex-1 rounded-lg border border-slate-300 bg-surface px-3 py-2 text-base text-navy"
           />
           <button type="submit" className={secondaryButton}>Use ZIP Code</button>
         </div>

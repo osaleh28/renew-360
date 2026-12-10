@@ -17,7 +17,7 @@ export function NavigatorAnswerPanel({ question, answer, headingRef }: {
   const heading = useId();
 
   return (
-    <section aria-labelledby={heading} className="space-y-3 rounded-xl border border-slate-200 bg-white p-4 sm:p-5">
+    <section aria-labelledby={heading} className="space-y-3 rounded-xl border border-slate-200 bg-surface p-4 sm:p-5">
       <h2 ref={headingRef} id={heading} tabIndex={-1} className="text-xl font-bold text-navy">{followUpLabel(question)}</h2>
       <p className="text-sm leading-relaxed text-slate-700">{answer.summary}</p>
       {answer.items.length > 0 && (
@@ -38,8 +38,8 @@ export function NavigatorAnswerPanel({ question, answer, headingRef }: {
   );
 }
 
-const choiceClass = "min-h-14 w-full rounded-lg border border-teal-700 bg-white px-4 py-3 text-left text-base font-semibold text-navy hover:bg-teal-50";
-const navigationClass = "min-h-11 rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-navy hover:bg-slate-50";
+const choiceClass = "min-h-14 w-full rounded-lg border border-teal-700 bg-surface px-4 py-3 text-left text-base font-semibold text-navy hover:bg-teal-50";
+const navigationClass = "min-h-11 rounded-lg border border-slate-300 bg-surface px-4 py-2 text-sm font-semibold text-navy hover:bg-slate-50";
 const topicChoices = Object.keys(navigatorTopics) as NavigatorTopic[];
 
 export function GuidedNavigator({ patient }: { patient: Patient }) {
@@ -81,7 +81,7 @@ export function GuidedNavigator({ patient }: { patient: Patient }) {
       {step.screen === "answer" && answer ? (
         <NavigatorAnswerPanel question={step.question} answer={answer} headingRef={headingRef} />
       ) : (
-        <section aria-labelledby={headingId} className="space-y-4 rounded-xl border border-slate-200 bg-white p-4 sm:p-5">
+        <section aria-labelledby={headingId} className="space-y-4 rounded-xl border border-slate-200 bg-surface p-4 sm:p-5">
           <div className="space-y-2">
             <h2 ref={headingRef} id={headingId} tabIndex={-1} className="text-xl font-bold text-navy">{topic?.title ?? "What would you like help with?"}</h2>
             {topic && <p className="text-sm leading-relaxed text-slate-700">{topic.response}</p>}

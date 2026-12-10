@@ -13,12 +13,9 @@ export function PatientOverview({
   const Heading = variant === "profile" ? "h1" : "h3";
 
   return (
-    <article className="flex flex-wrap items-end justify-between gap-6 rounded-2xl border border-slate-200 border-t-4 border-t-teal-600 bg-white p-5 shadow-sm sm:p-8">
+    <article className="flex flex-wrap items-end justify-between gap-6 rounded-2xl border border-slate-200 border-t-4 border-t-teal-600 bg-surface p-5 shadow-sm sm:p-8">
       <div className="min-w-0">
-        <p className="w-fit rounded-full border border-teal-200 bg-teal-50 px-3 py-1 text-xs font-semibold text-teal-900">
-          Fictional demonstration patient
-        </p>
-        <Heading className="mt-3 text-2xl font-bold tracking-tight wrap-anywhere text-navy sm:text-3xl">
+        <Heading className="text-2xl font-bold tracking-tight wrap-anywhere text-navy sm:text-3xl">
           {patient.name}
         </Heading>
         <dl className="mt-5 flex flex-wrap gap-x-8 gap-y-3">

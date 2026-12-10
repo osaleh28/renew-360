@@ -24,7 +24,7 @@ function SourceReference({ name, source }: { name: string; source: SavedFinding[
     [JSON.stringify([pageNumber, sourceText]), { pageNumber, sourceText }]));
 
   return (
-    <li className="rounded-lg border border-slate-200 bg-white p-3 wrap-anywhere">
+    <li className="rounded-lg border border-slate-200 bg-surface p-3 wrap-anywhere">
       <p className="font-semibold text-navy">{name}</p>
       {excerpts.size ? (
         <>
@@ -61,7 +61,7 @@ function FindingFollowUpControl({ id, status, onChange }: {
     <div className="mt-2 border-t border-slate-200 pt-3">
       <label className="grid max-w-sm gap-1 font-semibold text-navy">
         Patient-reported follow-up
-        <select value={status} className="min-h-11 w-full min-w-0 rounded-lg border border-slate-300 bg-white px-3 py-2 text-base font-normal"
+        <select value={status} className="min-h-11 w-full min-w-0 rounded-lg border border-slate-300 bg-surface px-3 py-2 text-base font-normal"
           onChange={(event) => {
             const value = event.currentTarget.value;
             if (!onChange || !isFindingFollowUpStatus(value)) return;
@@ -95,7 +95,7 @@ export function ComparisonNextStepsContent({
   const ordered = comparison ? sortByUrgency(comparison.findings.map((finding, index) => ({ finding, index })), ({ finding }) => urgencyOf(finding)) : [];
   const urgentCount = ordered.filter(({ finding }) => urgencyOf(finding).level === "urgent").length;
   return (
-    <section id="my-next-steps" aria-labelledby="my-next-steps-heading" className="scroll-mt-4 rounded-2xl border border-slate-200 border-t-4 border-t-teal-600 bg-white p-5 shadow-sm sm:p-8">
+    <section id="my-next-steps" aria-labelledby="my-next-steps-heading" className="scroll-mt-4 rounded-2xl border border-slate-200 border-t-4 border-t-teal-600 bg-surface p-5 shadow-sm sm:p-8">
       <h2 id="my-next-steps-heading" className="text-xl font-bold text-navy sm:text-2xl">Comparison findings</h2>
       {comparison?.findings.length ? (
         <p className="mt-2 text-sm text-slate-700">
@@ -139,7 +139,7 @@ export function ComparisonNextStepsContent({
       ) : (
         <>
           <p className="mt-2 text-sm text-slate-700">No follow-up items yet. Compare two medical records to get started.</p>
-          <Link href={compareRecordsHref} className="mt-3 inline-flex min-h-11 items-center rounded-lg bg-teal-800 px-4 py-2 text-sm font-semibold text-white hover:bg-teal-900">
+          <Link href={compareRecordsHref} className="mt-3 inline-flex min-h-11 items-center rounded-lg bg-teal-800 px-4 py-2 text-sm font-semibold text-ink hover:bg-teal-900">
             Compare My Records
           </Link>
         </>

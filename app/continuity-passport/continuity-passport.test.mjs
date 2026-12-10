@@ -6,10 +6,8 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import ts from "typescript";
 import { demoPatients } from "../../src/data/demo-patients.ts";
-import { accessProgressKey } from "../careroute/healthcare-access-progress.ts";
 import { allergiesStorageKey } from "../components/allergy-storage.ts";
 import { requestDemoDataReset } from "../components/demo-data-reset.ts";
-import { healthcareBarrierStorageKey } from "../components/healthcare-barrier-storage.ts";
 import { medicalConditionsStorageKey } from "../components/medical-condition-storage.ts";
 import { medicationStorageKey } from "../components/medication-storage.ts";
 import { medicationIssuesStorageKey } from "../medsafe/medication-issues.ts";
@@ -50,11 +48,6 @@ const savedComparison = {
     sources: [issueSource("first", "5 mg daily", 2, 3), issueSource("second", "10 mg daily")],
   }],
 };
-const barriers = [
-  { id: "insurance", type: "Insurance coverage", situation: "uninsured" },
-  { id: "transport", type: "Transportation", situation: "transportation-difficulty" },
-  { id: "unsure", type: "Medication access", situation: "not-sure" },
-];
 
 function setup() {
   const storage = new Map([
@@ -64,10 +57,6 @@ function setup() {
     [medicationVerificationStorageKey(patientId, medicineId), '{"completed":["name-strength","frequency"]}'],
     [medicationSupplyStorageKey(patientId, medicineId), '{"quantity":"14","dailyUse":"2"}'],
     [medicationIssuesStorageKey(patientId), JSON.stringify(savedComparison)],
-    [healthcareBarrierStorageKey(patientId), JSON.stringify(barriers)],
-    [accessProgressKey(patientId, "insurance"), '{"status":"did-not-work"}'],
-    [accessProgressKey(patientId, "transport"), '{"status":"worked"}'],
-    [accessProgressKey(patientId, "unsure"), '{"status":"worked"}'],
   ]);
   const read = (selected = patient) => readHealthSummary(selected, (key) => storage.get(key) ?? null);
   const render = (selected = patient) => renderToStaticMarkup(createElement(HealthInformationSummary, { data: read(selected) }));
@@ -136,17 +125,10 @@ test("uses the latest broader comparison once, retaining exact quotes, pages, an
   assert.ok(read().suggestedQuestions.includes("Ask a healthcare professional to verify and update your allergy information."));
 });
 
-test("prints barriers, recommendations, and only applicable user-reported outcomes", () => {
+test("the Passport no longer includes healthcare barriers or access plans", () => {
   const { read, render } = setup();
-  const html = render();
-  assert.match(html, /I do not have health insurance/);
-  assert.match(html, /Alternative step/);
-  assert.match(html, /Reported that the first step didn’t work/);
-  assert.match(html, /Reported that the first step worked/);
-  assert.match(html, /I’m not sure yet/);
-  assert.equal(read().healthInformation.accessPlan.find(({ barrier }) => barrier.id === "unsure").status, undefined);
-  assert.equal(html.match(/I do not have health insurance/g)?.length, 1);
-  assert.doesNotMatch(html, /Appointment scheduled|Barrier resolved|Services received/i);
+  assert.equal("accessPlan" in read().healthInformation, false);
+  assert.doesNotMatch(render(), /Healthcare access concerns|barrier|Suggested first step|Alternative step/i);
 });
 
 test("the Passport pairs saved patient-reported follow-up with its source excerpts and review warning", () => {

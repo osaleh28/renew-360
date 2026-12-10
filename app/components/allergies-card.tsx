@@ -9,11 +9,11 @@ import { useHealthInformationStorage } from "./use-health-information-storage";
 type AllergyEditor = "add" | { entry: Allergy; snapshot: string | null };
 
 const primaryButton =
-  "min-h-11 rounded-lg bg-teal-800 px-3 py-1.5 text-sm font-semibold text-white hover:bg-teal-900";
+  "min-h-11 rounded-lg bg-teal-800 px-3 py-1.5 text-sm font-semibold text-ink hover:bg-teal-900";
 const textButton =
   "min-h-11 rounded-md px-2 text-sm font-semibold text-teal-800 hover:bg-teal-50";
 const inputClass =
-  "min-h-11 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-base text-navy";
+  "min-h-11 w-full rounded-lg border border-slate-300 bg-surface px-3 py-2 text-base text-navy";
 
 function AllergyForm({ entry, onSave, onCancel }: {
   entry?: Allergy;
@@ -44,7 +44,6 @@ function AllergyForm({ entry, onSave, onCancel }: {
         });
       }}
     >
-      <p className="text-sm text-slate-600">Enter fictional information only.</p>
       <HealthInformationField label="Allergen" required>
         <input
           ref={allergenInput}

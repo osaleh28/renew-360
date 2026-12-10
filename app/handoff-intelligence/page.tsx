@@ -21,19 +21,16 @@ export default function HandoffIntelligencePage() {
           <h1 className="text-3xl font-bold tracking-tight text-navy sm:text-4xl">
             Compare My Records
           </h1>
-          <p className="mt-3 w-fit rounded-lg border border-teal-200 bg-teal-50 px-3 py-2 text-sm font-semibold text-teal-900">
-            Synthetic Demo — Use Fictional Documents Only.
-          </p>
         </div>
 
         <MedicalDocumentUpload demoPatientId={demoPatients[0]?.patientId} />
 
         <section
           aria-labelledby="demo-records-heading"
-          className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-8"
+          className="rounded-2xl border border-slate-200 bg-surface p-5 shadow-sm sm:p-8"
         >
           <h2 id="demo-records-heading" className="text-xl font-bold text-navy sm:text-2xl">
-            Fictional Demonstration Records
+            Sample Records
           </h2>
           <ul className="mt-4 grid gap-3 md:grid-cols-2">
             {demoMedicalRecords.map((record) => (

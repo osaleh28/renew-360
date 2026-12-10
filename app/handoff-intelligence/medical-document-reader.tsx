@@ -72,11 +72,11 @@ export function MedicalDocumentReader({ file, isPdf, documentId, analyzedLocally
       return sections;
     } catch (error) {
       if (!signal.aborted) {
-        let message = "Could not read this image with OCR. Try again or choose another fictional image.";
+        let message = "Could not read this image with OCR. Try again or choose another image.";
         if (isPdf) {
           message = error instanceof Error && error.name === "PasswordException"
-            ? "This PDF is password protected. Choose an unlocked fictional PDF to read its text."
-            : "Could not read this PDF. Try again or choose another fictional PDF.";
+            ? "This PDF is password protected. Choose an unlocked PDF to read its text."
+            : "Could not read this PDF. Try again or choose another PDF.";
         }
         setState({
           status: "error",
@@ -151,7 +151,7 @@ export function MedicalDocumentReader({ file, isPdf, documentId, analyzedLocally
             onAnalyze();
             void analyze().catch(() => {});
           }}
-          className="min-h-11 rounded-lg bg-teal-800 px-3 text-sm font-semibold text-white enabled:hover:bg-teal-900 disabled:opacity-60"
+          className="min-h-11 rounded-lg bg-teal-800 px-3 text-sm font-semibold text-ink enabled:hover:bg-teal-900 disabled:opacity-60"
         >
           Analyze Medical Document
         </button>
@@ -199,7 +199,7 @@ export function MedicalDocumentReader({ file, isPdf, documentId, analyzedLocally
             </summary>
             <div className="mt-3 grid gap-3">
               {state.sections.map(({ pageNumber, text, method, notice }) => (
-                <section key={pageNumber ?? "image"} className="min-w-0 rounded-lg border border-slate-200 bg-white p-3">
+                <section key={pageNumber ?? "image"} className="min-w-0 rounded-lg border border-slate-200 bg-surface p-3">
                   <div className="flex flex-wrap items-center gap-2">
                     <h4 className="text-sm font-semibold text-navy">{pageNumber ? `Page ${pageNumber}` : "Image text"}</h4>
                     <span className="rounded-full bg-teal-50 px-2 py-0.5 text-xs font-semibold text-teal-900">{method}</span>
