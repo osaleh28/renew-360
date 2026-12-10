@@ -1,8 +1,10 @@
 import "server-only";
-import type { HealthcareSearchCategory, NearbyHealthcarePlace, SearchCoordinates } from "./nearby-healthcare.ts";
+import { isPlaceId, type HealthcareSearchCategory, type NearbyHealthcarePlace, type SearchCoordinates } from "./nearby-healthcare.ts";
 
 const googleEndpoint = "https://places.googleapis.com/v1/places:searchNearby";
-const fieldMask = "places.displayName,places.formattedAddress,places.googleMapsUri,places.attributions";
+const fieldMask = "places.id,places.displayName,places.formattedAddress,places.googleMapsUri,places.attributions";
+const detailsEndpoint = "https://places.googleapis.com/v1/places/";
+const detailsFieldMask = "id,displayName,formattedAddress,googleMapsUri,attributions";
 const radiusMeters = 8000;
 const maximumPlaces = 5;
 
@@ -17,12 +19,18 @@ export function readNearbyHealthcareConfig(env: NodeJS.ProcessEnv = process.env)
   const apiKey = env.GOOGLE_PLACES_API_KEY?.trim();
   const limiterToken = env.UPSTASH_REDIS_REST_TOKEN?.trim();
   const endpoint = env.UPSTASH_REDIS_REST_URL?.trim();
-  if (env.GOOGLE_PLACES_LIVE_SEARCH !== "true" || !apiKey || !limiterToken || !endpoint) return;
+  if (env.GOOGLE_PLACES_LIVE_SEARCH !== "true" || !apiKey) return;
+  const includePhone = env.GOOGLE_PLACES_INCLUDE_PHONE === "true";
+  if (!limiterToken && !endpoint && env.NODE_ENV === "development") {
+    // Local development only: one process, so an in-memory counter with the same limits is enough.
+    return { apiKey, limiterToken: undefined, limiterUrl: undefined, includePhone };
+  }
+  if (!limiterToken || !endpoint) return;
   try {
     const url = new URL(endpoint);
     if (url.protocol !== "https:" || !url.hostname.endsWith(".upstash.io") || url.port ||
       url.username || url.password || url.search || url.hash || url.pathname !== "/") return;
-    return { apiKey, limiterToken, limiterUrl: url.href };
+    return { apiKey, limiterToken, limiterUrl: url.href, includePhone };
   } catch {
     return;
   }
@@ -39,14 +47,39 @@ if redis.call('INCR', KEYS[1]) == 1 then redis.call('EXPIRE', KEYS[1], 120) end
 if redis.call('INCR', KEYS[2]) == 1 then redis.call('EXPIRE', KEYS[2], 172800) end
 return 1`;
 
+// Re-looking up saved place IDs has its own, separate budget so it never uses up searches.
+const detailsLimitScript = limitScript.replace("minute >= 5 or day >= 25", "minute >= 20 or day >= 100");
+const memoryCounters = new Map<string, number>();
+
+function reserveInMemory(bucket: string, perMinute: number, perDay: number, now: number) {
+  const minuteKey = `${bucket}:minute:${Math.floor(now / 60_000)}`;
+  const dayKey = `${bucket}:day:${Math.floor(now / 86_400_000)}`;
+  for (const key of memoryCounters.keys()) if (key !== minuteKey && key !== dayKey && key.startsWith(bucket + ":")) memoryCounters.delete(key);
+  const minute = memoryCounters.get(minuteKey) ?? 0;
+  const day = memoryCounters.get(dayKey) ?? 0;
+  if (minute >= perMinute || day >= perDay) return false;
+  memoryCounters.set(minuteKey, minute + 1);
+  memoryCounters.set(dayKey, day + 1);
+  return true;
+}
+
+export async function reservePlaceDetails(config: NearbyHealthcareConfig, signal: AbortSignal) {
+  return reserve(config, signal, "renew360-place-details", detailsLimitScript, 20, 100);
+}
+
 export async function reserveNearbySearch(config: NearbyHealthcareConfig, signal: AbortSignal) {
+  return reserve(config, signal, "renew360-nearby-healthcare", limitScript, 5, 25);
+}
+
+async function reserve(config: NearbyHealthcareConfig, signal: AbortSignal, bucket: string, script: string, perMinute: number, perDay: number) {
   const now = Date.now();
-  const minuteKey = `{renew360-nearby-healthcare}:minute:${Math.floor(now / 60_000)}`;
-  const dayKey = `{renew360-nearby-healthcare}:day:${Math.floor(now / 86_400_000)}`;
+  if (!config.limiterUrl) return reserveInMemory(bucket, perMinute, perDay, now);
+  const minuteKey = `{${bucket}}:minute:${Math.floor(now / 60_000)}`;
+  const dayKey = `{${bucket}}:day:${Math.floor(now / 86_400_000)}`;
   const response = await fetch(config.limiterUrl, {
     method: "POST",
     headers: { Authorization: `Bearer ${config.limiterToken}`, "Content-Type": "application/json" },
-    body: JSON.stringify(["EVAL", limitScript, "2", minuteKey, dayKey]),
+    body: JSON.stringify(["EVAL", script, "2", minuteKey, dayKey]),
     redirect: "error",
     cache: "no-store",
     signal: AbortSignal.any([signal, AbortSignal.timeout(2500)]),
@@ -86,7 +119,29 @@ function readPlace(value: unknown): NearbyHealthcarePlace | undefined {
     const provider = isObject(entry) ? text(entry.provider) : undefined;
     return provider && isObject(entry) ? [{ provider, url: httpsUrl(entry.providerUri)?.href }] : [];
   }) : [];
-  return { name, address: text(value.formattedAddress), mapsUrl, attributions };
+  const id = text(value.id);
+  return {
+    ...(id && isPlaceId(id) ? { id } : {}),
+    name, address: text(value.formattedAddress), phone: text(value.nationalPhoneNumber), mapsUrl, attributions,
+  };
+}
+
+/** Looks up places by their saved IDs. Google allows storing place IDs, not names or addresses. */
+export async function getPlaceDetails(config: NearbyHealthcareConfig, placeIds: readonly string[], signal: AbortSignal) {
+  const places = await Promise.all(placeIds.map(async (placeId) => {
+    if (!isPlaceId(placeId)) return undefined;
+    const response = await fetch(detailsEndpoint + encodeURIComponent(placeId), {
+      method: "GET",
+      headers: { "X-Goog-Api-Key": config.apiKey, "X-Goog-FieldMask": detailsFieldMask },
+      redirect: "error",
+      cache: "no-store",
+      signal: AbortSignal.any([signal, AbortSignal.timeout(8000)]),
+    });
+    if (!response.ok) return undefined;
+    const place = readPlace(await response.json());
+    return place?.id === placeId ? place : undefined;
+  }));
+  return places.filter((place) => place !== undefined);
 }
 
 export async function findNearbyHealthcare(
@@ -97,9 +152,14 @@ export async function findNearbyHealthcare(
 ): Promise<NearbyHealthcarePlace[]> {
   const response = await fetch(googleEndpoint, {
     method: "POST",
-    headers: { "Content-Type": "application/json", "X-Goog-Api-Key": config.apiKey, "X-Goog-FieldMask": fieldMask },
+    headers: {
+      "Content-Type": "application/json",
+      "X-Goog-Api-Key": config.apiKey,
+      "X-Goog-FieldMask": config.includePhone ? fieldMask + ",places.nationalPhoneNumber" : fieldMask,
+    },
     body: JSON.stringify({
-      includedTypes: placeTypes[category],
+      // Match the main type only, so dentists or therapists tagged "medical clinic" are left out.
+      includedPrimaryTypes: placeTypes[category],
       maxResultCount: maximumPlaces,
       rankPreference: "DISTANCE",
       locationRestriction: { circle: { center, radius: radiusMeters } },

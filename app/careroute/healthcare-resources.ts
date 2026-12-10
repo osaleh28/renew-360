@@ -15,6 +15,11 @@ const localHelp: Resource = {
   description: "Find your local 211 and ask about community services that may be available in your area.",
   href: "https://211.org/get-help-0",
 };
+const medicaidCoverage: Resource = {
+  name: "Medicaid and CHIP Coverage",
+  description: "Contact your state Medicaid program or plan for its provider directory and ask the clinic to confirm coverage.",
+  href: "https://www.healthcare.gov/medicaid-chip/getting-medicaid-chip/",
+};
 
 const resourcesByCategory: Record<HealthcareResourceCategory, readonly Resource[]> = {
   insurance: [
@@ -23,11 +28,7 @@ const resourcesByCategory: Record<HealthcareResourceCategory, readonly Resource[
       description: "Preview Marketplace coverage and get information about applying for insurance.",
       href: "https://www.healthcare.gov/see-plans/",
     },
-    {
-      name: "Medicaid and CHIP Coverage",
-      description: "Learn about coverage and how to apply through your state.",
-      href: "https://www.healthcare.gov/medicaid-chip/getting-medicaid-chip/",
-    },
+    { ...medicaidCoverage, description: "Learn about coverage and how to apply through your state." },
   ],
   transportation: [
     {
@@ -66,8 +67,32 @@ export function getHealthcareResourceLinks(barrier: Barrier, acceptedZip?: strin
 }
 
 export function getHealthcareResourceLinksForCategory(category: HealthcareResourceCategory, acceptedZip?: string) {
+  return withZipLinks(resourcesByCategory[category], acceptedZip);
+}
+
+export const resourceFinderCategories = {
+  "low-cost": { label: "Free or low-cost clinics", search: "clinics" },
+  medicaid: { label: "Clinics that may accept Medicaid", search: "clinics" },
+  pharmacy: { label: "Pharmacy assistance", search: "pharmacies" },
+  transportation: { label: "Transportation assistance", search: undefined },
+} as const;
+
+export type ResourceFinderCategory = keyof typeof resourceFinderCategories;
+
+const finderResources: Record<ResourceFinderCategory, readonly Resource[]> = {
+  "low-cost": [healthCenters, localHelp],
+  medicaid: [healthCenters, medicaidCoverage],
+  pharmacy: resourcesByCategory.medication,
+  transportation: resourcesByCategory.transportation,
+};
+
+export function getResourceFinderLinks(category: ResourceFinderCategory, acceptedZip?: string) {
+  return withZipLinks(finderResources[category], acceptedZip);
+}
+
+function withZipLinks(resources: readonly Resource[], acceptedZip?: string) {
   const zip = acceptedZip && validateZipCode(acceptedZip);
-  return resourcesByCategory[category].map(({ name, description, href, acceptsZip }) => {
+  return resources.map(({ name, description, href, acceptsZip }) => {
     let zipHref: string | undefined;
     if (zip && acceptsZip) {
       // HRSA's own GET search form submits its location field as `zip`.

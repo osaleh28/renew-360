@@ -12,6 +12,8 @@ const hook = registerHooks({
   },
 });
 const { POST } = await import("./route.ts");
+const { POST: DETAILS } = await import("./details/route.ts");
+const { readNearbyHealthcareConfig } = await import("../../../src/lib/google-places.ts");
 hook.deregister();
 
 const endpoint = "https://renew.test/api/nearby-healthcare";
@@ -25,6 +27,7 @@ function configure(t, overrides = {}) {
   const environment = {
     GOOGLE_PLACES_LIVE_SEARCH: "true",
     GOOGLE_PLACES_API_KEY: key,
+    GOOGLE_PLACES_INCLUDE_PHONE: "false",
     UPSTASH_REDIS_REST_URL: limiter,
     UPSTASH_REDIS_REST_TOKEN: token,
     ...overrides,
@@ -111,13 +114,13 @@ test("uses the documented Google endpoint and allowlist, short timeout and bound
   assert.doesNotMatch(counter.body, /42\.1234|71\.6789|clinics|patient/i);
   assert.equal(googleUrl, google);
   assert.equal(options.headers["X-Goog-Api-Key"], key);
-  assert.equal(options.headers["X-Goog-FieldMask"], "places.displayName,places.formattedAddress,places.googleMapsUri,places.attributions");
+  assert.equal(options.headers["X-Goog-FieldMask"], "places.id,places.displayName,places.formattedAddress,places.googleMapsUri,places.attributions");
   assert.equal(options.redirect, "error");
   assert.equal(options.cache, "no-store");
   assert.ok(options.signal instanceof AbortSignal);
   assert.deepEqual(timeout.mock.calls.map(({ arguments: args }) => args[0]), [2500, 8000]);
   assert.deepEqual(JSON.parse(options.body), {
-    includedTypes: ["medical_clinic", "medical_center"], maxResultCount: 5, rankPreference: "DISTANCE",
+    includedPrimaryTypes: ["medical_clinic", "medical_center"], maxResultCount: 5, rankPreference: "DISTANCE",
     locationRestriction: { circle: { center: { latitude: 42.1234, longitude: -71.6789 }, radius: 8000 } },
   });
   assert.doesNotMatch(JSON.stringify(data) + googleUrl + options.body, /test-key|test-limiter|consented|patient/i);
@@ -129,7 +132,7 @@ test("maps supported pharmacy and primary care categories and handles empty resu
   for (const [category, types] of [["pharmacies", ["pharmacy"]], ["primary-care", ["doctor", "medical_clinic"]]]) {
     const result = await POST(request({ ...payload, category, latitude: 90, longitude: -180 }));
     assert.deepEqual(await result.json(), { places: [] });
-    assert.deepEqual(JSON.parse(fetchMock.mock.calls.at(-1).arguments[1].body).includedTypes, types);
+    assert.deepEqual(JSON.parse(fetchMock.mock.calls.at(-1).arguments[1].body).includedPrimaryTypes, types);
   }
 });
 
@@ -170,8 +173,86 @@ test("the browser sends nothing until consent, never uses ZIP as GPS, and posts 
   assert.deepEqual(await submitNearbySearch("clinics", location, true, signal), { status: "results", places: [] });
   const [url, options] = fetchMock.mock.calls[0].arguments;
   assert.equal(url, "/api/nearby-healthcare");
+  assert.equal(options.credentials, "omit");
   assert.deepEqual(JSON.parse(options.body), payload);
   assert.doesNotMatch(options.body + JSON.stringify(options.headers), /test-key|DEMO-001|diagnosis|medication/i);
   const source = readFileSync(new URL("../../../src/lib/google-places.ts", import.meta.url), "utf8");
   assert.match(source, /^import "server-only"/);
+});
+
+test("phone details are requested only with the explicit Enterprise opt-in", async (t) => {
+  configure(t, { GOOGLE_PLACES_INCLUDE_PHONE: "true" });
+  const fetchMock = mockProviders(t, {
+    places: Response.json({ places: [{ displayName: { text: "Mock clinic" }, nationalPhoneNumber: "(202) 555-0100" }] }),
+  });
+  const result = await POST(request());
+  assert.equal(result.status, 200);
+  assert.deepEqual(await result.json(), { places: [{ name: "Mock clinic", phone: "(202) 555-0100", attributions: [] }] });
+  assert.match(fetchMock.mock.calls[1].arguments[1].headers["X-Goog-FieldMask"], /,places\.nationalPhoneNumber$/);
+});
+
+test("without a shared limiter, live search runs only in local development, using an in-memory limit", () => {
+  const base = { GOOGLE_PLACES_LIVE_SEARCH: "true", GOOGLE_PLACES_API_KEY: key };
+  assert.equal(readNearbyHealthcareConfig({ ...base, NODE_ENV: "production" }), undefined);
+  assert.equal(readNearbyHealthcareConfig({ ...base, NODE_ENV: "test" }), undefined);
+  assert.equal(readNearbyHealthcareConfig({ ...base, NODE_ENV: "development", UPSTASH_REDIS_REST_URL: limiter }), undefined,
+    "a half-configured shared limiter still fails closed");
+  assert.deepEqual(readNearbyHealthcareConfig({ ...base, NODE_ENV: "development" }),
+    { apiKey: key, limiterToken: undefined, limiterUrl: undefined, includePhone: false });
+});
+
+const placeId = "ChIJmockPlaceId0001";
+function detailsRequest(data, origin = "https://renew.test") {
+  return new Request("https://renew.test/api/nearby-healthcare/details", {
+    method: "POST", headers: { Origin: origin, "Content-Type": "application/json" }, body: JSON.stringify(data),
+  });
+}
+
+test("saved place IDs are looked up by ID only, rate limited, and validated before egress", async (t) => {
+  configure(t);
+  const detailUrl = "https://places.googleapis.com/v1/places/" + placeId;
+  const fetchMock = t.mock.method(globalThis, "fetch", async (url, options) => {
+    if (url === limiter) return Response.json({ result: 1 });
+    if (url === detailUrl) {
+      assert.equal(options.method, "GET");
+      assert.equal(options.headers["X-Goog-FieldMask"], "id,displayName,formattedAddress,googleMapsUri,attributions");
+      return Response.json({ id: placeId, displayName: { text: "Mock clinic" }, formattedAddress: "Mock street" });
+    }
+    throw new Error("Unexpected network destination " + url);
+  });
+  for (const input of [
+    {}, { placeIds: [] }, { placeIds: ["bad id!"] }, { placeIds: Array(9).fill(placeId) },
+    { placeIds: [placeId], patientId: "DEMO-001" },
+  ]) assert.equal((await DETAILS(detailsRequest(input))).status, 400);
+  assert.equal((await DETAILS(detailsRequest({ placeIds: [placeId] }, "https://unrelated.test"))).status, 403);
+  assert.equal(fetchMock.mock.callCount(), 0);
+
+  const response = await DETAILS(detailsRequest({ placeIds: [placeId, placeId] }));
+  assert.equal(response.status, 200);
+  assert.deepEqual((await response.json()).places, [{ id: placeId, name: "Mock clinic", address: "Mock street", attributions: [] }]);
+  const redis = JSON.parse(fetchMock.mock.calls[0].arguments[1].body);
+  assert.match(redis[1], /minute >= 20 or day >= 100/);
+  assert.match(redis[3], /renew360-place-details/);
+  assert.equal(fetchMock.mock.callCount(), 2, "duplicate IDs are looked up once");
+});
+
+test("place details fail closed when disabled or over the limit", async (t) => {
+  configure(t, { GOOGLE_PLACES_LIVE_SEARCH: undefined });
+  const fetchMock = mockProviders(t, { quota: Response.json({ result: 0 }) });
+  assert.equal((await DETAILS(detailsRequest({ placeIds: [placeId] }))).status, 404);
+  process.env.GOOGLE_PLACES_LIVE_SEARCH = "true";
+  assert.equal((await DETAILS(detailsRequest({ placeIds: [placeId] }))).status, 429);
+  assert.equal(fetchMock.mock.callCount(), 1, "only the limiter was called");
+});
+
+test("the same-origin check uses the host the browser connected to and still rejects other sites", async () => {
+  const { isSameOriginRequest } = await import("../../../src/lib/same-origin-request.ts");
+  const make = (origin, host) => new Request("http://localhost:3000/api/nearby-healthcare", {
+    method: "POST", headers: { ...(origin ? { Origin: origin } : {}), ...(host ? { Host: host } : {}) },
+  });
+  assert.equal(isSameOriginRequest(make("http://127.0.0.1:3000", "127.0.0.1:3000")), true);
+  assert.equal(isSameOriginRequest(make("http://localhost:3000")), true);
+  assert.equal(isSameOriginRequest(make("http://127.0.0.1:3000")), false);
+  assert.equal(isSameOriginRequest(make("https://unrelated.test", "127.0.0.1:3000")), false);
+  assert.equal(isSameOriginRequest(make(undefined, "127.0.0.1:3000")), false);
 });

@@ -18,6 +18,7 @@ export async function submitNearbySearch(
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ category, latitude, longitude, consented: true }),
+      credentials: "omit",
       signal,
       cache: "no-store",
     });

@@ -1,3 +1,4 @@
+import { isSameOriginRequest } from "../../../src/lib/same-origin-request.ts";
 import { findNearbyHealthcare, readNearbyHealthcareConfig, reserveNearbySearch } from "../../../src/lib/google-places.ts";
 import { isHealthcareSearchCategory, isSearchCoordinates } from "../../../src/lib/nearby-healthcare.ts";
 
@@ -36,7 +37,7 @@ async function readSearchRequest(request: Request): Promise<unknown> {
 export async function POST(request: Request) {
   const config = readNearbyHealthcareConfig();
   if (!config) return fail("unavailable", 404);
-  if (request.headers.get("origin") !== new URL(request.url).origin) return fail("invalid_request", 403);
+  if (!isSameOriginRequest(request)) return fail("invalid_request", 403);
   if (request.headers.get("content-type")?.split(";")[0].trim().toLowerCase() !== "application/json") return fail("invalid_request", 415);
 
   const input = await readSearchRequest(request);

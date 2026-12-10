@@ -6,13 +6,16 @@ import test from "node:test";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import ts from "typescript";
+import { getResourceFinderLinks } from "./careroute/healthcare-resources.ts";
 
 const root = new URL("../", import.meta.url);
 const app = new URL("./", import.meta.url);
 const hook = registerHooks({
   resolve(specifier, context, nextResolve) {
     if (context.parentURL?.startsWith(root.href) && !context.parentURL.includes("/node_modules/")) {
+      if (specifier === "server-only") return { url: "data:text/javascript,export%20%7B%7D", shortCircuit: true };
       if (specifier === "next/link") return nextResolve("next/link.js", context);
+      if (specifier === "next/image") return nextResolve("next/image.js", context);
       const relative = specifier.startsWith("./") || specifier.startsWith("../");
       const alias = specifier.startsWith("@/");
       if (relative || alias) {
@@ -35,6 +38,8 @@ const hook = registerHooks({
 const { default: Home } = await import("./page.tsx");
 const { DashboardShell } = await import("./components/dashboard-shell.tsx");
 const { default: LoginPage } = await import("./login/page.tsx");
+const { default: CareRoutePage } = await import("./careroute/page.tsx");
+const { getNearbySearchMessage, moveResourceOption } = await import("./careroute/nearby-healthcare-search.tsx");
 hook.deregister();
 
 const primaryRoutes = ["/", "/handoff-intelligence", "/careroute", "/medbridge"];
@@ -42,6 +47,59 @@ const primaryRoutes = ["/", "/handoff-intelligence", "/careroute", "/medbridge"]
 function hrefs(markup) {
   return [...markup.matchAll(/href="([^"]+)"/g)].map(([, href]) => href);
 }
+
+test("CareRoute keeps comparison follow-up above the resource finder and leaves legacy barrier questionnaires off the page", (t) => {
+  const previous = process.env.GOOGLE_PLACES_LIVE_SEARCH;
+  process.env.GOOGLE_PLACES_LIVE_SEARCH = "false";
+  t.after(() => {
+    if (previous === undefined) delete process.env.GOOGLE_PLACES_LIVE_SEARCH;
+    else process.env.GOOGLE_PLACES_LIVE_SEARCH = previous;
+  });
+  const fetch = t.mock.method(globalThis, "fetch", () => assert.fail("opening CareRoute should not request a provider"));
+  const page = renderToStaticMarkup(createElement(CareRoutePage));
+  const main = page.match(/<main\b[\s\S]*?<\/main>/)?.[0];
+  assert.ok(main);
+  assert.match(main, /<h1[^>]*>CareRoute — My Next Steps<\/h1>/);
+  assert.match(main, /id="my-next-steps"[^>]*>[\s\S]*No follow-up items yet\. Compare two medical records to get started\./);
+  assert.match(main, /href="\/handoff-intelligence#document-comparison"[^>]*>Compare My Records<\/a>/);
+  assert.match(main, /id="my-next-steps"[\s\S]*id="find-resources"/);
+  assert.match(main, /id="careroute-plan-heading"[^>]*>Find Resources/);
+  assert.match(main, /Free or low-cost clinics[\s\S]*Clinics that may accept Medicaid[\s\S]*Pharmacy assistance[\s\S]*Transportation assistance/);
+  assert.match(main, /Live resource search is unavailable[\s\S]*disabled=""[^>]*>Use My Location/);
+  assert.match(main, /Or enter your ZIP code[\s\S]*HRSA Find a Health Center/);
+  assert.match(main, /This option didn&#x27;t work — show another/);
+  assert.match(page, /Clear Demo Data/);
+  assert.doesNotMatch(main, /<h[1-6][^>]*>(?:Your Healthcare Barriers|Your Healthcare Access Plan|Medication Access Support)<|Share location and search<\/button>/i);
+  assert.equal(fetch.mock.callCount(), 0);
+});
+
+test("the resource finder advances to unviewed options and allows revisiting earlier results", () => {
+  const first = { current: 0, furthest: 0 };
+  const second = moveResourceOption(first, "another", 3);
+  assert.deepEqual(second, { current: 1, furthest: 1 });
+  const revisit = moveResourceOption(second, "earlier", 3);
+  assert.deepEqual(revisit, { current: 0, furthest: 1 });
+  assert.deepEqual(moveResourceOption(revisit, "later", 3), second);
+  const third = moveResourceOption(revisit, "another", 3);
+  assert.deepEqual(third, { current: 2, furthest: 2 });
+  assert.deepEqual(moveResourceOption(moveResourceOption(third, "earlier", 3), "another", 3), { current: 1, furthest: 2 });
+  assert.equal(moveResourceOption(first, "another", 0), first);
+  assert.equal(moveResourceOption(first, "another", 1), first);
+});
+
+test("ZIP fallback stays within official category links and empty live results point to them", () => {
+  for (const category of ["low-cost", "medicaid", "pharmacy"]) {
+    const [hrsa] = getResourceFinderLinks(category, "02108");
+    assert.equal(hrsa.href, "https://findahealthcenter.hrsa.gov/");
+    assert.equal(hrsa.zipHref, "https://findahealthcenter.hrsa.gov/?zip=02108");
+    assert.ok(getResourceFinderLinks(category, "patient details").every(({ zipHref }) => !zipHref));
+  }
+  assert.ok(getResourceFinderLinks("medicaid").some(({ name }) => name === "Medicaid and CHIP Coverage"));
+  assert.deepEqual(getResourceFinderLinks("transportation", "02108").map(({ name, zipHref }) => [name, zipHref]),
+    [["Medicaid Transportation Information", undefined], ["211 Local Assistance", undefined]]);
+  assert.match(getNearbySearchMessage({ status: "results", places: [] }), /No nearby listings were returned.*official directory links/);
+  assert.match(getNearbySearchMessage({ status: "unavailable" }), /unavailable.*official directory links/);
+});
 
 test("Dashboard leads with the RENEW Health identity, workflow, and Compare Medical Records action", () => {
   const page = renderToStaticMarkup(createElement(Home));

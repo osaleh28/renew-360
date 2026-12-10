@@ -21,7 +21,7 @@ const locationMessage: Record<LocationState["status"], string> = {
 const primaryButton = "min-h-11 rounded-md bg-teal-800 px-4 py-2 text-sm font-semibold text-white hover:bg-teal-900 disabled:opacity-60";
 const secondaryButton = "min-h-11 rounded-md border border-slate-300 px-4 py-2 text-sm font-semibold text-navy hover:bg-slate-50";
 
-export function HealthcareLocation() {
+export function HealthcareLocation({ gpsEnabled = true }: { gpsEnabled?: boolean }) {
   const resourceLocation = useResourceLocation();
   const [location, setLocation] = useState<LocationState>({ status: "idle" });
   const [zipInput, setZipInput] = useState("");
@@ -38,7 +38,7 @@ export function HealthcareLocation() {
   }
 
   function requestCurrentLocation() {
-    if (pending.current) return;
+    if (!gpsEnabled || pending.current) return;
 
     const request = new AbortController();
     pending.current = request;
@@ -63,14 +63,14 @@ export function HealthcareLocation() {
   }
 
   return (
-    <section aria-labelledby="careroute-location-heading" className="rounded-2xl border border-slate-200 bg-white p-5 sm:p-8">
-      <h2 id="careroute-location-heading" className="text-xl font-bold text-navy sm:text-2xl">Find Healthcare Near You</h2>
+    <section aria-labelledby="careroute-location-heading" className="rounded-xl border border-slate-200 bg-canvas p-4">
+      <h3 id="careroute-location-heading" className="font-bold text-navy">Choose a location</h3>
       <p className="mt-2 text-sm leading-relaxed text-slate-700">
-        Sharing your location is optional. CareRoute keeps it temporarily on this page. You can choose to share your ZIP code with HRSA using Open with ZIP code, or share your location with Google using the separate nearby search button when available.
+        Sharing your location is optional. CareRoute keeps it temporarily on this page. Google receives your coordinates only if you also choose Share location and search. HRSA receives your ZIP code only if you open its ZIP search link.
       </p>
       <div className="mt-4 flex flex-wrap items-center gap-2">
-        <button type="button" className={primaryButton} disabled={location.status === "requesting"} onClick={requestCurrentLocation}>
-          Use My Current Location
+        <button type="button" className={primaryButton} disabled={!gpsEnabled || location.status === "requesting"} onClick={requestCurrentLocation}>
+          Use My Location
         </button>
         <button type="button" className={secondaryButton} onClick={clearLocation}>Clear Location</button>
       </div>

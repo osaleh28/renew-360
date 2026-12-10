@@ -7,6 +7,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import ts from "typescript";
 import { extractMedicalInformation } from "../../src/lib/extract-medical-information.ts";
 import { readDemoResetVersion, requestDemoDataReset } from "../components/demo-data-reset.ts";
+import { healthcareBarrierStorageKey } from "../components/healthcare-barrier-storage.ts";
 import { getMedicationContinuityPlan } from "../medsafe/medication-continuity-plan.ts";
 import { createMedicationIssuesSnapshot, medicationIssuesStorageKey } from "../medsafe/medication-issues.ts";
 import { medicationSupplyStorageKey } from "../medsafe/medication-supply.ts";
@@ -27,7 +28,7 @@ const componentFiles = [
   "./comparison-next-steps.tsx", "./healthcare-resource-assistance.tsx",
   "./medication-access-support.tsx", "./resource-location.tsx",
   "../handoff-intelligence/document-comparison.tsx", "../handoff-intelligence/comparison-evidence.tsx",
-  "../handoff-intelligence/original-document-preview.tsx",
+  "../handoff-intelligence/original-document-preview.tsx", "./finding-urgency.tsx",
 ].map((path) => new URL(path, import.meta.url).href);
 const comparisonImports = {
   "next/link": "next/link.js",
@@ -35,6 +36,7 @@ const comparisonImports = {
   "./comparison-evidence": "./comparison-evidence.tsx",
   "./comparison-snapshot": "./comparison-snapshot.ts",
   "./original-document-preview": "./original-document-preview.tsx",
+  "../../src/types/patient": "../../src/types/patient.ts",
 };
 const hook = registerHooks({
   resolve(specifier, context, nextResolve) {
@@ -105,7 +107,7 @@ function mockBrowserStorage(t, entries) {
   });
 }
 
-test("the five supported classifications use the existing evidence and exact review questions", () => {
+test("the five supported classifications show the saved descriptions and neutral review questions", () => {
   const result = compare(leftText.replace("Diagnoses: Asthma", "Diagnoses:\n- Asthma\n- Hypertension"));
   const saved = createComparisonSnapshot(result, identity);
   const comparison = readSavedComparison(patientId, JSON.stringify(saved), null);
@@ -125,14 +127,35 @@ test("the five supported classifications use the existing evidence and exact rev
     "Ask which follow-up instructions are current.",
   ]) assert.equal(html.split(question).length - 1, 1);
   assert.equal(html.match(/Human review required/g)?.length, 5);
-  assert.match(html, /Fictional discharge\.pdf<\/span> · Page 2/);
-  assert.match(html, /Fictional follow-up\.pdf<\/span> · Page 7/);
+  assert.match(html, /Documentation difference · Human review required/);
+  assert.match(html, /Possible discrepancy · Human review required/);
+  assert.match(html, /Conflicting documentation · Human review required/);
+  for (const { description } of saved.findings) assert.ok(html.includes(description));
+  assert.match(html, /Fictional discharge\.pdf<\/p><ul[^>]*><li><p[^>]*>Page 2<\/p><blockquote[^>]*>- Ramipril 5 mg daily<\/blockquote>/);
+  assert.match(html, /Fictional follow-up\.pdf<\/p><ul[^>]*><li><p[^>]*>Page 7<\/p><blockquote[^>]*>Medications: Ramipril 10 mg daily<\/blockquote>/);
   assert.match(html, /No matching entry identified/);
   assert.equal(html.match(/<option value="not-followed-up" selected="">I haven&#x27;t followed up yet<\/option>/g)?.length, 5);
   for (const [status, label] of Object.entries(findingFollowUpLabels)) {
     assert.equal(html.split(label.replace(/'/g, "&#x27;")).length - 1, 5, status);
   }
   assert.doesNotMatch(html, /medication was stopped|clinically verified/i);
+  assert.equal(html.match(/Why this matters/g)?.length, 5);
+  assert.match(html, /5 differences found\. The most time-sensitive items are listed first\./);
+  assert.match(html, /About how many days of [a-z]+ do you have left\?/);
+});
+
+test("shows each distinct saved excerpt next to its own page without changing evidence", () => {
+  const saved = createComparisonSnapshot(compare(), identity);
+  const source = saved.findings[0].sources[0];
+  const first = source.citations[0];
+  source.citations.push(first, { ...first, pageNumber: 3, sourceText: "Fictional supplemental excerpt" });
+  source.incomplete = true;
+  const before = JSON.stringify(saved);
+  const html = renderNextSteps(saved);
+  assert.equal(html.match(/<blockquote[^>]*>- Ramipril 5 mg daily<\/blockquote>/g)?.length, 1);
+  assert.match(html, /Page 3<\/p><blockquote[^>]*>Fictional supplemental excerpt<\/blockquote>/);
+  assert.match(html, /Some supporting evidence is unavailable/);
+  assert.equal(JSON.stringify(saved), before);
 });
 
 test("missing category coverage, missing pages and mismatched evidence remain distinct", () => {
@@ -147,9 +170,12 @@ test("missing category coverage, missing pages and mismatched evidence remain di
 });
 
 test("the empty state offers Compare My Records, and comparison evidence links round-trip without patient data in the URL", () => {
-  const empty = renderNextSteps(undefined);
-  assert.match(empty, /No document comparison findings are currently saved\./);
-  assert.match(empty, /href="\/handoff-intelligence#document-comparison"[^>]*>Compare My Records/);
+  for (const comparison of [undefined, { ...identity, findings: [] }]) {
+    const empty = renderNextSteps(comparison);
+    assert.match(empty, /No follow-up items yet\. Compare two medical records to get started\./);
+    assert.match(empty, /href="\/handoff-intelligence#document-comparison"[^>]*>Compare My Records/);
+    assert.doesNotMatch(empty, /Patient-reported follow-up/);
+  }
   const saved = createComparisonSnapshot(compare(), identity);
   const care = renderNextSteps(saved);
   const evidence = renderToStaticMarkup(createElement(DocumentComparison, {
@@ -225,7 +251,7 @@ test("review selections persist separately from evidence, isolate scopes and cle
   assert.match(html, /Human review required[\s\S]*I need help reviewing this/);
   assert.match(html, /I reviewed the documents/);
   assert.equal(entries.get(comparisonKey), evidence);
-  assert.match(html, /Fictional discharge\.pdf<\/span> · Page 2/);
+  assert.match(html, /Fictional discharge\.pdf<\/p><ul[^>]*><li><p[^>]*>Page 2/);
 
   for (const otherScope of [{ ...saved, patientId: "DEMO-002" }, { ...saved, comparisonId: "new-comparison" }]) {
     assert.notEqual(findingReviewsStorageKey(otherScope), reviewKey);
@@ -253,7 +279,9 @@ test("patient-reported follow-up survives reload and stays separate from evidenc
   const existingReview = JSON.stringify({
     version: 1, patientId, comparisonId, statuses: { [firstId]: "reviewed-documents" },
   });
-  const entries = new Map([[comparisonKey, evidence], [reviewKey, existingReview]]);
+  const legacyBarriers = '[{"id":"fictional-barrier","type":"transportation"}]';
+  const barrierKey = healthcareBarrierStorageKey(patientId);
+  const entries = new Map([[comparisonKey, evidence], [reviewKey, existingReview], [barrierKey, legacyBarriers]]);
   mockBrowserStorage(t, entries);
 
   const resetVersion = readDemoResetVersion();
@@ -274,9 +302,10 @@ test("patient-reported follow-up survives reload and stays separate from evidenc
   const reordered = { ...saved, findings: saved.findings.toReversed() };
   const html = renderNextSteps(reordered, readFindingReviews(existingReview, reordered), readFindingFollowUps(raw(), reordered));
   assert.match(html, /Human review required[\s\S]*I reviewed the documents[\s\S]*value="answer-received" selected="">I received an answer/);
-  assert.match(html, /Fictional discharge\.pdf<\/span> · Page 2/);
+  assert.match(html, /Fictional discharge\.pdf<\/p><ul[^>]*><li><p[^>]*>Page 2/);
   assert.equal(entries.get(comparisonKey), evidence);
   assert.equal(entries.get(reviewKey), existingReview);
+  assert.equal(entries.get(barrierKey), legacyBarriers);
 
   for (const scope of [{ ...saved, patientId: "DEMO-002" }, { ...saved, comparisonId: "another-comparison" }]) {
     assert.notEqual(findingFollowUpsStorageKey(scope), followUpKey);
@@ -352,7 +381,7 @@ test("save keys and read validation isolate patients, and Clear Demo Data remove
   assert.equal(requestDemoDataReset(), "cleared");
   const saved = readSavedComparison(patientId, entries.get(comparisonStorageKey(patientId)) ?? null,
     entries.get(medicationIssuesStorageKey(patientId)) ?? null);
-  assert.match(renderNextSteps(saved), /No document comparison findings are currently saved\./);
+  assert.match(renderNextSteps(saved), /No follow-up items yet\. Compare two medical records to get started\./);
 });
 
 test("resource assistance exposes official links without automatically requesting services or requiring location", (t) => {

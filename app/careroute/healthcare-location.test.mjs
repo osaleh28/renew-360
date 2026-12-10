@@ -25,17 +25,18 @@ const coordinates = { latitude: 12.345678, longitude: -23.456789 };
 
 test("initial rendering offers both controls without accessing geolocation", (t) => {
   const getCurrentPosition = t.mock.fn();
-  t.mock.getter(globalThis, "navigator", () => ({ geolocation: { getCurrentPosition } }));
+  const navigatorAccess = t.mock.getter(globalThis, "navigator", () => ({ geolocation: { getCurrentPosition } }));
   const html = renderToStaticMarkup(createElement(HealthcareLocation));
-  assert.match(html, /Find Healthcare Near You/);
+  assert.match(html, /Choose a location/);
   assert.match(html, /Sharing your location is optional/);
-  assert.match(html, /Use My Current Location/);
+  assert.match(html, /Use My Location/);
   assert.match(html, /Clear Location/);
   assert.match(html, /Or enter your ZIP code/);
   assert.match(html, /autocomplete="off"/i);
   assert.match(html, /<input[^>]*inputMode="numeric"/);
   assert.doesNotMatch(html, /Location obtained successfully|ZIP code format accepted/);
   assert.equal(getCurrentPosition.mock.callCount(), 0);
+  assert.equal(navigatorAccess.mock.callCount(), 0);
 });
 
 test("a requested browser location returns only coordinates and does not persist or transmit them", (t) => {
