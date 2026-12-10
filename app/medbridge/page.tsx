@@ -5,7 +5,7 @@ import { MedBridgeWorkflow } from "./medbridge-workflow";
 import "./health-summary-print.css";
 
 export const metadata: Metadata = {
-  title: "My Health Summary",
+  title: "Health Passport",
 };
 
 export default function MedBridgePage() {

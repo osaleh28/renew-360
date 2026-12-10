@@ -17,6 +17,8 @@ import { medicationSupplyStorageKey } from "../medsafe/medication-supply.ts";
 import { medicationVerificationStorageKey } from "../medsafe/medication-verification.ts";
 import { readHealthSummary } from "../medbridge/medbridge-data.ts";
 import { comparisonStorageKey } from "../handoff-intelligence/comparison-snapshot.ts";
+import { findingReviewId } from "../handoff-intelligence/finding-review.ts";
+import { findingFollowUpsStorageKey } from "../careroute/finding-follow-up.ts";
 
 const component = new URL("../medbridge/health-information-summary.tsx", import.meta.url);
 const hook = registerHooks({
@@ -145,6 +147,21 @@ test("prints barriers, recommendations, and only applicable user-reported outcom
   assert.equal(read().healthInformation.accessPlan.find(({ barrier }) => barrier.id === "unsure").status, undefined);
   assert.equal(html.match(/I do not have health insurance/g)?.length, 1);
   assert.doesNotMatch(html, /Appointment scheduled|Barrier resolved|Services received/i);
+});
+
+test("the Passport pairs saved patient-reported follow-up with its source excerpts and review warning", () => {
+  const { storage, read, render } = setup();
+  const { comparison } = read();
+  const findingId = findingReviewId(comparison, comparison.findings[0]);
+  const key = findingFollowUpsStorageKey(comparison);
+  assert.doesNotMatch(render(), /Patient-reported follow-up/);
+  storage.set(key, JSON.stringify({
+    version: 1, patientId, comparisonId: comparison.comparisonId, statuses: { [findingId]: "answer-received" },
+  }));
+  const html = render();
+  assert.match(html, /unverified and require human review/);
+  assert.match(html, /Fictional discharge note · Pages 2, 3[\s\S]*5 mg daily[\s\S]*Fictional prescription list · Page number unavailable[\s\S]*10 mg daily[\s\S]*Patient-reported follow-up<\/strong> · I received an answer/);
+  assert.doesNotMatch(html, /clinically resolved|clinically verified/);
 });
 
 test("isolates the patient’s data and renders neutral missing-data states without making network requests", (t) => {

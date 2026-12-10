@@ -1,5 +1,6 @@
 import type { Patient } from "../../src/types/patient";
 import { getComparisonGuidance } from "../careroute/comparison-guidance.ts";
+import { findingFollowUpsStorageKey, readFindingFollowUps } from "../careroute/finding-follow-up.ts";
 import { readPatientHealthInformation } from "../continuity-passport/passport-data.ts";
 import { comparisonStorageKey, readSavedComparison } from "../handoff-intelligence/comparison-snapshot.ts";
 import { medicationIssuesStorageKey } from "../medsafe/medication-issues.ts";
@@ -75,11 +76,12 @@ export function readHealthSummary(patient: Patient, readSnapshot: (key: string) 
   const healthInformation = readPatientHealthInformation(patient, readSnapshot);
   const comparison = readSavedComparison(patientId,
     readSnapshot(comparisonStorageKey(patientId)), readSnapshot(medicationIssuesStorageKey(patientId)));
+  const followUps = comparison ? readFindingFollowUps(readSnapshot(findingFollowUpsStorageKey(comparison)), comparison) : {};
   const questions = new Set<string>();
   if (healthInformation.supplyConcerns.length) questions.add(appointmentReviewQuestions.supply);
   for (const finding of comparison?.findings ?? []) questions.add(getComparisonGuidance(finding).question);
   if (healthInformation.accessPlan.some(({ status }) => status !== "worked")) questions.add(appointmentReviewQuestions.access);
-  return { healthInformation, comparison, suggestedQuestions: [...questions] };
+  return { healthInformation, comparison, followUps, suggestedQuestions: [...questions] };
 }
 
 export type HealthSummaryData = ReturnType<typeof readHealthSummary>;

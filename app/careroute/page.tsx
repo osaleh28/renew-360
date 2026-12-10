@@ -12,7 +12,7 @@ import { NearbyHealthcareSearch } from "./nearby-healthcare-search";
 import { ResourceLocationProvider } from "./resource-location";
 
 export const metadata: Metadata = {
-  title: "My Next Steps",
+  title: "CareRoute",
 };
 
 export default function CareRoutePage() {

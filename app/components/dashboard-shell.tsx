@@ -1,29 +1,28 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
-import { additionalTools, primaryJourney, productName } from "../dashboard-content";
+import { additionalTools, primarySections, productName } from "../dashboard-content";
 import { ClearDemoDataButton, DemoDataBoundary } from "./demo-privacy-controls";
 
-const [comparison, nextSteps, healthSummary] = primaryJourney;
+const [dashboard, comparison, careRoute, healthPassport] = primarySections;
 
 const viewTitles = {
-  dashboard: "Dashboard",
+  dashboard: dashboard.title,
   "patient-profile": "Patient Profile",
   "handoff-intelligence": comparison.title,
   medsafe: "MedSafe",
-  careroute: nextSteps.title,
+  careroute: careRoute.title,
   navigator: "RENEW Navigator",
-  medbridge: healthSummary.title,
+  medbridge: healthPassport.title,
 };
 
 type DashboardView = keyof typeof viewTitles;
 
-function Brand({ current }: { current: boolean }) {
+function Brand() {
   return (
-    <Link href="/" aria-label={`${productName} Dashboard`} aria-current={current ? "page" : undefined}
-      className="flex min-h-11 w-fit items-center gap-3 rounded-md">
+    <div className="flex min-h-11 w-fit items-center gap-3">
       <span className="brand-mark" aria-hidden="true" />
       <span className="text-xl font-bold tracking-tight">{productName}</span>
-    </Link>
+    </div>
   );
 }
 
@@ -47,27 +46,27 @@ function NavigationLink({ href, current = false, children }: {
 }
 
 function DashboardNavigation({ view }: { view: DashboardView }) {
+  const manageHref = view === "dashboard" ? "#health-information-heading" : "/#health-information-heading";
   return (
-    <nav aria-label="Main navigation">
-      <div className="grid gap-1">
-        {primaryJourney.map(({ href, view: step, title }) => (
+    <>
+      <nav aria-label="Main navigation" className="grid gap-1">
+        {primarySections.map(({ href, view: step, title }) => (
           <NavigationLink key={href} href={href} current={view === step}>{title}</NavigationLink>
         ))}
-      </div>
-      <div className="mt-4 grid gap-1 border-t border-white/15 pt-3">
-        {view === "dashboard" ? <NavigationLink href="#additional-tools">Additional Tools</NavigationLink> : (
-          <>
-            <p className="px-3.5 pt-1 text-xs font-semibold text-slate-300">Additional Tools</p>
-            {additionalTools.map(({ href, view: tool, title }) => (
-              <NavigationLink key={href} href={href} current={view === tool}>{title}</NavigationLink>
-            ))}
-          </>
-        )}
-        <NavigationLink href={view === "dashboard" ? "#health-information-heading" : "/#health-information-heading"}>
-          Manage My Information
-        </NavigationLink>
-      </div>
-    </nav>
+      </nav>
+      <details open={view === "medsafe" || view === "navigator" || view === "patient-profile"}
+        className="mt-4 border-t border-white/15 pt-3">
+        <summary className="min-h-11 cursor-pointer rounded-lg px-3.5 py-3 text-sm font-semibold text-slate-200 hover:bg-white/10">
+          Additional Tools
+        </summary>
+        <nav aria-label="Additional tools" className="grid gap-1">
+          {additionalTools.map(({ href, view: tool, title }) => (
+            <NavigationLink key={href} href={href} current={view === tool}>{title}</NavigationLink>
+          ))}
+          <NavigationLink href={manageHref}>Manage My Information</NavigationLink>
+        </nav>
+      </details>
+    </>
   );
 }
 
@@ -90,14 +89,14 @@ export function DashboardShell({
 
       <aside data-dashboard-chrome className="sticky top-0 hidden h-dvh overflow-y-auto bg-navy px-5 py-7 text-white lg:block">
         <div className="mb-7 border-b border-white/12 px-2 pb-7">
-          <Brand current={view === "dashboard"} />
+          <Brand />
         </div>
         <DashboardNavigation view={view} />
       </aside>
 
       <header data-dashboard-chrome className="relative bg-navy px-4 py-4 text-white sm:px-7 lg:hidden">
         <div className="absolute top-4 left-4 sm:left-7">
-          <Brand current={view === "dashboard"} />
+          <Brand />
         </div>
         <details className="group">
           <summary className="ml-auto flex min-h-11 w-fit cursor-pointer list-none items-center gap-2 rounded-lg border border-white/25 px-3 text-sm font-medium group-open:bg-white/10 [&::-webkit-details-marker]:hidden">

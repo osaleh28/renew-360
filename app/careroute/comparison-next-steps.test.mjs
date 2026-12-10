@@ -6,7 +6,7 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import ts from "typescript";
 import { extractMedicalInformation } from "../../src/lib/extract-medical-information.ts";
-import { requestDemoDataReset } from "../components/demo-data-reset.ts";
+import { readDemoResetVersion, requestDemoDataReset } from "../components/demo-data-reset.ts";
 import { getMedicationContinuityPlan } from "../medsafe/medication-continuity-plan.ts";
 import { createMedicationIssuesSnapshot, medicationIssuesStorageKey } from "../medsafe/medication-issues.ts";
 import { medicationSupplyStorageKey } from "../medsafe/medication-supply.ts";
@@ -14,6 +14,14 @@ import {
   comparisonFindingId, comparisonStorageKey, createComparisonSnapshot, readSavedComparison,
 } from "../handoff-intelligence/comparison-snapshot.ts";
 import { compareUnifiedDocuments } from "../handoff-intelligence/document-comparison-data.ts";
+import {
+  findingReviewId, findingReviewLabels, findingReviewsStorageKey, getFindingReviewStatus, readFindingReviews,
+} from "../handoff-intelligence/finding-review.ts";
+import { saveFindingReview } from "../handoff-intelligence/use-finding-reviews.ts";
+import {
+  countFindingFollowUps, findingFollowUpLabels, findingFollowUpsStorageKey, getFindingFollowUpStatus, readFindingFollowUps,
+} from "./finding-follow-up.ts";
+import { saveFindingFollowUp } from "./use-finding-follow-ups.ts";
 
 const componentFiles = [
   "./comparison-next-steps.tsx", "./healthcare-resource-assistance.tsx",
@@ -72,8 +80,29 @@ function compare(left = leftText, right = rightText, rightPage = 7) {
   return result;
 }
 
-function renderNextSteps(comparison) {
-  return renderToStaticMarkup(createElement(ComparisonNextStepsContent, { comparison }));
+function renderNextSteps(comparison, reviews, followUps) {
+  return renderToStaticMarkup(createElement(ComparisonNextStepsContent, { comparison, reviews, followUps }));
+}
+
+function mockBrowserStorage(t, entries) {
+  const originalWindow = Object.getOwnPropertyDescriptor(globalThis, "window");
+  Object.defineProperty(globalThis, "window", {
+    configurable: true,
+    value: Object.assign(new EventTarget(), {
+      confirm: () => true,
+      localStorage: {
+        get length() { return entries.size; },
+        key: (index) => [...entries.keys()][index] ?? null,
+        getItem: (key) => entries.get(key) ?? null,
+        setItem: (key, value) => entries.set(key, value),
+        removeItem: (key) => entries.delete(key),
+      },
+    }),
+  });
+  t.after(() => {
+    if (originalWindow) Object.defineProperty(globalThis, "window", originalWindow);
+    else delete globalThis.window;
+  });
 }
 
 test("the five supported classifications use the existing evidence and exact review questions", () => {
@@ -99,6 +128,10 @@ test("the five supported classifications use the existing evidence and exact rev
   assert.match(html, /Fictional discharge\.pdf<\/span> · Page 2/);
   assert.match(html, /Fictional follow-up\.pdf<\/span> · Page 7/);
   assert.match(html, /No matching entry identified/);
+  assert.equal(html.match(/<option value="not-followed-up" selected="">I haven&#x27;t followed up yet<\/option>/g)?.length, 5);
+  for (const [status, label] of Object.entries(findingFollowUpLabels)) {
+    assert.equal(html.split(label.replace(/'/g, "&#x27;")).length - 1, 5, status);
+  }
   assert.doesNotMatch(html, /medication was stopped|clinically verified/i);
 });
 
@@ -126,12 +159,153 @@ test("the empty state offers Compare My Records, and comparison evidence links r
   assert.match(evidence, /href="\/careroute#my-next-steps"[^>]*>What should I do next\?/);
   assert.match(evidence, /Latest Saved Comparison Results/);
   assert.match(evidence, /<blockquote[^>]*>- Ramipril 5 mg daily<\/blockquote>/);
+  assert.equal([...evidence.matchAll(/<option value="not-reviewed" selected="">Not reviewed yet<\/option>/g)].length, saved.findings.length);
+  assert.equal([...evidence.matchAll(/<option value="reviewed-documents">I reviewed the documents<\/option>/g)].length, saved.findings.length);
+  assert.equal([...evidence.matchAll(/<option value="needs-help">I need help reviewing this<\/option>/g)].length, saved.findings.length);
+  assert.match(evidence, /Professional review is still needed/);
   for (const [index] of saved.findings.entries()) {
     const target = comparisonFindingId(comparisonId, index);
     assert.ok(care.includes(`href="/handoff-intelligence#${target}"`));
     assert.ok(evidence.includes(`id="${target}"`));
   }
   assert.doesNotMatch(care, /href="[^"]*(?:\?|DEMO-001|ramipril)/i);
+});
+
+test("finding review IDs follow source evidence across round trips and changes in presentation order", () => {
+  const saved = createComparisonSnapshot(compare(), identity);
+  const roundTrip = readSavedComparison(patientId, JSON.stringify(saved), null);
+  const expectedIds = saved.findings.map((finding) => findingReviewId(saved, finding));
+  assert.equal(new Set(expectedIds).size, saved.findings.length);
+  assert.deepEqual(roundTrip.findings.map((finding) => findingReviewId(roundTrip, finding)), expectedIds);
+
+  const reordered = structuredClone(roundTrip);
+  reordered.documents.reverse();
+  reordered.findings.reverse();
+  for (const finding of reordered.findings) {
+    finding.sources.reverse();
+    for (const source of finding.sources) {
+      source.values.reverse();
+      source.citations.reverse();
+    }
+  }
+  assert.deepEqual(reordered.findings.map((finding) => findingReviewId(reordered, finding)), expectedIds.toReversed());
+
+  const changed = structuredClone(saved.findings[0]);
+  changed.sources[0].citations[0].pageNumber += 1;
+  assert.notEqual(findingReviewId(saved, changed), expectedIds[0]);
+});
+
+test("review selections persist separately from evidence, isolate scopes and clear with demo data", (t) => {
+  const network = t.mock.method(globalThis, "fetch", () => assert.fail("review status requested an external service"));
+  const saved = createComparisonSnapshot(compare(), identity);
+  const comparisonKey = comparisonStorageKey(patientId);
+  const evidence = JSON.stringify(saved);
+  const reviewKey = findingReviewsStorageKey(saved);
+  const entries = new Map([[comparisonKey, evidence], ["other-app:setting", "keep"]]);
+  mockBrowserStorage(t, entries);
+
+  const resetVersion = readDemoResetVersion();
+  const raw = () => entries.get(reviewKey) ?? null;
+  const [firstId, secondId] = saved.findings.map((finding) => findingReviewId(saved, finding));
+  const readStatus = (id) => getFindingReviewStatus(readFindingReviews(raw(), saved), id);
+  assert.equal(readStatus(firstId), "not-reviewed");
+  for (const status of Object.keys(findingReviewLabels)) {
+    assert.equal(saveFindingReview(saved, firstId, status, raw(), resetVersion), "saved");
+    assert.equal(readStatus(firstId), status);
+  }
+  assert.equal(saveFindingReview(saved, secondId, "reviewed-documents", raw(), resetVersion), "saved");
+  assert.equal(readStatus(firstId), "needs-help");
+  assert.equal(readStatus(secondId), "reviewed-documents");
+  assert.equal(saveFindingReview(saved, firstId, "not-reviewed", null, resetVersion), "changed");
+  assert.equal(readStatus(firstId), "needs-help");
+
+  const reordered = { ...saved, findings: saved.findings.toReversed() };
+  assert.equal(readStatus(findingReviewId(reordered, reordered.findings.at(-1))), "needs-help");
+  const html = renderNextSteps(reordered, readFindingReviews(raw(), reordered));
+  assert.match(html, /Human review required[\s\S]*I need help reviewing this/);
+  assert.match(html, /I reviewed the documents/);
+  assert.equal(entries.get(comparisonKey), evidence);
+  assert.match(html, /Fictional discharge\.pdf<\/span> · Page 2/);
+
+  for (const otherScope of [{ ...saved, patientId: "DEMO-002" }, { ...saved, comparisonId: "new-comparison" }]) {
+    assert.notEqual(findingReviewsStorageKey(otherScope), reviewKey);
+    assert.equal(getFindingReviewStatus(readFindingReviews(raw(), otherScope), firstId), "not-reviewed");
+    assert.equal(getFindingReviewStatus(readFindingReviews(entries.get(findingReviewsStorageKey(otherScope)) ?? null, otherScope), firstId), "not-reviewed");
+  }
+  assert.deepEqual(readFindingReviews(JSON.stringify({
+    version: 1, patientId, comparisonId, statuses: { [firstId]: "clinically-verified" },
+  }), saved), {});
+  assert.equal(requestDemoDataReset(), "cleared");
+  assert.equal(raw(), null);
+  assert.equal(readStatus(firstId), "not-reviewed");
+  assert.equal(saveFindingReview(saved, firstId, "reviewed-documents", null, resetVersion), "changed");
+  assert.equal(entries.get("other-app:setting"), "keep");
+  assert.equal(network.mock.callCount(), 0);
+});
+
+test("patient-reported follow-up survives reload and stays separate from evidence and review status", (t) => {
+  const network = t.mock.method(globalThis, "fetch", () => assert.fail("follow-up requested an external service"));
+  const saved = createComparisonSnapshot(compare(), identity);
+  const [firstId, secondId] = saved.findings.map((finding) => findingReviewId(saved, finding));
+  const comparisonKey = comparisonStorageKey(patientId);
+  const evidence = JSON.stringify(saved);
+  const reviewKey = findingReviewsStorageKey(saved);
+  const existingReview = JSON.stringify({
+    version: 1, patientId, comparisonId, statuses: { [firstId]: "reviewed-documents" },
+  });
+  const entries = new Map([[comparisonKey, evidence], [reviewKey, existingReview]]);
+  mockBrowserStorage(t, entries);
+
+  const resetVersion = readDemoResetVersion();
+  const followUpKey = findingFollowUpsStorageKey(saved);
+  const raw = () => entries.get(followUpKey) ?? null;
+  const readStatus = (findingId, scope = saved) => getFindingFollowUpStatus(readFindingFollowUps(raw(), scope), findingId);
+  assert.equal(readStatus(firstId), "not-followed-up");
+  for (const status of Object.keys(findingFollowUpLabels)) {
+    assert.equal(saveFindingFollowUp(saved, firstId, status, raw(), resetVersion), "saved");
+    assert.equal(readStatus(firstId), status);
+  }
+  assert.equal(readStatus(secondId), "not-followed-up");
+  assert.equal(saveFindingFollowUp(saved, secondId, "waiting", raw(), resetVersion), "saved");
+  assert.equal(saveFindingFollowUp(saved, firstId, "contacted", null, resetVersion), "changed");
+  assert.equal(readStatus(firstId), "answer-received");
+  assert.equal(readStatus(secondId), "waiting");
+
+  const reordered = { ...saved, findings: saved.findings.toReversed() };
+  const html = renderNextSteps(reordered, readFindingReviews(existingReview, reordered), readFindingFollowUps(raw(), reordered));
+  assert.match(html, /Human review required[\s\S]*I reviewed the documents[\s\S]*value="answer-received" selected="">I received an answer/);
+  assert.match(html, /Fictional discharge\.pdf<\/span> · Page 2/);
+  assert.equal(entries.get(comparisonKey), evidence);
+  assert.equal(entries.get(reviewKey), existingReview);
+
+  for (const scope of [{ ...saved, patientId: "DEMO-002" }, { ...saved, comparisonId: "another-comparison" }]) {
+    assert.notEqual(findingFollowUpsStorageKey(scope), followUpKey);
+    assert.equal(entries.has(findingFollowUpsStorageKey(scope)), false);
+    assert.equal(readStatus(firstId, scope), "not-followed-up");
+  }
+  assert.deepEqual(readFindingFollowUps(JSON.stringify({
+    version: 1, patientId, comparisonId, statuses: { [firstId]: "resolved", invalid: "waiting" },
+  }), saved), {});
+  assert.equal(requestDemoDataReset(), "cleared");
+  assert.equal(raw(), null);
+  assert.equal(readStatus(firstId), "not-followed-up");
+  assert.equal(saveFindingFollowUp(saved, firstId, "waiting", null, resetVersion), "changed");
+  assert.equal(network.mock.callCount(), 0);
+});
+
+test("Dashboard counts only findings in the latest comparison, once in their current follow-up category", () => {
+  const comparison = createComparisonSnapshot(compare(), identity);
+  const [contacted, waiting, answered] = comparison.findings.map((finding) => findingReviewId(comparison, finding));
+  const followUps = { [contacted]: "contacted", [waiting]: "waiting", [answered]: "answer-received", "finding-1234567890abcdef": "waiting" };
+  assert.deepEqual(countFindingFollowUps(comparison, followUps), {
+    "not-followed-up": comparison.findings.length - 3,
+    contacted: 1,
+    waiting: 1,
+    "answer-received": 1,
+  });
+  assert.deepEqual(countFindingFollowUps(comparison, {}), {
+    "not-followed-up": comparison.findings.length, contacted: 0, waiting: 0, "answer-received": 0,
+  });
 });
 
 test("older MedSafe excerpts appear once in My Next Steps while Medication Access Support retains supply", () => {

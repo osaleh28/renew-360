@@ -36,46 +36,59 @@ const { default: Home } = await import("./page.tsx");
 const { DashboardShell } = await import("./components/dashboard-shell.tsx");
 hook.deregister();
 
-const primaryRoutes = ["/handoff-intelligence", "/careroute", "/medbridge"];
+const primaryRoutes = ["/", "/handoff-intelligence", "/careroute", "/medbridge"];
 
 function hrefs(markup) {
   return [...markup.matchAll(/href="([^"]+)"/g)].map(([, href]) => href);
 }
 
-test("Dashboard leads with the ordered journey and one Start Comparing action", () => {
+test("Dashboard leads with the RENEW Health identity, workflow, and Compare Medical Records action", () => {
   const page = renderToStaticMarkup(createElement(Home));
   const main = page.match(/<main\b[\s\S]*?<\/main>/)?.[0];
   assert.ok(main);
-  const journey = main.match(/<ol aria-label="Your healthcare steps"[\s\S]*?<\/ol>/)?.[0];
+  const journey = main.match(/<ul aria-label="Dashboard actions"[\s\S]*?<\/ul>/)?.[0];
   assert.ok(journey);
-  assert.deepEqual(hrefs(journey), primaryRoutes);
-  assert.match(journey, /Compare My Records[\s\S]*Start Comparing[\s\S]*My Next Steps[\s\S]*My Health Summary/);
+  assert.deepEqual(hrefs(journey), primaryRoutes.slice(1));
+  assert.match(journey, /Compare Medical Records[\s\S]*CareRoute[\s\S]*Health Passport/);
   assert.match(journey, /Review possible differences and find healthcare resources\./);
   assert.match(journey, /Prepare for an appointment and print your health information\./);
-  assert.match(main, /Bridging the gaps in healthcare transitions\./);
-  assert.match(page, /RENEW Health Dashboard/);
+  assert.match(main, /<h1[^>]*>RENEW Health<\/h1>/);
+  assert.match(main, /Bridging the gaps between medical records\./);
+  assert.match(main, /Compare\. Verify\. Resolve\./);
+  assert.match(main, /Compare → Verify → Resolve/);
   assert.ok(main.indexOf(journey) < main.indexOf('id="additional-tools"'));
   assert.ok(main.indexOf('id="additional-tools"') < main.indexOf('id="health-information-heading"'));
   assert.match(journey, /aria-labelledby="start-comparing"/);
 });
 
-test("both navigation layouts prioritize the journey and keep supporting routes accessible", () => {
+test("both navigation layouts distinguish the four primary destinations from additional tools", () => {
   const views = ["dashboard", "handoff-intelligence", "careroute", "medbridge", "medsafe", "navigator", "patient-profile"];
   for (const view of views) {
     const page = renderToStaticMarkup(createElement(DashboardShell, { view }));
-    const navs = [...page.matchAll(/<nav aria-label="Main navigation"[\s\S]*?<\/nav>/g)];
-    assert.equal(navs.length, 2);
-    for (const [nav] of navs) {
-      const secondary = view === "dashboard"
-        ? ["#additional-tools", "#health-information-heading"]
-        : ["/medsafe", "/navigator", "/#health-information-heading"];
-      assert.deepEqual(hrefs(nav), [...primaryRoutes, ...secondary], view);
-      assert.doesNotMatch(nav, /Handoff Intelligence|Continuity Passport|Planned modules/);
-      if (view !== "dashboard" && view !== "patient-profile") {
-        assert.equal([...nav.matchAll(/aria-current="page"/g)].length, 1, view);
-      }
+    const primaryNavs = [...page.matchAll(/<nav aria-label="Main navigation"[\s\S]*?<\/nav>/g)];
+    const secondaryNavs = [...page.matchAll(/<nav aria-label="Additional tools"[\s\S]*?<\/nav>/g)];
+    assert.equal(primaryNavs.length, 2);
+    assert.equal(secondaryNavs.length, 2);
+    for (const [nav] of primaryNavs) {
+      assert.deepEqual(hrefs(nav), primaryRoutes, view);
+      assert.match(nav, /Dashboard<\/a>[\s\S]*Compare<\/a>[\s\S]*CareRoute<\/a>[\s\S]*Health Passport<\/a>/);
+      const primaryView = ["dashboard", "handoff-intelligence", "careroute", "medbridge"].includes(view);
+      assert.equal([...nav.matchAll(/aria-current="page"/g)].length, primaryView ? 1 : 0, view);
+    }
+    for (const [nav] of secondaryNavs) {
+      const manageHref = view === "dashboard" ? "#health-information-heading" : "/#health-information-heading";
+      assert.deepEqual(hrefs(nav), ["/medsafe", "/navigator", manageHref], view);
     }
   }
+});
+
+test("the Dashboard uses neutral placeholders for unavailable comparison status and history", () => {
+  const page = renderToStaticMarkup(createElement(Home));
+  assert.match(page, /Latest Saved Comparison[\s\S]*Compare two fictional records to see saved results here\./);
+  assert.match(page, /Verification<\/dt><dd>Not tracked yet/);
+  assert.match(page, /Resolution<\/dt><dd>Not tracked yet/);
+  assert.match(page, /Comparison history<\/dt><dd>Latest saved comparison only/);
+  assert.doesNotMatch(page, /\d+ (?:verified|resolved|comparisons)\b/i);
 });
 
 test("supporting links, all patient editors, and the reset control remain reachable", () => {

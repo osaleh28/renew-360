@@ -14,7 +14,7 @@ export type NavigatorQuestion = (typeof navigatorQuestions)[number]["id"];
 const medSafe = { href: "/medsafe", label: "Review in MedSafe" };
 const handoff = { href: "/handoff-intelligence#document-comparison", label: "Review sources in Compare My Records" };
 const careRoute = { href: "/careroute#careroute-plan-heading", label: "Review your plan and resource links in CareRoute" };
-export const healthSummaryLink = { href: "/medbridge", label: "Open My Health Summary" };
+export const healthSummaryLink = { href: "/medbridge", label: "Open Health Passport" };
 type NavigatorLink = { href: string; label: string };
 
 export type NavigatorAnswer = { summary: string; items: string[]; links: NavigatorLink[] };

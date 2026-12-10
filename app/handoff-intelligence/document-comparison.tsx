@@ -1,12 +1,14 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useId } from "react";
+import { useEffect, useId, useState } from "react";
 import { medicalInformationCategories } from "@/src/lib/extract-medical-information";
 import { DocumentEvidence } from "./comparison-evidence";
 import { careRouteHref, comparisonFindingId, type ComparisonSnapshot, type SavedFinding } from "./comparison-snapshot";
 import type { DocumentComparisonResult, DocumentComparisonSource } from "./document-comparison-data";
 import type { ComparisonProgress } from "./document-comparison-workflow";
+import { findingReviewId, findingReviewLabels, getFindingReviewStatus, isFindingReviewStatus, type FindingReviewStatus } from "./finding-review.ts";
+import { useFindingReviews } from "./use-finding-reviews.ts";
 
 export type ComparisonSelection = {
   firstId: string;
@@ -42,14 +44,18 @@ function DocumentValues({ title, values }: { title: string; values: SavedFinding
   );
 }
 
-function FindingCard({ id, finding, documents, saved }: {
+function FindingCard({ id, finding, documents, saved, reviewStatus, saveReview }: {
   id: string;
   finding: SavedFinding;
   documents: ComparisonSnapshot["documents"];
   saved: boolean;
+  reviewStatus: FindingReviewStatus;
+  saveReview: (status: FindingReviewStatus) => "saved" | "changed" | "unavailable";
 }) {
   const [first, second] = documents;
   const [firstSource, secondSource] = finding.sources;
+  const reviewNote = useId();
+  const [reviewFeedback, setReviewFeedback] = useState("");
   return (
     <li id={id} tabIndex={-1} className="min-w-0 scroll-mt-4 rounded-xl border border-slate-200 bg-white p-4 target:border-teal-700">
       <h5 className="font-semibold text-navy">{finding.type === "present-in-one" ? "Documentation Difference" : "Possible Discrepancy"} — Human Review Required</h5>
@@ -67,6 +73,25 @@ function FindingCard({ id, finding, documents, saved }: {
           <DocumentEvidence title={second.name} citations={secondSource.citations} incomplete={secondSource.incomplete} canPreview={!saved} />
         </div>
       </details>
+      <div className="mt-3 border-t border-slate-200 pt-3 text-sm">
+        <label className="grid max-w-sm gap-1 font-semibold text-navy">
+          Your review of this finding
+          <select value={reviewStatus} aria-describedby={reviewNote}
+            className="min-h-11 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-base font-normal"
+            onChange={(event) => {
+              const status = event.currentTarget.value;
+              if (!isFindingReviewStatus(status)) return;
+              const result = saveReview(status);
+              setReviewFeedback(result === "saved" ? "Your review status was saved in this browser."
+                : result === "changed" ? "The saved status changed. Check the current selection and try again."
+                  : "The review status could not be saved in this browser.");
+            }}>
+            {Object.entries(findingReviewLabels).map(([status, label]) => <option key={status} value={status}>{label}</option>)}
+          </select>
+        </label>
+        <p id={reviewNote} className="mt-1 text-slate-700">This records your own review. Professional review is still needed.</p>
+        <p role="status" className="mt-1 font-medium text-navy">{reviewFeedback}</p>
+      </div>
     </li>
   );
 }
@@ -117,6 +142,7 @@ export function DocumentComparison({ documents, selection, savedComparison, onSe
   const hasEnoughDocuments = documents.length >= 2;
   const { firstId, secondId, result, progress, error } = selection;
   const evidence = selection.evidence ?? (progress ? undefined : savedComparison);
+  const { reviews, saveReview } = useFindingReviews(evidence);
   const canCompare = firstId !== secondId && documents.some(({ id }) => id === firstId) && documents.some(({ id }) => id === secondId);
   const selectClass = "min-h-11 w-full min-w-0 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-navy";
 
@@ -203,7 +229,10 @@ export function DocumentComparison({ documents, selection, savedComparison, onSe
             <ul className="grid gap-3">
               {evidence.findings.map((finding, index) => {
                 const id = comparisonFindingId(evidence.comparisonId, index);
-                return <FindingCard key={id} id={id} finding={finding} documents={evidence.documents} saved={!result} />;
+                const reviewId = findingReviewId(evidence, finding);
+                return <FindingCard key={`${evidence.comparisonId}/${reviewId}`} id={id} finding={finding}
+                  documents={evidence.documents} saved={!result} reviewStatus={getFindingReviewStatus(reviews, reviewId)}
+                  saveReview={(status) => saveReview(reviewId, status)} />;
               })}
             </ul>
           )}

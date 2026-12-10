@@ -1,7 +1,9 @@
 import { useId, type ReactNode } from "react";
 import { getComparisonGuidance } from "../careroute/comparison-guidance.ts";
+import { findingFollowUpLabels } from "../careroute/finding-follow-up.ts";
 import { getBarrierSituation } from "../components/healthcare-barrier-storage.ts";
 import { comparisonFindingId, type SavedFinding } from "../handoff-intelligence/comparison-snapshot.ts";
+import { findingReviewId } from "../handoff-intelligence/finding-review.ts";
 import { medicationVerificationTasks } from "../medsafe/medication-verification.ts";
 import type { HealthSummaryData } from "./medbridge-data.ts";
 
@@ -60,7 +62,7 @@ function ComparisonSource({ name, source }: { name: string; source: SavedFinding
 
 export function HealthInformationSummary({ data }: { data: HealthSummaryData }) {
   const { overview, conditions, medications, allergies, supplyConcerns, accessPlan } = data.healthInformation;
-  const { comparison } = data;
+  const { comparison, followUps } = data;
 
   return (
     <>
@@ -140,18 +142,23 @@ export function HealthInformationSummary({ data }: { data: HealthSummaryData }) 
           <>
             <p>Document-extracted information from the latest saved comparison. These findings are unverified and require human review.</p>
             <ul className="divide-y divide-slate-200">
-              {comparison.findings.map((finding, index) => (
-                <li key={index} className="summary-item space-y-2 py-2">
-                  <h4 className="font-semibold wrap-anywhere text-navy">
-                    {getComparisonGuidance(finding).title}{finding.medicationName && ` · ${finding.medicationName}`}
-                  </h4>
-                  <p>{finding.description}</p>
-                  <ComparisonSource name={comparison.documents[0].name} source={finding.sources[0]} />
-                  <ComparisonSource name={comparison.documents[1].name} source={finding.sources[1]} />
-                  <a data-summary-screen-only href={`/handoff-intelligence#${comparisonFindingId(comparison.comparisonId, index)}`}
-                    className="inline-flex min-h-11 items-center font-semibold text-teal-800 underline">View supporting evidence</a>
-                </li>
-              ))}
+              {comparison.findings.map((finding, index) => {
+                const findingId = findingReviewId(comparison, finding);
+                const followUp = followUps[findingId];
+                return (
+                  <li key={findingId} className="summary-item space-y-2 py-2">
+                    <h4 className="font-semibold wrap-anywhere text-navy">
+                      {getComparisonGuidance(finding).title}{finding.medicationName && ` · ${finding.medicationName}`}
+                    </h4>
+                    <p>{finding.description}</p>
+                    <ComparisonSource name={comparison.documents[0].name} source={finding.sources[0]} />
+                    <ComparisonSource name={comparison.documents[1].name} source={finding.sources[1]} />
+                    {followUp && <p><strong>Patient-reported follow-up</strong> · {findingFollowUpLabels[followUp]}</p>}
+                    <a data-summary-screen-only href={`/handoff-intelligence#${comparisonFindingId(comparison.comparisonId, index)}`}
+                      className="inline-flex min-h-11 items-center font-semibold text-teal-800 underline">View supporting evidence</a>
+                  </li>
+                );
+              })}
             </ul>
           </>
         ) : (

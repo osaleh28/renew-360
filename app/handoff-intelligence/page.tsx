@@ -5,7 +5,7 @@ import { demoPatients } from "@/src/data/demo-patients";
 import { MedicalDocumentUpload } from "./medical-document-upload";
 
 export const metadata: Metadata = {
-  title: "Compare My Records",
+  title: "Compare",
 };
 
 const documentDateFormat = new Intl.DateTimeFormat("en-US", {
