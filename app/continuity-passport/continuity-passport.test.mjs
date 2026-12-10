@@ -17,7 +17,7 @@ import { medicationVerificationStorageKey } from "../medsafe/medication-verifica
 import { readHealthSummary } from "../medbridge/medbridge-data.ts";
 import { comparisonStorageKey } from "../handoff-intelligence/comparison-snapshot.ts";
 import { findingReviewId } from "../handoff-intelligence/finding-review.ts";
-import { findingFollowUpsStorageKey } from "../careroute/finding-follow-up.ts";
+import { findingFollowUpsStorageKey } from "../handoff-intelligence/finding-follow-up.ts";
 
 const component = new URL("../medbridge/health-information-summary.tsx", import.meta.url);
 const hook = registerHooks({

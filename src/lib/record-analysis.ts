@@ -445,12 +445,12 @@ function findTransitionNeeds(records: readonly AnalyzedRecord[], medications: re
   if (!datedAppointment) {
     needs.push({ id: "appointment", priority: "high", title: "No appointment with a date in your records",
       detail: "Your records give follow-up timing, but no booked appointment. A booked first visit is one of the best protections after release.",
-      action: { label: "Find a clinic in CareRoute", href: "/careroute#care-route" } });
+      action: { label: "Track it in your reentry plan", href: "/reentry-plan" } });
   }
   if (!/\bpharmacy\b/i.test(text)) {
     needs.push({ id: "pharmacy", priority: onMoud ? "high" : "medium", title: "No pharmacy named in your records",
       detail: "Knowing which pharmacy will fill your prescriptions helps avoid a gap in medicine.",
-      action: { label: "Find a pharmacy in CareRoute", href: "/careroute#care-route" } });
+      action: { label: "Track it in your reentry plan", href: "/reentry-plan" } });
   }
   if (!/\b(?:medicaid|insurance|insured|coverage|medicare)\b/i.test(text)) {
     needs.push({ id: "insurance", priority: "medium", title: "No insurance or Medicaid information in your records",
@@ -462,7 +462,7 @@ function findTransitionNeeds(records: readonly AnalyzedRecord[], medications: re
       detail: onMoud
         ? "Your records do not say how much medicine you left with or when refills are due. This matters most for buprenorphine or methadone."
         : "Your records do not say how much medicine you left with or when refills are due.",
-      action: { label: "Track your supply in CareRoute", href: "/careroute#care-route" } });
+      action: { label: "Ask about refills at your visit", href: "/visit-prep" } });
   }
   const latestLabDate = records.filter(({ labs, date }) => date && labs.some((lab) => lab.lab !== "blood-pressure")).map(({ date }) => date!).sort().at(-1);
   const latestDate = records.map(({ date }) => date).filter(Boolean).sort().at(-1);

@@ -8,7 +8,6 @@ const viewTitles = {
   ...Object.fromEntries(navigationItems.map(({ view, title }) => [view, title])) as Record<NavigationView, string>,
   "patient-profile": "Patient Profile",
   medsafe: "MedSafe",
-  navigator: "RENEW Navigator",
 };
 
 type DashboardView = keyof typeof viewTitles;

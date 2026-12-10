@@ -1,5 +1,5 @@
-import type { ComparisonSnapshot } from "../handoff-intelligence/comparison-snapshot.ts";
-import { findingReviewId, isFindingReviewId, type ComparisonReviewScope } from "../handoff-intelligence/finding-review.ts";
+import type { ComparisonSnapshot } from "./comparison-snapshot.ts";
+import { findingReviewId, isFindingReviewId, type ComparisonReviewScope } from "./finding-review.ts";
 
 export const findingFollowUpLabels = {
   "not-followed-up": "I haven't followed up yet",

@@ -1,4 +1,4 @@
-import type { SavedFinding } from "../handoff-intelligence/comparison-snapshot.ts";
+import type { SavedFinding } from "./comparison-snapshot.ts";
 
 const guidance = {
   medications: {

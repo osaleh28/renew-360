@@ -1,6 +1,5 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import type { CareNavigation } from "../careroute/care-navigation.ts";
 import type { ComparisonSnapshot, SavedFinding } from "../handoff-intelligence/comparison-snapshot.ts";
 import { checkReviewId, findingReviewId } from "../handoff-intelligence/finding-review.ts";
 import { getReentryReadiness, readManualReadiness } from "./reentry-readiness.ts";
@@ -22,14 +21,8 @@ const comparison: ComparisonSnapshot = {
   checks: [{ kind: "care-gap", ruleId: "GAP-OUD-HANDOFF", priority: "high", title: "No addiction treatment follow-up documented",
     detail: "detail", evidence: [{ documentId: "a", sourceText: "- Opioid use disorder", pageNumber: 1 }] }],
 };
-const navigation: CareNavigation = {
-  version: 1, patientId, concerns: {},
-  attempts: [{ id: "x", need: "clinic", provider: { source: "directory", directoryId: "hrsa-health-center" },
-    events: [{ type: "suggested", at: 1 }, { type: "contacted", at: 2 }, { type: "scheduled", at: 3 }] }],
-};
-
-test("readiness combines records, CareRoute, supply and patient checks, and keeps high-risk items visible", () => {
-  const before = getReentryReadiness({ comparison, reviews: {}, navigation: undefined, daysLeft: {}, manual: {} });
+test("readiness combines records and patient checks, and keeps high-risk items visible", () => {
+  const before = getReentryReadiness({ comparison, reviews: {}, manual: {} });
   assert.equal(before.total, 10);
   assert.equal(before.completed, 1); // No condition differences.
   assert.deepEqual(before.highRisk.map(({ title }) => title), [
@@ -44,14 +37,14 @@ test("readiness combines records, CareRoute, supply and patient checks, and keep
     [checkReviewId(comparison.checks![0]), "discussed" as const],
   ]);
   const after = getReentryReadiness({
-    comparison, reviews, navigation, daysLeft: { metformin: 20, lisinopril: 5 }, manual: { insurance: true, transportation: true },
+    comparison, reviews, manual: { appointment: true, insurance: true, transportation: true },
   });
   const done = Object.fromEntries(after.items.map(({ id, done }) => [id, done]));
   assert.deepEqual(done, {
-    medications: true, allergies: true, conditions: true, supply: false, "primary-care": true,
+    medications: true, allergies: true, conditions: true, appointment: true, supply: false,
     insurance: true, pharmacy: false, "behavioral-health": false, transportation: true, "health-summary": false,
   });
-  assert.deepEqual(after.highRisk.map(({ title }) => title), ["Lisinopril: 5 days left"]);
+  assert.deepEqual(after.highRisk, []);
 });
 
 test("manual readiness reads only known items for the same patient", () => {

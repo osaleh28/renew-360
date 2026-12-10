@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useEffect, useId } from "react";
 import { medicalInformationCategories } from "@/src/lib/extract-medical-information";
 import { DocumentEvidence } from "./comparison-evidence";
-import { careRouteHref, comparisonFindingId, type ComparisonSnapshot, type SavedFinding } from "./comparison-snapshot";
+import { discrepanciesHref, comparisonFindingId, type ComparisonSnapshot, type SavedFinding } from "./comparison-snapshot";
 import type { DocumentComparisonResult, DocumentComparisonSource } from "./document-comparison-data";
 import type { ComparisonProgress } from "./document-comparison-workflow";
 import { describeDoseDifference, getFindingPriority, priorityRank, type ReviewPriority } from "./finding-priority.ts";
@@ -224,8 +224,8 @@ export function DocumentComparison({ documents, selection, savedComparison, onSe
         <section className="mt-5 space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <h4 className="font-semibold text-navy">{result ? "Comparison Results" : "Latest Saved Comparison Results"}</h4>
-            <Link href={careRouteHref} className="inline-flex min-h-11 items-center rounded-lg bg-teal-800 px-4 py-2 text-sm font-semibold text-ink hover:bg-teal-900">
-              What should I do next?
+            <Link href={discrepanciesHref} className="inline-flex min-h-11 items-center rounded-lg bg-teal-800 px-4 py-2 text-sm font-semibold text-ink hover:bg-teal-900">
+              Review all discrepancies
             </Link>
           </div>
           <ReconciliationSummary total={reviewItems.length} resolved={resolvedCount}

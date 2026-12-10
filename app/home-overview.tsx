@@ -12,7 +12,6 @@ const quickActions = [
   { href: "/visit-prep", title: "Prepare for a visit", description: "Build a printable list of questions for your doctor." },
   { href: "/medbridge", title: "Health Passport", description: "A summary to print or download and bring with you." },
   { href: "/ask", title: "Ask RENEW", description: "Ask about your records in plain language." },
-  { href: "/careroute", title: "Find care", description: "Clinics, pharmacies, and support near you." },
 ];
 
 function Stat({ value, label, href }: { value: number; label: string; href: string }) {

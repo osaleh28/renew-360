@@ -1,6 +1,6 @@
 import { useId, type ReactNode } from "react";
-import { getComparisonGuidance } from "../careroute/comparison-guidance.ts";
-import { findingFollowUpLabels } from "../careroute/finding-follow-up.ts";
+import { getComparisonGuidance } from "../handoff-intelligence/comparison-guidance.ts";
+import { findingFollowUpLabels } from "../handoff-intelligence/finding-follow-up.ts";
 import { comparisonFindingId, type SavedFinding } from "../handoff-intelligence/comparison-snapshot.ts";
 import { findingReviewId } from "../handoff-intelligence/finding-review.ts";
 import { medicationVerificationTasks } from "../medsafe/medication-verification.ts";

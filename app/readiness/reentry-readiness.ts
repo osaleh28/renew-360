@@ -1,4 +1,3 @@
-import { currentLevel, isUnsuccessful, type CareNavigation, type NavigationLevel } from "../careroute/care-navigation.ts";
 import { comparisonFindingId, type ComparisonSnapshot, type SavedFinding } from "../handoff-intelligence/comparison-snapshot.ts";
 import { getFindingPriority } from "../handoff-intelligence/finding-priority.ts";
 import { checkReviewId, findingReviewId, getFindingReviewStatus, isResolvedReview, type FindingReviews } from "../handoff-intelligence/finding-review.ts";
@@ -6,6 +5,8 @@ import { checkReviewId, findingReviewId, getFindingReviewStatus, isResolvedRevie
 // A release-preparation checklist. The percentage is checklist completion, not a clinical safety score.
 
 export const manualReadinessItems = {
+  appointment: "A primary care appointment is scheduled",
+  supply: "I have enough medication until my first refill",
   insurance: "Insurance or Medicaid is active",
   pharmacy: "I know which pharmacy will fill my prescriptions",
   "behavioral-health": "Behavioral health or treatment follow-up is arranged",
@@ -20,7 +21,7 @@ export type ReadinessItem = {
   id: string;
   label: string;
   done: boolean;
-  basis: "From your records" | "From CareRoute" | "You checked this" | "Not yet";
+  basis: "From your records" | "You checked this" | "Not yet";
   detail: string;
   manual?: ManualReadinessItem;
   href?: string;
@@ -45,13 +46,6 @@ export function readManualReadiness(raw: string | null, patientId: string): Manu
 }
 
 const compareHref = "/handoff-intelligence#document-comparison";
-const careRouteHref = "/careroute#care-route";
-const levelOrder: NavigationLevel[] = ["suggested", "contacted", "scheduled", "visited", "verified"];
-
-function reachedLevel(navigation: CareNavigation | undefined, need: "clinic" | "pharmacy", level: NavigationLevel) {
-  return (navigation?.attempts ?? []).some((attempt) => attempt.need === need && !isUnsuccessful(attempt) &&
-    levelOrder.indexOf(currentLevel(attempt)) >= levelOrder.indexOf(level));
-}
 
 function reconciliation(id: string, label: string, noun: string, category: SavedFinding["category"],
   comparison: ComparisonSnapshot | undefined, reviews: FindingReviews): ReadinessItem {
@@ -98,25 +92,16 @@ function libraryReconciliation(id: string, label: string, noun: string, category
   };
 }
 
-export function getReentryReadiness({ comparison, reviews, navigation, daysLeft, manual, library }: {
+export function getReentryReadiness({ comparison, reviews, manual, library }: {
   /** When the patient has a record library, it replaces the single saved comparison. */
   library?: LibraryReconciliation;
   comparison?: ComparisonSnapshot;
   reviews: FindingReviews;
-  navigation?: CareNavigation;
-  /** Days of supply known for each medication, from MedSafe or CareRoute. */
-  daysLeft: Record<string, number>;
   manual: ManualReadiness;
 }) {
-  const supplies = Object.entries(daysLeft);
-  const lowSupply = supplies.filter(([, days]) => days <= 7);
-  const clinicScheduled = reachedLevel(navigation, "clinic", "scheduled");
-  const pharmacyContacted = reachedLevel(navigation, "pharmacy", "contacted");
-
-  const manualItem = (id: ManualReadinessItem, automatic?: { done: boolean; detail: string }): ReadinessItem => automatic?.done
-    ? { id, label: manualReadinessItems[id], done: true, basis: "From CareRoute", detail: automatic.detail }
-    : { id, label: manualReadinessItems[id], done: Boolean(manual[id]), basis: manual[id] ? "You checked this" : "Not yet", manual: id,
-      detail: automatic?.detail ?? "Check this when it is done." };
+  const manualItem = (id: ManualReadinessItem, detail = "Check this when it is done."): ReadinessItem => ({
+    id, label: manualReadinessItems[id], done: Boolean(manual[id]), basis: manual[id] ? "You checked this" : "Not yet", manual: id, detail,
+  });
 
   const items: ReadinessItem[] = [
     ...(library ? [
@@ -128,21 +113,10 @@ export function getReentryReadiness({ comparison, reviews, navigation, daysLeft,
       reconciliation("allergies", "Allergy records agree", "allergy", "allergies", comparison, reviews),
       reconciliation("conditions", "Diagnoses match across records", "diagnosis", "conditions", comparison, reviews),
     ]),
-    {
-      id: "supply", label: "Medication supply checked", href: careRouteHref,
-      done: supplies.length > 0 && lowSupply.length === 0,
-      basis: supplies.length > 0 && lowSupply.length === 0 ? "From CareRoute" : "Not yet",
-      detail: !supplies.length ? "Enter how many days of medication you have left in CareRoute."
-        : lowSupply.length ? `${lowSupply.length} ${lowSupply.length === 1 ? "medication has" : "medications have"} 7 days or less left.`
-          : `Supply entered for ${supplies.length} ${supplies.length === 1 ? "medication" : "medications"}, all more than 7 days.`,
-    },
-    {
-      id: "primary-care", label: "Primary care appointment scheduled", href: careRouteHref,
-      done: clinicScheduled, basis: clinicScheduled ? "From CareRoute" : "Not yet",
-      detail: clinicScheduled ? "You reported a scheduled appointment in My Care Route." : "Track a clinic in My Care Route and report when it is scheduled.",
-    },
+    manualItem("appointment", "Check this once your first visit is booked. Add the date in Doctor Visit Prep."),
+    manualItem("supply", "Count what you have left and ask about refills before you run out."),
     manualItem("insurance"),
-    manualItem("pharmacy", { done: pharmacyContacted, detail: pharmacyContacted ? "You reported contacting a pharmacy in My Care Route." : "Check this, or track a pharmacy in My Care Route." }),
+    manualItem("pharmacy"),
     manualItem("behavioral-health"),
     manualItem("transportation"),
     manualItem("health-summary"),
@@ -172,10 +146,6 @@ export function getReentryReadiness({ comparison, reviews, navigation, daysLeft,
       }
     }
   }
-  for (const [name, days] of lowSupply) {
-    highRisk.push({ id: "supply:" + name, title: `${name.charAt(0).toUpperCase() + name.slice(1)}: ${days <= 0 ? "may have run out" : `${days} ${days === 1 ? "day" : "days"} left`}`, href: careRouteHref });
-  }
-
   const completed = items.filter(({ done }) => done).length;
   return { items, completed, total: items.length, highRisk };
 }

@@ -27,7 +27,6 @@ export const navigationGroups = [
     items: [
       { view: "reentry-plan", href: "/reentry-plan", title: "My Reentry Plan" },
       { view: "whats-missing", href: "/whats-missing", title: "What's Missing?" },
-      { view: "careroute", href: "/careroute", title: "CareRoute" },
     ],
   },
   {

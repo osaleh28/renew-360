@@ -1,15 +1,18 @@
 import type { Patient } from "../../src/types/patient";
-import { getComparisonGuidance } from "../careroute/comparison-guidance.ts";
-import { findingFollowUpsStorageKey, readFindingFollowUps } from "../careroute/finding-follow-up.ts";
+import { getComparisonGuidance } from "../handoff-intelligence/comparison-guidance.ts";
+import { findingFollowUpsStorageKey, readFindingFollowUps } from "../handoff-intelligence/finding-follow-up.ts";
 import { readPatientHealthInformation } from "../continuity-passport/passport-data.ts";
 import { comparisonStorageKey, readSavedComparison } from "../handoff-intelligence/comparison-snapshot.ts";
 import { medicationIssuesStorageKey } from "../medsafe/medication-issues.ts";
-import { appointmentReviewQuestions } from "../navigator/navigator-answers.ts";
+
+export const appointmentReviewQuestions = {
+  supply: "Can we review my reported supply and plan how I can keep getting my medication?",
+  medications: "Can you review the differing medication information in my records? The differences need human review.",
+};
 
 export const handoffTasks = [
   { id: "review-medications", label: "Review my medications and possible discrepancies.", href: "#health-information-heading", link: "Review my health information" },
   { id: "check-supply", label: "Check my remaining medication supply.", href: "/medsafe#medsafe-medications-heading", link: "Open medication supply calculator" },
-  { id: "review-access", label: "Track my path to care.", href: "/careroute#care-route", link: "Open My Care Route in CareRoute" },
   { id: "prepare-questions", label: "Prepare questions for my first healthcare appointment.", href: "#medbridge-appointment", link: "Prepare appointment questions" },
   { id: "review-passport", label: "Review and print My Health Summary.", href: "#print-health-summary", link: "Go to print options" },
 ] as const;

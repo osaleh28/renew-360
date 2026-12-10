@@ -131,7 +131,7 @@ export function askRenew(question: string, analysis: RecordAnalysis | undefined)
     if (conflict) lines.push(`Your records disagree: ${conflict.explanation}`);
     if (!lines.length) lines.push("I did not find any appointments or follow-up instructions in your records.");
     if (!appointments.some(({ text: detail }) => /\d/.test(detail))) lines.push("I did not find a booked appointment with a date.");
-    return answer(lines, followUps.map(({ source }) => source), [{ label: "Find a clinic in CareRoute", href: "/careroute#care-route" }]);
+    return answer(lines, followUps.map(({ source }) => source), [{ label: "Open Doctor Visit Prep", href: "/visit-prep" }]);
   }
 
   if (/\b(?:changed?|changes|different|differ|disagree|discrepanc\w*|conflict\w*|wrong|mistake)\b/.test(text)) {

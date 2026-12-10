@@ -102,7 +102,7 @@ export function MedicalDocumentUpload({ demoPatientId }: { demoPatientId?: strin
   });
   const [summaryDocumentId, setSummaryDocumentId] = useState("");
   const [medSafeError, setMedSafeError] = useState<string>();
-  const [careRouteError, setCareRouteError] = useState<string>();
+  const [comparisonSaveError, setComparisonSaveError] = useState<string>();
   const [libraryNotice, setLibraryNotice] = useState<string>();
   const [comparison, setComparison] = useState<ComparisonSelection>({
     firstId: "",
@@ -142,7 +142,7 @@ export function MedicalDocumentUpload({ demoPatientId }: { demoPatientId?: strin
         const snapshot = readComparisonSnapshot(window.localStorage.getItem(key), demoPatientId);
         if (snapshot?.documents.some((document) => document.id === id)) window.localStorage.removeItem(key);
       } catch {
-        setCareRouteError("Could not clear the saved comparison excerpts for this document.");
+        setComparisonSaveError("Could not clear the saved comparison excerpts for this document.");
       }
       try {
         discardMedicationIssuesForDocument(window.localStorage, demoPatientId, id);
@@ -232,7 +232,7 @@ export function MedicalDocumentUpload({ demoPatientId }: { demoPatientId?: strin
         if (!demoPatientId) return;
         const key = comparisonStorageKey(demoPatientId);
         const saved = saveHealthInformationSnapshot(key, evidence, readHealthInformationSnapshot(key), resetVersion);
-        setCareRouteError(saved === "saved" ? undefined : "Comparison completed. Could not save these excerpts for CareRoute.");
+        setComparisonSaveError(saved === "saved" ? undefined : "Comparison completed. Could not save these excerpts in this browser.");
         try {
           const snapshot = createMedicationIssuesSnapshot(result, identity);
           if (readDemoResetVersion() !== resetVersion) return;
@@ -291,7 +291,7 @@ export function MedicalDocumentUpload({ demoPatientId }: { demoPatientId?: strin
         onSelectionChange={changeComparisonSelection}
         onCompare={compareSelectedDocuments}
       />
-      {careRouteError && <p role="alert" className="mt-3 text-sm text-slate-700">{careRouteError}</p>}
+      {comparisonSaveError && <p role="alert" className="mt-3 text-sm text-slate-700">{comparisonSaveError}</p>}
       {medSafeError && <p role="alert" className="mt-3 text-sm text-slate-700">{medSafeError}</p>}
 
       {libraryNotice && <p role="alert" className="mt-3 text-sm text-slate-700">{libraryNotice}</p>}

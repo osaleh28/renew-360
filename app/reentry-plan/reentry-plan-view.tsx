@@ -42,7 +42,7 @@ export function ReentryPlanView({ patient }: { patient: Patient }) {
               </li>
             ) : (
               <li className="rounded-xl border border-dashed border-slate-300 p-3 text-sm text-slate-700">
-                No appointment saved yet. <Link href="/careroute#care-route" className={linkClass}>Find a clinic</Link>, then add the date in{" "}
+                No appointment saved yet. When you book one, add the date in{" "}
                 <Link href="/visit-prep" className={linkClass}>Doctor Visit Prep</Link>.
               </li>
             )}

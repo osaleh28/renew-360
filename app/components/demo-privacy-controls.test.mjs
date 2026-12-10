@@ -5,7 +5,7 @@ import test from "node:test";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import ts from "typescript";
-import { emptyNavigation, navigationStorageKey, readNavigation, suggestProvider } from "../careroute/care-navigation.ts";
+import { profileStorageKey, readPatientProfile } from "./profile-storage.ts";
 import { medicationIssuesStorageKey } from "../medsafe/medication-issues.ts";
 import { medicationSupplyStorageKey, readSupplyInputs } from "../medsafe/medication-supply.ts";
 import { medicationVerificationStorageKey, readMedicationVerification } from "../medsafe/medication-verification.ts";
@@ -32,8 +32,8 @@ const patientId = "DEMO-001";
 const medications = medicationStorageKey(patientId);
 const supply = medicationSupplyStorageKey(patientId, "saved-medication");
 const verification = medicationVerificationStorageKey(patientId, "saved-medication");
-const progress = navigationStorageKey(patientId);
-const startRoute = (id) => JSON.stringify(suggestProvider(emptyNavigation(id), "a1", "clinic", { source: "directory", directoryId: "hrsa-health-center" }, 1000));
+const progress = profileStorageKey(patientId);
+const startRoute = (name) => JSON.stringify({ name });
 const issues = medicationIssuesStorageKey(patientId);
 
 function mockBrowser(t, initial, confirm = true) {
@@ -68,14 +68,14 @@ test("offers Clear Demo Data and preserves the current demo when confirmation is
   assert.match(browser.confirm.mock.calls[0].arguments[0], /this browser.*cannot revoke information already sent/);
 });
 
-test("confirmation removes saved profile data, medication progress, CareRoute progress, and comparison excerpts", (t) => {
+test("confirmation removes saved profile data, medication progress, the patient's name, and comparison excerpts", (t) => {
   const { storage, entries, changed } = mockBrowser(t, [
     [medications, '[{"id":"saved-medication","name":"Fictional medication"}]'],
     ["renew360:medical-conditions:DEMO-001", "[]"],
     ["renew360:allergies:DEMO-001", "[]"],
     [supply, '{"quantity":"6","dailyUse":"1"}'],
     [verification, '{"completed":["contact"]}'],
-    [progress, startRoute(patientId)],
+    [progress, startRoute("Fictional name")],
     [issues, '{"fictionalExcerpt":"Medication issue"}'],
     [medicationStorageKey("DEMO-002"), "[]"],
     ["some-other-app:key", "keep"],
@@ -89,7 +89,7 @@ test("confirmation removes saved profile data, medication progress, CareRoute pr
   assert.deepEqual(getMedications(storage.getItem(medications), ["Built-in medication"]), [{ id: "demo-0", name: "Built-in medication" }]);
   assert.deepEqual(readSupplyInputs(storage.getItem(supply)), { quantity: "", dailyUse: "" });
   assert.deepEqual(readMedicationVerification(storage.getItem(verification)), []);
-  assert.deepEqual(readNavigation(storage.getItem(progress), patientId), emptyNavigation(patientId));
+  assert.deepEqual(readPatientProfile(storage.getItem(progress)), { name: "" });
   assert.equal(storage.getItem(issues), null);
 });
 
@@ -111,16 +111,16 @@ test("pending saves cannot restore cleared data even when the original storage v
   assert.equal(storage.getItem(supply), null);
 });
 
-test("My Care Route saves persist per patient and stay cleared after reset", (t) => {
-  const otherPatient = navigationStorageKey("DEMO-002");
-  const { storage } = mockBrowser(t, [[otherPatient, startRoute("DEMO-002")]]);
+test("the saved name persists per patient and stays cleared after reset", (t) => {
+  const otherPatient = profileStorageKey("DEMO-002");
+  const { storage } = mockBrowser(t, [[otherPatient, startRoute("Another name")]]);
   const version = readDemoResetVersion();
-  assert.deepEqual(readNavigation(storage.getItem(progress), patientId), emptyNavigation(patientId));
-  assert.equal(saveHealthInformationSnapshot(progress, JSON.parse(startRoute(patientId)), null, version), "saved");
-  assert.equal(readNavigation(storage.getItem(progress), patientId).attempts.length, 1);
-  assert.equal(readNavigation(storage.getItem(otherPatient), "DEMO-002").attempts.length, 1);
+  assert.deepEqual(readPatientProfile(storage.getItem(progress)), { name: "" });
+  assert.equal(saveHealthInformationSnapshot(progress, { name: "Fictional name" }, null, version), "saved");
+  assert.equal(readPatientProfile(storage.getItem(progress)).name, "Fictional name");
+  assert.equal(readPatientProfile(storage.getItem(otherPatient)).name, "Another name");
   assert.equal(requestDemoDataReset(), "cleared");
-  assert.equal(saveHealthInformationSnapshot(progress, JSON.parse(startRoute(patientId)), null, version), "changed");
+  assert.equal(saveHealthInformationSnapshot(progress, { name: "Fictional name" }, null, version), "changed");
   assert.equal(storage.getItem(progress), null);
   assert.equal(storage.getItem(otherPatient), null);
 });

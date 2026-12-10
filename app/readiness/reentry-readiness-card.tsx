@@ -3,8 +3,6 @@
 import Link from "next/link";
 import { useId, useMemo, useState, useSyncExternalStore } from "react";
 import type { Patient } from "@/src/types/patient";
-import { useCareNavigation } from "../careroute/use-care-navigation";
-import { useDaysLeft } from "../careroute/use-days-left";
 import {
   readHealthInformationSnapshot, saveHealthInformationSnapshot, subscribeToHealthInformationStorage, useDemoResetVersion,
 } from "../components/use-health-information-storage";
@@ -39,8 +37,6 @@ export function ReentryReadinessCard({ patient }: { patient: Pick<Patient, "pati
   const headingId = useId();
   const comparison = useSavedComparison(patient.patientId);
   const { reviews } = useFindingReviews(comparison);
-  const { navigation } = useCareNavigation(patient.patientId);
-  const { medsafe, reported } = useDaysLeft(patient);
   const key = readinessStorageKey(patient.patientId);
   const raw = useSyncExternalStore(subscribeToHealthInformationStorage, () => readHealthInformationSnapshot(key), () => null);
   const resetVersion = useDemoResetVersion();
@@ -49,12 +45,12 @@ export function ReentryReadinessCard({ patient }: { patient: Pick<Patient, "pati
   const analysis = useRecordAnalysis(patient.patientId);
   const { reviews: discrepancyReviews } = useDiscrepancyReviews(patient.patientId);
   const readiness = useMemo(() => getReentryReadiness({
-    comparison, reviews, navigation, manual, daysLeft: { ...reported, ...medsafe },
+    comparison, reviews, manual,
     library: analysis && {
       discrepancies: analysis.discrepancies,
       isResolved: (id) => isResolvedDiscrepancy(getDiscrepancyStatus(discrepancyReviews, id)),
     },
-  }), [comparison, reviews, navigation, manual, reported, medsafe, analysis, discrepancyReviews]);
+  }), [comparison, reviews, manual, analysis, discrepancyReviews]);
   const percent = Math.round(readiness.completed / readiness.total * 100);
 
   function toggle(item: ManualReadinessItem, done: boolean) {

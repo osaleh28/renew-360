@@ -89,14 +89,14 @@ function mockBrowser(t, initial = []) {
   return { entries, storage };
 }
 
-test("initially displays five unchecked preparation tasks, progress, and working module links", () => {
+test("initially displays four unchecked preparation tasks, progress, and working module links", () => {
   const html = renderToStaticMarkup(createElement(MedBridgeWorkflow, { patient }));
-  assert.equal([...html.matchAll(/type="checkbox"/g)].length, 5);
+  assert.equal([...html.matchAll(/type="checkbox"/g)].length, 4);
   for (const { label, href } of handoffTasks) {
     assert.ok(html.includes(label), label);
     assert.ok(html.includes('href="' + href + '"'), href);
   }
-  assert.match(html, /0 of 5 completed/);
+  assert.match(html, /0 of 4 completed/);
   assert.doesNotMatch(html, /checked=""/);
   assert.match(html, /Appointment date \(optional\)/);
   assert.match(html, /Clinic or provider name \(optional\)/);
@@ -129,7 +129,7 @@ test("checking and unchecking only the chosen task survives reading the saved sn
   let completed = readHandoffProgress(storage.getItem(checklist));
   assert.deepEqual(completed, ["review-medications", "review-passport"]);
   const html = renderToStaticMarkup(createElement(HandoffChecklist, { completed }));
-  assert.match(html, /2 of 5 completed/);
+  assert.match(html, /2 of 4 completed/);
   assert.equal([...html.matchAll(/checked=""/g)].length, 2);
   assert.equal(change("review-medications", false), "saved");
   completed = readHandoffProgress(storage.getItem(checklist));

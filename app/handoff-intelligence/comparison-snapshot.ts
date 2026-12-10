@@ -7,7 +7,7 @@ import { readMedicationIssues, type MedicationIssuesSnapshot } from "../medsafe/
 import { getComparisonCitations, type DocumentComparisonResult } from "./document-comparison-data.ts";
 
 export const compareRecordsHref = "/handoff-intelligence#document-comparison";
-export const careRouteHref = "/careroute#my-next-steps";
+export const discrepanciesHref = "/discrepancies";
 
 type Identity = Pick<MedicationIssuesSnapshot, "patientId" | "comparisonId" | "completedAt">;
 type Value = Pick<ExtractedMedicalItem, "text" | "pageNumber" | "medicationStatus" | "conditionStatus">;
