@@ -1,4 +1,5 @@
 import { adaptUnifiedMedicalComparison, type UnifiedComparisonRecord } from "../../src/lib/adapt-unified-medical-comparison.ts";
+import { runSafetyChecks } from "../../src/lib/clinical-safety-checks.ts";
 import { compareMedicalDocuments, type ComparisonFinding } from "../../src/lib/compare-medical-documents.ts";
 import type { UnifiedMedicalEvidence } from "../../src/lib/unify-medical-information";
 import type { DocumentTextSection } from "./document-reading";
@@ -27,7 +28,14 @@ export function compareUnifiedDocuments(documents: readonly DocumentComparisonSo
   const findings = result.findings.filter(({ document1, document2 }) => document1.items.length && document2.items.length);
   const oneSidedObservations = result.findings.filter(({ type, document1, document2 }) =>
     type === "present-in-one" && Boolean(document1.items.length) !== Boolean(document2.items.length));
-  return { documents: [left, right] as const, findings, oneSidedObservations, coverage: result.coverage };
+  const safety = runSafetyChecks(
+    { ...left.comparisonDocument, sections: first.sections },
+    { ...right.comparisonDocument, sections: second.sections },
+  );
+  return {
+    documents: [left, right] as const, findings, oneSidedObservations, coverage: result.coverage,
+    matchedConcepts: result.matchedConcepts, safety,
+  };
 }
 
 export type DocumentComparisonResult = NonNullable<ReturnType<typeof compareUnifiedDocuments>>;

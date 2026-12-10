@@ -2,7 +2,7 @@
 
 import { countFindingFollowUps, type FindingFollowUpStatus } from "../careroute/finding-follow-up.ts";
 import { useFindingFollowUps } from "../careroute/use-finding-follow-ups.ts";
-import { findingReviewId, getFindingReviewStatus } from "../handoff-intelligence/finding-review.ts";
+import { checkReviewId, findingReviewId, getFindingReviewStatus, isResolvedReview } from "../handoff-intelligence/finding-review.ts";
 import { useFindingReviews } from "../handoff-intelligence/use-finding-reviews.ts";
 import { useSavedComparison } from "../handoff-intelligence/use-saved-comparison.ts";
 
@@ -22,6 +22,9 @@ export function DashboardComparisonOverview({ patientId }: { patientId?: string 
   const statuses = comparison?.findings.map((finding) => getFindingReviewStatus(reviews, findingReviewId(comparison, finding))) ?? [];
   const reviewedCount = statuses.filter((status) => status === "reviewed-documents").length;
   const helpCount = statuses.filter((status) => status === "needs-help").length;
+  const checkStatuses = comparison?.checks?.map((check) => getFindingReviewStatus(reviews, checkReviewId(check))) ?? [];
+  const allStatuses = [...statuses, ...checkStatuses];
+  const resolvedCount = allStatuses.filter(isResolvedReview).length;
 
   return (
     <section aria-labelledby="comparison-overview-heading" className="rounded-xl border border-slate-200 bg-surface p-4 sm:p-5">
@@ -51,8 +54,12 @@ export function DashboardComparisonOverview({ patientId }: { patientId?: string 
         </div>
       )}
       <dl className="mt-3 grid gap-2 border-t border-slate-200 pt-3 text-sm text-slate-700 sm:grid-cols-3">
-        <div><dt className="font-semibold text-navy">Verification</dt><dd>Not tracked yet</dd></div>
-        <div><dt className="font-semibold text-navy">Resolution</dt><dd>Not tracked yet</dd></div>
+        <div><dt className="font-semibold text-navy">Verification</dt><dd>{comparison
+          ? `${resolvedCount} of ${allStatuses.length} confirmed with your care team`
+          : "Not tracked yet"}</dd></div>
+        <div><dt className="font-semibold text-navy">Resolution</dt><dd>{comparison
+          ? `${allStatuses.length - resolvedCount} still open${checkStatuses.length ? ` · includes ${checkStatuses.length} safety ${checkStatuses.length === 1 ? "check" : "checks"}` : ""}`
+          : "Not tracked yet"}</dd></div>
         <div><dt className="font-semibold text-navy">Comparison history</dt><dd>Latest saved comparison only</dd></div>
       </dl>
     </section>

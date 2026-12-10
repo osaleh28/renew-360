@@ -15,7 +15,7 @@ import {
 } from "../handoff-intelligence/comparison-snapshot.ts";
 import { compareUnifiedDocuments } from "../handoff-intelligence/document-comparison-data.ts";
 import {
-  findingReviewId, findingReviewLabels, findingReviewsStorageKey, getFindingReviewStatus, readFindingReviews,
+  findingReviewId, findingReviewLabels, findingReviewsStorageKey, getFindingReviewStatus, isResolvedReview, readFindingReviewDetails, readFindingReviews,
 } from "../handoff-intelligence/finding-review.ts";
 import { saveFindingReview } from "../handoff-intelligence/use-finding-reviews.ts";
 import {
@@ -28,6 +28,7 @@ const componentFiles = [
   "./medication-access-support.tsx", "./resource-location.tsx",
   "../handoff-intelligence/document-comparison.tsx", "../handoff-intelligence/comparison-evidence.tsx",
   "../handoff-intelligence/original-document-preview.tsx", "./finding-urgency.tsx",
+  "../handoff-intelligence/reconciliation-panel.tsx",
 ].map((path) => new URL(path, import.meta.url).href);
 const comparisonImports = {
   "next/link": "next/link.js",
@@ -35,8 +36,13 @@ const comparisonImports = {
   "./comparison-evidence": "./comparison-evidence.tsx",
   "./comparison-snapshot": "./comparison-snapshot.ts",
   "./original-document-preview": "./original-document-preview.tsx",
+  "./reconciliation-panel": "./reconciliation-panel.tsx",
+  "./finding-priority": "./finding-priority.ts",
+  "./finding-review": "./finding-review.ts",
   "../../src/types/patient": "../../src/types/patient.ts",
 };
+// Evidence excerpts mark the documented value; compare the excerpt text without the highlight markup.
+const withoutHighlights = (html) => html.replace(/<\/?mark[^>]*>/g, "");
 const hook = registerHooks({
   resolve(specifier, context, nextResolve) {
     return nextResolve(componentFiles.includes(context.parentURL) ? comparisonImports[specifier] ?? specifier : specifier, context);
@@ -81,7 +87,7 @@ function compare(left = leftText, right = rightText, rightPage = 7) {
 }
 
 function renderNextSteps(comparison, reviews, followUps) {
-  return renderToStaticMarkup(createElement(ComparisonNextStepsContent, { comparison, reviews, followUps }));
+  return withoutHighlights(renderToStaticMarkup(createElement(ComparisonNextStepsContent, { comparison, reviews, followUps })));
 }
 
 function mockBrowserStorage(t, entries) {
@@ -176,10 +182,10 @@ test("the empty state offers Compare My Records, and comparison evidence links r
   }
   const saved = createComparisonSnapshot(compare(), identity);
   const care = renderNextSteps(saved);
-  const evidence = renderToStaticMarkup(createElement(DocumentComparison, {
+  const evidence = withoutHighlights(renderToStaticMarkup(createElement(DocumentComparison, {
     documents: [], selection: { firstId: "", secondId: "" }, savedComparison: saved,
     onCompare() {}, onSelectionChange() {},
-  }));
+  })));
   assert.match(evidence, /href="\/careroute#my-next-steps"[^>]*>What should I do next\?/);
   assert.match(evidence, /Latest Saved Comparison Results/);
   assert.match(evidence, /<blockquote[^>]*>- Ramipril 5 mg daily<\/blockquote>/);
@@ -237,6 +243,12 @@ test("review selections persist separately from evidence, isolate scopes and cle
     assert.equal(saveFindingReview(saved, firstId, status, raw(), resetVersion), "saved");
     assert.equal(readStatus(firstId), status);
   }
+  assert.equal(saveFindingReview(saved, firstId, "confirmed-second", raw(), resetVersion, "Pharmacist at my clinic", 1_700_000_000_000), "saved");
+  assert.deepEqual(readFindingReviewDetails(raw(), saved)[firstId], { note: "Pharmacist at my clinic", updatedAt: 1_700_000_000_000 });
+  assert.equal(isResolvedReview(readStatus(firstId)), true);
+  assert.equal(saveFindingReview(saved, firstId, "needs-help", raw(), resetVersion), "saved");
+  assert.equal(readFindingReviewDetails(raw(), saved)[firstId].note, "Pharmacist at my clinic");
+  assert.equal(isResolvedReview(readStatus(firstId)), false);
   assert.equal(saveFindingReview(saved, secondId, "reviewed-documents", raw(), resetVersion), "saved");
   assert.equal(readStatus(firstId), "needs-help");
   assert.equal(readStatus(secondId), "reviewed-documents");

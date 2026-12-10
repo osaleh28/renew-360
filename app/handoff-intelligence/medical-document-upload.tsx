@@ -11,6 +11,7 @@ import type { DocumentTextSection } from "./document-reading";
 import { DocumentComparison, type ComparisonSelection } from "./document-comparison";
 import { createDocumentComparisonWorkflow, type AnalyzeForComparison } from "./document-comparison-workflow";
 import { DocumentUploadPrivacyNotice } from "./document-upload-privacy-notice";
+import { HealthTimeline } from "./health-timeline";
 import { MedicalDocumentReader } from "./medical-document-reader";
 import { UnifiedMedicalSummary } from "./unified-medical-summary";
 import { useSavedComparison } from "./use-saved-comparison";
@@ -260,6 +261,8 @@ export function MedicalDocumentUpload({ demoPatientId }: { demoPatientId?: strin
       />
       {careRouteError && <p role="alert" className="mt-3 text-sm text-slate-700">{careRouteError}</p>}
       {medSafeError && <p role="alert" className="mt-3 text-sm text-slate-700">{medSafeError}</p>}
+
+      <HealthTimeline documents={comparisonDocuments} getAnalyzer={(id) => analyzers.current.get(id)} />
 
       <div className="mt-6 border-t border-slate-200 pt-5">
         <h3 className="font-semibold text-navy">Selected Documents</h3>

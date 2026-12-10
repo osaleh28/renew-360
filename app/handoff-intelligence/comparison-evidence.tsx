@@ -4,7 +4,19 @@ import { useState } from "react";
 import type { EvidenceExcerpt } from "./comparison-snapshot";
 import { openOriginalDocument } from "./original-document-preview";
 
-function EvidenceSnippet({ citation, title, canPreview }: { citation: EvidenceExcerpt; title: string; canPreview: boolean }) {
+/** Splits a source excerpt so the documented values can be marked within it. */
+export function highlightParts(text: string, highlights: readonly string[]) {
+  const terms = [...new Set(highlights.map((term) => term.trim()).filter((term) => term.length > 1))]
+    .sort((a, b) => b.length - a.length)
+    .map((term) => term.replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/\s+/g, "\\s+"));
+  if (!terms.length) return [{ text, marked: false }];
+  // Splitting on one capturing group puts each matched value at an odd index.
+  return text.split(new RegExp("(" + terms.join("|") + ")", "i"))
+    .map((part, index) => ({ text: part, marked: index % 2 === 1 }))
+    .filter(({ text: part }) => part);
+}
+
+function EvidenceSnippet({ citation, title, canPreview, highlights }: { citation: EvidenceExcerpt; title: string; canPreview: boolean; highlights: readonly string[] }) {
   const [previewUnavailable, setPreviewUnavailable] = useState(false);
   const { pageNumber, method } = citation;
   const action = pageNumber === undefined ? "Open original document" : "Open page " + pageNumber;
@@ -16,7 +28,9 @@ function EvidenceSnippet({ citation, title, canPreview }: { citation: EvidenceEx
         {pageNumber === undefined ? "Page number unavailable" : `Page ${pageNumber}`} · {methodLabel}
       </p>
       <blockquote className="mt-2 border-l-2 border-teal-600 pl-3 text-sm leading-relaxed wrap-anywhere whitespace-pre-wrap text-navy">
-        {citation.sourceText}
+        {highlightParts(citation.sourceText, highlights).map(({ text, marked }, index) => marked
+          ? <mark key={index} className="rounded-sm bg-teal-200 px-0.5 text-navy">{text}</mark>
+          : text)}
       </blockquote>
       {canPreview && <button
         type="button"
@@ -31,11 +45,12 @@ function EvidenceSnippet({ citation, title, canPreview }: { citation: EvidenceEx
   );
 }
 
-export function DocumentEvidence({ title, citations, incomplete, canPreview = true }: {
+export function DocumentEvidence({ title, citations, incomplete, canPreview = true, highlights = [] }: {
   title: string;
   citations: readonly EvidenceExcerpt[];
   incomplete: boolean;
   canPreview?: boolean;
+  highlights?: readonly string[];
 }) {
   return (
     <section className="min-w-0 rounded-xl border border-slate-200 bg-surface p-3">
@@ -43,7 +58,7 @@ export function DocumentEvidence({ title, citations, incomplete, canPreview = tr
       {citations.length > 0 && (
         <ul className="mt-2 grid gap-2">
           {[...new Map(citations.map((citation) => [JSON.stringify(citation), citation])).entries()].map(([key, citation]) =>
-            <EvidenceSnippet key={key} citation={citation} title={title} canPreview={canPreview} />)}
+            <EvidenceSnippet key={key} citation={citation} title={title} canPreview={canPreview} highlights={highlights} />)}
         </ul>
       )}
       {incomplete && <p className="mt-2 text-sm text-slate-600">Some supporting source evidence is unavailable.</p>}

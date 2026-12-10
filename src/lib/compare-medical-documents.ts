@@ -1,3 +1,4 @@
+import { conditionKey, findConditionConcept, findMedicationConcept, medicationKey } from "./clinical-concepts.ts";
 import type { ExtractedMedicalItem } from "./extract-medical-information";
 
 type Category = ExtractedMedicalItem["category"];
@@ -20,6 +21,13 @@ export type ComparisonFinding = {
   description: string;
   document1: DocumentEvidence;
   document2: DocumentEvidence;
+};
+
+export type MatchedConcept = {
+  category: "conditions" | "medications";
+  concept: string;
+  /** The wording found in each document. */
+  wording: [string[], string[]];
 };
 
 type DocumentCoverage = {
@@ -181,8 +189,8 @@ function prepareDocument(document: ComparisonDocument) {
   }
 
   return {
-    conditions: groupBy(grouped.get("conditions") ?? [], ({ text }) => normalize(text)),
-    medications: groupBy(medications, ({ name }) => name),
+    conditions: groupBy(grouped.get("conditions") ?? [], ({ text }) => conditionKey(normalize(text))),
+    medications: groupBy(medications, ({ name }) => medicationKey(name)),
     allergens: groupBy(allergens, ({ name }) => name),
     noKnownAllergies,
     followUp: groupBy(grouped.get("follow-up") ?? [], ({ text }) => normalize(text)),
@@ -278,9 +286,30 @@ export function compareMedicalDocuments(first: ComparisonDocument, second: Compa
       firstFollowUp, secondFollowUp);
   }
 
+  // Entries recorded with different wording that were compared as one clinical concept.
+  const matchedConcepts: MatchedConcept[] = [];
+  const addMatches = (category: "conditions" | "medications", a: Map<string, readonly { text: string }[]>, b: Map<string, readonly { text: string }[]>,
+    labelOf: (key: string) => string | undefined) => {
+    for (const [key, firstEntries] of a) {
+      const secondEntries = b.get(key);
+      if (!secondEntries) continue;
+      const firstWording = [...new Set(firstEntries.map(({ text }) => text.trim()))];
+      const secondWording = [...new Set(secondEntries.map(({ text }) => text.trim()))];
+      const same = (x: string, y: string) => normalize(x) === normalize(y);
+      if (firstWording.every((x) => secondWording.some((y) => same(x, y)))) continue;
+      matchedConcepts.push({ category, concept: labelOf(key) ?? key, wording: [firstWording, secondWording] });
+    }
+  };
+  addMatches("conditions", left.conditions, right.conditions, (key) => findConditionConcept(key)?.label ??
+    findConditionConcept(left.conditions.get(key)?.[0]?.text ?? "")?.label);
+  const medicationNames = (entries: Map<string, Medication[]>) =>
+    new Map([...entries].map(([key, list]) => [key, list.map(({ name }) => ({ text: name }))]));
+  addMatches("medications", medicationNames(left.medications), medicationNames(right.medications),
+    (key) => findMedicationConcept(key)?.generic);
+
   const coverage: DocumentCoverage[] = [
     { documentId: first.id, unavailable: left.unavailable, uncertain: [...left.uncertain] },
     { documentId: second.id, unavailable: right.unavailable, uncertain: [...right.uncertain] },
   ];
-  return { findings, coverage };
+  return { findings, coverage, matchedConcepts };
 }

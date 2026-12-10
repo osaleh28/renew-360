@@ -1,4 +1,5 @@
-import type { ComparisonFinding } from "../../src/lib/compare-medical-documents.ts";
+import type { RuleResult, SafetyCheck } from "../../src/lib/clinical-safety-checks.ts";
+import type { ComparisonFinding, MatchedConcept } from "../../src/lib/compare-medical-documents.ts";
 import { readMedication } from "../../src/lib/compare-medical-documents.ts";
 import type { ExtractedMedicalItem } from "../../src/lib/extract-medical-information";
 import type { UnifiedMedicalEvidence } from "../../src/lib/unify-medical-information";
@@ -24,6 +25,11 @@ export type ComparisonSnapshot = Identity & {
   version: 1;
   documents: MedicationIssuesSnapshot["documents"];
   findings: SavedFinding[];
+  /** Safety checks and care-gap rules applied to this comparison. Absent in comparisons saved before they existed. */
+  checks?: SafetyCheck[];
+  rules?: RuleResult[];
+  rulesVersion?: string;
+  matchedConcepts?: MatchedConcept[];
 };
 
 export function comparisonStorageKey(patientId: string) {
@@ -69,7 +75,27 @@ export function createComparisonSnapshot(result: DocumentComparisonResult, ident
   return {
     version: 1, ...identity, findings,
     documents: [{ id: firstId, name: firstName }, { id: secondId, name: secondName }],
+    checks: result.safety.checks, rules: result.safety.rules, rulesVersion: result.safety.version,
+    matchedConcepts: result.matchedConcepts,
   };
+}
+
+function isCheck(value: unknown, documentIds: readonly string[]): value is SafetyCheck {
+  return isObject(value) && ["duplicate-therapy", "result-not-carried-forward", "care-gap"].includes(value.kind as string) &&
+    hasText(value.ruleId) && (value.priority === "high" || value.priority === "medium") && hasText(value.title) && hasText(value.detail) &&
+    Array.isArray(value.evidence) && value.evidence.every((evidence) => isObject(evidence) &&
+      documentIds.includes(evidence.documentId as string) && hasText(evidence.sourceText) && isPage(evidence.pageNumber));
+}
+
+function isRule(value: unknown): value is RuleResult {
+  return isObject(value) && hasText(value.ruleId) && hasText(value.name) && hasText(value.summary) &&
+    ["gap", "found", "not-applicable"].includes(value.status as string);
+}
+
+function isMatchedConcept(value: unknown): value is MatchedConcept {
+  const isWording = (list: unknown) => Array.isArray(list) && list.length > 0 && list.every(hasText);
+  return isObject(value) && (value.category === "conditions" || value.category === "medications") && hasText(value.concept) &&
+    Array.isArray(value.wording) && value.wording.length === 2 && isWording(value.wording[0]) && isWording(value.wording[1]);
 }
 
 function isObject(value: unknown): value is Record<string, unknown> {
@@ -128,9 +154,14 @@ export function readComparisonSnapshot(raw: string | null, patientId: string): C
         !isDocument(value.documents[0]) || !isDocument(value.documents[1]) ||
         value.documents[0].id === value.documents[1].id || !Array.isArray(value.findings)) return undefined;
     const documents: ComparisonSnapshot["documents"] = [value.documents[0], value.documents[1]];
+    const documentIds = documents.map(({ id }) => id);
     return {
       version: 1, patientId, documents, comparisonId: value.comparisonId, completedAt: value.completedAt,
       findings: value.findings.filter((finding) => isFinding(finding, documents)),
+      ...(Array.isArray(value.checks) && { checks: value.checks.filter((check) => isCheck(check, documentIds)) }),
+      ...(Array.isArray(value.rules) && { rules: value.rules.filter(isRule) }),
+      ...(hasText(value.rulesVersion) && { rulesVersion: value.rulesVersion }),
+      ...(Array.isArray(value.matchedConcepts) && { matchedConcepts: value.matchedConcepts.filter(isMatchedConcept) }),
     };
   } catch {
     return undefined;

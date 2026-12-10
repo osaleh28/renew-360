@@ -4,6 +4,7 @@ import { DashboardShell } from "./components/dashboard-shell";
 import { DashboardComparisonOverview } from "./components/dashboard-comparison-overview";
 import { HealthInformation } from "./components/health-information";
 import { primarySections, productName, productTagline } from "./dashboard-content";
+import { ReentryReadinessCard } from "./readiness/reentry-readiness-card";
 
 const [, comparison, ...nextSteps] = primarySections;
 
@@ -49,6 +50,7 @@ export default function Home() {
             ))}
           </ul>
         </section>
+        {demoPatient && <ReentryReadinessCard patient={demoPatient} />}
         <DashboardComparisonOverview patientId={demoPatient?.patientId} />
         {demoPatient && <HealthInformation patient={demoPatient} />}
       </div>

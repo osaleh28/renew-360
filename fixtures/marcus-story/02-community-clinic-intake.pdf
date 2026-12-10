@@ -12,7 +12,7 @@ endobj
 << /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>
 endobj
 5 0 obj
-<< /Length 621 >>
+<< /Length 721 >>
 stream
 BT
 /F1 16 Tf
@@ -23,30 +23,36 @@ BT
 (Patient: Marcus Robinson - New patient intake) Tj
 /F1 10 Tf
 1 0 0 1 72 696 Tm
+(Visit date: June 20, 2025) Tj
+/F1 10 Tf
+1 0 0 1 72 677 Tm
 () Tj
 /F1 11 Tf
-1 0 0 1 72 677 Tm
+1 0 0 1 72 658 Tm
 (PMH:) Tj
 /F1 11 Tf
-1 0 0 1 72 657 Tm
-(- Hypertension) Tj
+1 0 0 1 72 638 Tm
+(- HTN) Tj
 /F1 11 Tf
-1 0 0 1 72 637 Tm
-(- Type 2 diabetes) Tj
+1 0 0 1 72 618 Tm
+(- T2DM) Tj
 /F1 11 Tf
-1 0 0 1 72 617 Tm
+1 0 0 1 72 598 Tm
 (Meds:) Tj
 /F1 11 Tf
-1 0 0 1 72 597 Tm
+1 0 0 1 72 578 Tm
 (- Lisinopril 10 mg once daily) Tj
 /F1 11 Tf
-1 0 0 1 72 577 Tm
+1 0 0 1 72 558 Tm
+(- Losartan 50 mg once daily) Tj
+/F1 11 Tf
+1 0 0 1 72 538 Tm
 (- Metformin 500 mg twice daily) Tj
 /F1 11 Tf
-1 0 0 1 72 557 Tm
+1 0 0 1 72 518 Tm
 (Allergies: No Known Allergies) Tj
 /F1 11 Tf
-1 0 0 1 72 537 Tm
+1 0 0 1 72 498 Tm
 (Follow-up: Primary care visit in 30 days.) Tj
 ET
 endstream
@@ -62,5 +68,5 @@ xref
 trailer
 << /Size 6 /Root 1 0 R >>
 startxref
-1010
+1110
 %%EOF

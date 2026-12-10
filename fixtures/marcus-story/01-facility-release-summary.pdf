@@ -12,7 +12,7 @@ endobj
 << /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>
 endobj
 5 0 obj
-<< /Length 888 >>
+<< /Length 1125 >>
 stream
 BT
 /F1 16 Tf
@@ -23,42 +23,54 @@ BT
 (Patient: Marcus Robinson - Release health summary) Tj
 /F1 10 Tf
 1 0 0 1 72 696 Tm
+(Release date: June 12, 2025) Tj
+/F1 10 Tf
+1 0 0 1 72 677 Tm
 () Tj
 /F1 11 Tf
-1 0 0 1 72 677 Tm
+1 0 0 1 72 658 Tm
 (Past Medical History:) Tj
 /F1 11 Tf
-1 0 0 1 72 657 Tm
+1 0 0 1 72 638 Tm
 (- Opioid use disorder) Tj
 /F1 11 Tf
-1 0 0 1 72 637 Tm
+1 0 0 1 72 618 Tm
 (- Hypertension) Tj
 /F1 11 Tf
-1 0 0 1 72 617 Tm
+1 0 0 1 72 598 Tm
 (- Type 2 diabetes) Tj
 /F1 11 Tf
-1 0 0 1 72 597 Tm
+1 0 0 1 72 578 Tm
 (Discharge Medications:) Tj
 /F1 11 Tf
-1 0 0 1 72 577 Tm
+1 0 0 1 72 558 Tm
 (- Buprenorphine-naloxone 8 mg/2 mg once daily) Tj
 /F1 11 Tf
-1 0 0 1 72 557 Tm
+1 0 0 1 72 538 Tm
 (- Lisinopril 20 mg once daily) Tj
 /F1 11 Tf
-1 0 0 1 72 537 Tm
+1 0 0 1 72 518 Tm
 (- Metformin 500 mg twice daily) Tj
 /F1 11 Tf
-1 0 0 1 72 517 Tm
+1 0 0 1 72 498 Tm
 (Drug Allergies:) Tj
 /F1 11 Tf
-1 0 0 1 72 497 Tm
+1 0 0 1 72 478 Tm
 (- Penicillin \(hives\)) Tj
 /F1 11 Tf
-1 0 0 1 72 477 Tm
+1 0 0 1 72 458 Tm
+(Laboratory Results:) Tj
+/F1 11 Tf
+1 0 0 1 72 438 Tm
+(- Hemoglobin A1c 9.2% \(H\)) Tj
+/F1 11 Tf
+1 0 0 1 72 418 Tm
+(- Creatinine 1.6 mg/dL \(H\)) Tj
+/F1 11 Tf
+1 0 0 1 72 398 Tm
 (Follow-up Instructions:) Tj
 /F1 11 Tf
-1 0 0 1 72 457 Tm
+1 0 0 1 72 378 Tm
 (- Primary care visit within 7 days) Tj
 ET
 endstream
@@ -74,5 +86,5 @@ xref
 trailer
 << /Size 6 /Root 1 0 R >>
 startxref
-1277
+1515
 %%EOF
