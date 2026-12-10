@@ -107,7 +107,14 @@ export function DashboardShell({
               <span aria-hidden="true" className="size-1.5 shrink-0 rounded-full bg-teal-700" />
               Synthetic Demo — Not for Clinical Use.
             </p>
-            <ClearDemoDataButton />
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
+              {view === "dashboard" && (
+                <Link href="/login" className="inline-flex min-h-11 items-center rounded-sm text-sm font-semibold text-teal-800 underline underline-offset-4 hover:text-teal-950">
+                  Patient Login
+                </Link>
+              )}
+              <ClearDemoDataButton />
+            </div>
           </div>
         </div>
 
