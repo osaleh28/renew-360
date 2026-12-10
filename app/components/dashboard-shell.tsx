@@ -122,8 +122,8 @@ export function DashboardShell({
           <DemoDataBoundary>{children}</DemoDataBoundary>
         </main>
         <footer data-dashboard-chrome className="mx-auto max-w-7xl px-4 pb-8 text-xs text-slate-500 sm:px-7 lg:px-10">
-          RENEW Health is a demonstration, not a clinically validated or production-ready system. The sample patient and
-          sample records are fictional. Always confirm medical information with a healthcare professional.
+          RENEW Health is a demonstration, not a clinically validated or production-ready system. The sample
+          records are fictional. Always confirm medical information with a healthcare professional.
         </footer>
       </div>
     </div>

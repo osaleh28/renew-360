@@ -1,7 +1,8 @@
 export type Patient = {
   patientId: string;
-  name: string;
-  age: number;
+  /** The patient's own name and age come from their saved profile, never from built-in data. */
+  name?: string;
+  age?: number;
   medicalConditions?: string[];
   medications?: string[];
   allergies?: string[];

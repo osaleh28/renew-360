@@ -40,7 +40,7 @@ export function HomeOverview({ patient }: { patient: Patient }) {
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
             <h2 id="home-records" className="text-xl font-bold text-navy">My records at a glance</h2>
-            {usesSample && <p className="mt-1 text-sm text-slate-600">Showing the fictional sample patient&apos;s records.</p>}
+            {usesSample && <p className="mt-1 text-sm text-slate-600">Includes fictional sample records.</p>}
           </div>
           {documents.length > 0 && <Link href="/handoff-intelligence" className={buttonClass}>Add documents</Link>}
         </div>
@@ -67,7 +67,7 @@ export function HomeOverview({ patient }: { patient: Patient }) {
           <div className="mt-3">
             <p className="max-w-2xl text-slate-700">
               Upload your medical documents and RENEW will gather your medications, diagnoses, allergies, and lab results in one place,
-              and show where your records disagree. Or explore with the fictional sample patient first.
+              and show where your records disagree. Or explore with fictional sample records first.
             </p>
             <div className="mt-4 flex flex-wrap items-start gap-3">
               <Link href="/handoff-intelligence" className={buttonClass}>Upload documents</Link>

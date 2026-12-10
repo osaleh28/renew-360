@@ -1,4 +1,4 @@
-// Generates the fictional "Marcus Robinson" demo records used in the capstone walkthrough.
+// Generates the fictional sample records used in the capstone walkthrough.
 // Run: node scripts/make-story-fixtures.mjs
 // All content is synthetic (a made-up patient for the demo). The two records intentionally disagree so a comparison surfaces
 // a missing medication, a dose difference, an allergy conflict, and different follow-up timing. The release summary also
@@ -9,7 +9,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { sampleRecords } from "../src/data/sample-records.ts";
 
-const outputDirectory = join(dirname(fileURLToPath(import.meta.url)), "..", "fixtures", "marcus-story");
+const outputDirectory = join(dirname(fileURLToPath(import.meta.url)), "..", "fixtures", "sample-records");
 
 // The record content lives in src/data/sample-records.ts so the app's built-in sample patient matches these PDFs.
 const records = Object.fromEntries(sampleRecords.map(({ fileName, lines }) => [fileName, lines]));
@@ -53,5 +53,5 @@ mkdirSync(outputDirectory, { recursive: true });
 for (const [name, lines] of Object.entries(records)) {
   mkdirSync(dirname(join(outputDirectory, name)), { recursive: true });
   writeFileSync(join(outputDirectory, name), buildPdf(lines));
-  console.log("Wrote", join("fixtures", "marcus-story", name));
+  console.log("Wrote", join("fixtures", "sample-records", name));
 }

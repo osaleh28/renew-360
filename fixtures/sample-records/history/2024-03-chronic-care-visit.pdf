@@ -12,7 +12,7 @@ endobj
 << /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>
 endobj
 5 0 obj
-<< /Length 986 >>
+<< /Length 1041 >>
 stream
 BT
 /F1 16 Tf
@@ -20,10 +20,10 @@ BT
 (Chronic Care Clinic Note) Tj
 /F1 10 Tf
 1 0 0 1 72 715 Tm
-(Patient: Marcus Robinson - Hypertension follow-up) Tj
+(Hypertension follow-up) Tj
 /F1 10 Tf
 1 0 0 1 72 696 Tm
-(Date of service: August 22, 2024) Tj
+(Date of service: March 14, 2024) Tj
 /F1 10 Tf
 1 0 0 1 72 677 Tm
 (Provider: Dr. Alan Brooks, Facility Medical Unit) Tj
@@ -50,7 +50,7 @@ BT
 (- Buprenorphine-naloxone 8 mg/2 mg once daily) Tj
 /F1 11 Tf
 1 0 0 1 72 519 Tm
-(- Lisinopril 20 mg once daily) Tj
+(- Lisinopril 10 mg once daily) Tj
 /F1 11 Tf
 1 0 0 1 72 499 Tm
 (- Metformin 500 mg twice daily) Tj
@@ -59,13 +59,16 @@ BT
 (Vital Signs:) Tj
 /F1 11 Tf
 1 0 0 1 72 459 Tm
-(- BP 146/92) Tj
+(- BP 152/94) Tj
 /F1 11 Tf
 1 0 0 1 72 439 Tm
 (Plan:) Tj
 /F1 11 Tf
 1 0 0 1 72 419 Tm
-(- Increase lisinopril to 20 mg daily) Tj
+(- Start lisinopril 10 mg daily for blood pressure) Tj
+/F1 11 Tf
+1 0 0 1 72 399 Tm
+(- Recheck blood pressure in 3 months) Tj
 ET
 endstream
 endobj
@@ -80,5 +83,5 @@ xref
 trailer
 << /Size 6 /Root 1 0 R >>
 startxref
-1375
+1431
 %%EOF

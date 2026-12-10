@@ -9,6 +9,7 @@ import { buttonClass, cardClass, PageHeading, RecordsEmptyState, secondaryButton
 import { useDiscrepancyReviews, useRecordAnalysis } from "../records/use-record-library";
 import { buildVisitQuestions, maxVisitText, readVisitPreparation, visitPrepStorageKey, type VisitPreparation } from "./visit-prep-data";
 import { useToday } from "../records/use-today";
+import { usePatientProfile } from "../components/use-patient-profile";
 
 const fieldClass = "min-h-11 w-full rounded-lg border border-slate-300 bg-surface px-3 py-2 text-base text-navy";
 
@@ -23,6 +24,7 @@ export function VisitPrepView({ patient }: { patient: Patient }) {
   const [newQuestion, setNewQuestion] = useState("");
   const [error, setError] = useState("");
   const today = useToday();
+  const { profile } = usePatientProfile(patient.patientId);
 
   function save(change: (current: VisitPreparation) => VisitPreparation) {
     const result = saveHealthInformationSnapshot(key, change(preparation), raw, resetVersion);
@@ -52,7 +54,7 @@ export function VisitPrepView({ patient }: { patient: Patient }) {
 
       <section className={`${cardClass} print-sheet`}>
         <div data-print-only className="hidden">
-          <h1 className="text-2xl font-bold">Appointment preparation · {patient.name}</h1>
+          <h1 className="text-2xl font-bold">Appointment preparation{profile.name ? ` · ${profile.name}` : ""}</h1>
           <p className="text-sm">Prepared with RENEW Health{today ? ` on ${formatRecordDate(today)}` : ""}. Questions are based on documents I uploaded and need professional review.</p>
         </div>
 

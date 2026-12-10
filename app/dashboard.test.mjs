@@ -105,7 +105,7 @@ test("Home leads with the RENEW Health identity, an empty-records start, and qui
   assert.ok(main);
   assert.match(main, /<h1[^>]*>RENEW Health<\/h1>/);
   assert.match(main, /Reclaim your health\. Rebuild your future\./);
-  assert.match(main, /My records at a glance[\s\S]*href="\/handoff-intelligence"[^>]*>Upload documents[\s\S]*Load sample patient records/);
+  assert.match(main, /My records at a glance[\s\S]*href="\/handoff-intelligence"[^>]*>Upload documents[\s\S]*Load sample records/);
   const actions = main.match(/id="home-actions"[\s\S]*?<\/ul>/)?.[0];
   assert.ok(actions);
   assert.deepEqual(hrefs(actions), ["/handoff-intelligence", "/discrepancies", "/visit-prep", "/medbridge", "/ask", "/careroute"]);
@@ -137,13 +137,14 @@ test("Home keeps all patient editors and reset without standalone or planned mod
   assert.doesNotMatch(page, /Additional Tools|Planned features|Patients directory|Reports|href="\/(medsafe|navigator)"/);
   assert.match(page, /id="health-information-heading"[^>]*>Manage My Information/);
   assert.match(page, /<a[^>]*href="\/login"[^>]*>Patient Login<\/a>/);
-  assert.match(page, /href="\/patients\/DEMO-001"[^>]*>View Patient Profile/);
+  assert.match(page, /My profile[\s\S]*Add your name/);
+  assert.doesNotMatch(page, /Marcus|Robinson|DEMO-001/);
   assert.doesNotMatch(page, /healthcare-barriers|Healthcare Barriers|Add Barrier/);
   for (const label of ["Add Condition", "Add Medication", "Add Allergy", "Clear Saved Data"]) {
     assert.ok(page.includes(label), label);
   }
   assert.doesNotMatch(page, /synthetic|Not for Clinical Use/i);
-  assert.match(page, /fictional sample patient/);
+  assert.match(page, /fictional sample records/);
 });
 
 test("Patient Login renders RENEW branding, the demo-only notice, and responsive layout", () => {

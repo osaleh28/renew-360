@@ -12,18 +12,18 @@ endobj
 << /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>
 endobj
 5 0 obj
-<< /Length 1242 >>
+<< /Length 1098 >>
 stream
 BT
 /F1 16 Tf
 1 0 0 1 72 740 Tm
-(Correctional Intake Health Assessment) Tj
+(Facility Release Health Summary) Tj
 /F1 10 Tf
 1 0 0 1 72 715 Tm
-(Patient: Marcus Robinson - Intake screening) Tj
+(Release health summary) Tj
 /F1 10 Tf
 1 0 0 1 72 696 Tm
-(Date of service: January 8, 2024) Tj
+(Release date: June 12, 2025) Tj
 /F1 10 Tf
 1 0 0 1 72 677 Tm
 () Tj
@@ -41,46 +41,37 @@ BT
 (- Type 2 diabetes) Tj
 /F1 11 Tf
 1 0 0 1 72 578 Tm
-(Past Surgical History:) Tj
+(Discharge Medications:) Tj
 /F1 11 Tf
 1 0 0 1 72 558 Tm
-(- Appendectomy \(2009\)) Tj
-/F1 11 Tf
-1 0 0 1 72 538 Tm
-(Current Medications:) Tj
-/F1 11 Tf
-1 0 0 1 72 518 Tm
 (- Buprenorphine-naloxone 8 mg/2 mg once daily) Tj
 /F1 11 Tf
-1 0 0 1 72 498 Tm
+1 0 0 1 72 538 Tm
+(- Lisinopril 20 mg once daily) Tj
+/F1 11 Tf
+1 0 0 1 72 518 Tm
 (- Metformin 500 mg twice daily) Tj
 /F1 11 Tf
-1 0 0 1 72 478 Tm
+1 0 0 1 72 498 Tm
 (Drug Allergies:) Tj
 /F1 11 Tf
-1 0 0 1 72 458 Tm
+1 0 0 1 72 478 Tm
 (- Penicillin \(hives\)) Tj
 /F1 11 Tf
-1 0 0 1 72 438 Tm
-(Vital Signs:) Tj
-/F1 11 Tf
-1 0 0 1 72 418 Tm
-(- BP 158/96) Tj
-/F1 11 Tf
-1 0 0 1 72 398 Tm
+1 0 0 1 72 458 Tm
 (Laboratory Results:) Tj
 /F1 11 Tf
+1 0 0 1 72 438 Tm
+(- Hemoglobin A1c 9.2% \(H\)) Tj
+/F1 11 Tf
+1 0 0 1 72 418 Tm
+(- Creatinine 1.6 mg/dL \(H\)) Tj
+/F1 11 Tf
+1 0 0 1 72 398 Tm
+(Follow-up Instructions:) Tj
+/F1 11 Tf
 1 0 0 1 72 378 Tm
-(- Hemoglobin A1c 7.4% \(H\)) Tj
-/F1 11 Tf
-1 0 0 1 72 358 Tm
-(Immunizations:) Tj
-/F1 11 Tf
-1 0 0 1 72 338 Tm
-(- Tdap \(2019\)) Tj
-/F1 11 Tf
-1 0 0 1 72 318 Tm
-(- Hepatitis B series complete) Tj
+(- Primary care visit within 7 days) Tj
 ET
 endstream
 endobj
@@ -95,5 +86,5 @@ xref
 trailer
 << /Size 6 /Root 1 0 R >>
 startxref
-1632
+1488
 %%EOF

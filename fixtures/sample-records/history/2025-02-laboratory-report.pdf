@@ -12,7 +12,7 @@ endobj
 << /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>
 endobj
 5 0 obj
-<< /Length 447 >>
+<< /Length 389 >>
 stream
 BT
 /F1 16 Tf
@@ -20,24 +20,21 @@ BT
 (Laboratory Report) Tj
 /F1 10 Tf
 1 0 0 1 72 715 Tm
-(Patient: Marcus Robinson) Tj
-/F1 10 Tf
-1 0 0 1 72 696 Tm
 (Collection date: February 5, 2025) Tj
 /F1 10 Tf
-1 0 0 1 72 677 Tm
+1 0 0 1 72 696 Tm
 () Tj
 /F1 11 Tf
-1 0 0 1 72 658 Tm
+1 0 0 1 72 677 Tm
 (Laboratory Results:) Tj
 /F1 11 Tf
-1 0 0 1 72 638 Tm
+1 0 0 1 72 657 Tm
 (- Hemoglobin A1c 9.2% \(H\)) Tj
 /F1 11 Tf
-1 0 0 1 72 618 Tm
+1 0 0 1 72 637 Tm
 (- Creatinine 1.6 mg/dL \(H\)) Tj
 /F1 11 Tf
-1 0 0 1 72 598 Tm
+1 0 0 1 72 617 Tm
 (- Potassium 4.4 mmol/L) Tj
 ET
 endstream
@@ -53,5 +50,5 @@ xref
 trailer
 << /Size 6 /Root 1 0 R >>
 startxref
-836
+778
 %%EOF

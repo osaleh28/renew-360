@@ -10,6 +10,7 @@ import { allergiesStorageKey } from "../components/allergy-storage.ts";
 import { requestDemoDataReset } from "../components/demo-data-reset.ts";
 import { medicalConditionsStorageKey } from "../components/medical-condition-storage.ts";
 import { medicationStorageKey } from "../components/medication-storage.ts";
+import { profileStorageKey } from "../components/profile-storage.ts";
 import { medicationIssuesStorageKey } from "../medsafe/medication-issues.ts";
 import { medicationSupplyStorageKey } from "../medsafe/medication-supply.ts";
 import { medicationVerificationStorageKey } from "../medsafe/medication-verification.ts";
@@ -34,6 +35,7 @@ hook.deregister();
 const [patient] = demoPatients;
 const { patientId } = patient;
 const medicineId = "fictional-medication";
+const profileName = "Fictional patient";
 const issueSource = (documentId, text, pageNumber, citationPage) => ({
   documentId,
   values: [{ text, pageNumber }],
@@ -51,6 +53,7 @@ const savedComparison = {
 
 function setup() {
   const storage = new Map([
+    [profileStorageKey(patientId), JSON.stringify({ name: profileName })],
     [medicalConditionsStorageKey(patientId), '["Fictional reported condition"]'],
     [allergiesStorageKey(patientId), '{"unknown":true,"entries":[{"id":"allergy-a","allergen":"Fictional allergen","reaction":"Rash","severity":"Mild"}]}'],
     [medicationStorageKey(patientId), JSON.stringify([{ id: medicineId, name: "Fictional medication", strength: "5 mg" }])],
@@ -66,13 +69,14 @@ function setup() {
 test("combines the current fictional profile and patient-reported information, preserving missing fields and allergy uncertainty", () => {
   const { read, render } = setup();
   const { healthInformation: data } = read();
-  assert.equal(data.overview.name, patient.name);
+  assert.equal(data.overview.name, profileName);
+  assert.equal(patient.name, undefined, "no built-in patient name");
   assert.deepEqual(data.conditions, ["Fictional reported condition"]);
   assert.equal(data.medications[0].completedTasks, 1);
   assert.equal(data.medications[0].frequency, undefined);
   const html = render();
   for (const expected of [
-    patient.name, patientId, "Reported medical conditions", "Fictional reported condition", "Reported medications",
+    profileName, "Reported medical conditions", "Fictional reported condition", "Reported medications",
     "Fictional medication", "Allergy history marked unknown", "Fictional allergen", "Rash", "Mild",
     "1 of 4 tasks reported complete", "require human verification", "Not entered",
   ]) assert.ok(html.includes(expected), expected);
@@ -149,7 +153,8 @@ test("the Passport pairs saved patient-reported follow-up with its source excerp
 test("isolates the patient’s data and renders neutral missing-data states without making network requests", (t) => {
   const network = t.mock.method(globalThis, "fetch", () => { throw new Error("Unexpected network request"); });
   const { storage, render } = setup();
-  const other = { patientId: "DEMO-002", name: "Another fictional patient", age: 35 };
+  const other = { patientId: "DEMO-002" };
+  storage.set(profileStorageKey(other.patientId), JSON.stringify({ name: "Another fictional patient" }));
   storage.set(medicationIssuesStorageKey(other.patientId), JSON.stringify(savedComparison));
   const before = [...storage];
   const html = render(other);
@@ -183,7 +188,7 @@ test("Clear Demo Data removes saved details from the next Passport snapshot", (t
   assert.match(render(), /Fictional reported condition|Fictional discharge note/);
   assert.equal(requestDemoDataReset(), "cleared");
   const html = render();
-  assert.ok(html.includes(patient.name));
+  assert.ok(!html.includes(profileName), "the saved name is cleared too");
   assert.doesNotMatch(html, /Fictional reported condition|Fictional discharge note|full days of estimated supply|Suggested first step/);
 });
 

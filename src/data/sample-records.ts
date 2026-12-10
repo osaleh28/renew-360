@@ -1,6 +1,6 @@
-// Fictional sample records for the demonstration patient "Marcus Robinson".
+// Fictional sample records for the demonstration. They name no patient, so a presenter can use them as their own.
 // These records intentionally disagree so every RENEW feature has something to show.
-// The PDF fixtures in fixtures/marcus-story are generated from this same content (scripts/make-story-fixtures.mjs).
+// The PDF fixtures in fixtures/sample-records are generated from this same content (scripts/make-story-fixtures.mjs).
 
 export type SampleRecord = {
   id: string;
@@ -15,7 +15,7 @@ export const sampleRecords: readonly SampleRecord[] = [
     fileName: "history/2024-01-correctional-intake.pdf",
     lines: [
       ["Correctional Intake Health Assessment", 16],
-      ["Patient: Marcus Robinson - Intake screening", 10],
+      ["Intake screening", 10],
       ["Date of service: January 8, 2024", 10],
       ["", 10],
       ["Past Medical History:", 11],
@@ -43,7 +43,7 @@ export const sampleRecords: readonly SampleRecord[] = [
     fileName: "history/2024-03-chronic-care-visit.pdf",
     lines: [
       ["Chronic Care Clinic Note", 16],
-      ["Patient: Marcus Robinson - Hypertension follow-up", 10],
+      ["Hypertension follow-up", 10],
       ["Date of service: March 14, 2024", 10],
       ["Provider: Dr. Alan Brooks, Facility Medical Unit", 10],
       ["", 10],
@@ -67,7 +67,7 @@ export const sampleRecords: readonly SampleRecord[] = [
     fileName: "history/2024-08-chronic-care-visit.pdf",
     lines: [
       ["Chronic Care Clinic Note", 16],
-      ["Patient: Marcus Robinson - Hypertension follow-up", 10],
+      ["Hypertension follow-up", 10],
       ["Date of service: August 22, 2024", 10],
       ["Provider: Dr. Alan Brooks, Facility Medical Unit", 10],
       ["", 10],
@@ -90,7 +90,6 @@ export const sampleRecords: readonly SampleRecord[] = [
     fileName: "history/2025-02-laboratory-report.pdf",
     lines: [
       ["Laboratory Report", 16],
-      ["Patient: Marcus Robinson", 10],
       ["Collection date: February 5, 2025", 10],
       ["", 10],
       ["Laboratory Results:", 11],
@@ -104,7 +103,7 @@ export const sampleRecords: readonly SampleRecord[] = [
     fileName: "01-facility-release-summary.pdf",
     lines: [
       ["Facility Release Health Summary", 16],
-      ["Patient: Marcus Robinson - Release health summary", 10],
+      ["Release health summary", 10],
       ["Release date: June 12, 2025", 10],
       ["", 10],
       ["Past Medical History:", 11],
@@ -129,7 +128,7 @@ export const sampleRecords: readonly SampleRecord[] = [
     fileName: "02-community-clinic-intake.pdf",
     lines: [
       ["Community Clinic Intake Note", 16],
-      ["Patient: Marcus Robinson - New patient intake", 10],
+      ["New patient intake", 10],
       ["Visit date: June 20, 2025", 10],
       ["Provider: Dr. Lena Ortiz, Eastside Community Clinic", 10],
       ["", 10],

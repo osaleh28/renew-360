@@ -69,11 +69,11 @@ export function buildPassportHtml(patientName: string, sections: readonly Passpo
   <br><span class="tag tag-${entry.verification}">${escapeHtml(passportVerificationLabels[entry.verification])}</span> <small>Source: ${escapeHtml(entry.source)}</small>${entry.note ? `<br><small>${escapeHtml(entry.note)}</small>` : ""}</li>`).join("\n");
   return `<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Health Passport · ${escapeHtml(patientName)}</title>
+<title>Health Passport${patientName ? ` · ${escapeHtml(patientName)}` : ""}</title>
 <style>body{font:15px/1.45 system-ui,sans-serif;max-width:760px;margin:24px auto;padding:0 16px;color:#111}h1{margin-bottom:4px}h2{border-bottom:1px solid #999;padding-bottom:2px;margin-top:24px}
 ul{padding-left:18px}li{margin:8px 0}.tag{display:inline-block;font-size:12px;font-weight:600;border:1px solid #777;border-radius:999px;padding:0 8px}
 .tag-unresolved{border-color:#b45309;color:#92400e}.tag-confirmed{border-color:#166534;color:#166534}.note{border:1px solid #999;padding:8px 12px;border-radius:8px}</style></head>
-<body><h1>Health Passport</h1><p>${escapeHtml(patientName)} · Generated ${escapeHtml(generatedOn)} with RENEW Health</p>
+<body><h1>Health Passport</h1><p>${patientName ? `${escapeHtml(patientName)} · ` : ""}Generated ${escapeHtml(generatedOn)} with RENEW Health</p>
 <p class="note">Built from documents I uploaded. Items marked <strong>Unresolved</strong> are places my records disagree. Only items marked <strong>Confirmed with care team</strong> were checked by a professional. RENEW Health is a demonstration and is not clinically validated.</p>
 ${sections.map(({ title, entries }) => `<h2>${escapeHtml(title)}</h2><ul>${list(entries)}</ul>`).join("\n")}
 ${entered.filter(({ items }) => items.length).map(({ title, items }) => `<h2>${escapeHtml(title)} (I entered)</h2><ul>${items.map((item) => `<li>${escapeHtml(item)}</li>`).join("")}</ul>`).join("\n")}

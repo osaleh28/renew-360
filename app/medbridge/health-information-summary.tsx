@@ -62,7 +62,6 @@ export function HealthInformationSummary({ data }: { data: HealthSummaryData }) 
       <SummarySection title="Patient overview">
         <dl className="summary-item grid gap-2 sm:grid-cols-2">
           <SummaryField label="Name" value={overview.name} />
-          <SummaryField label="Patient ID" value={overview.patientId} />
           <SummaryField label="Age" value={overview.age} />
           <SummaryField label="Insurance information" value={overview.insuranceInformation} />
         </dl>

@@ -36,7 +36,7 @@ export function RecordLibraryPanel({ patientId }: { patientId: string }) {
       <p role="status" className="mt-2 text-sm text-slate-700">{message}</p>
 
       {documents.length === 0 ? (
-        <p className="mt-2 rounded-lg border border-dashed border-slate-300 p-4 text-sm text-slate-700">No saved records yet. Choose files above, or load the fictional sample patient.</p>
+        <p className="mt-2 rounded-lg border border-dashed border-slate-300 p-4 text-sm text-slate-700">No saved records yet. Choose files above, or load the fictional sample records.</p>
       ) : (
         <>
           <ul className="mt-3 grid gap-3">

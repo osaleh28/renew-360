@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useMemo } from "react";
 import type { Patient } from "@/src/types/patient";
+import { usePatientProfile } from "../components/use-patient-profile";
 import { LoadSampleRecordsButton } from "../records/record-ui";
 import { useDiscrepancyReviews, useRecordAnalysis } from "../records/use-record-library";
 import type { HealthSummaryData } from "./medbridge-data";
@@ -31,12 +32,13 @@ export function enteredInformation(data: HealthSummaryData | undefined) {
 export function PassportRecords({ patient, data }: { patient: Patient; data?: HealthSummaryData }) {
   const analysis = useRecordAnalysis(patient.patientId);
   const { reviews } = useDiscrepancyReviews(patient.patientId);
+  const { profile } = usePatientProfile(patient.patientId);
   const sections = useMemo(() => analysis ? buildPassportSections(analysis, reviews) : [], [analysis, reviews]);
   const unresolved = sections.flatMap(({ entries }) => entries).filter(({ verification }) => verification === "unresolved").length;
 
   function download() {
     const today = new Date();
-    const html = buildPassportHtml(patient.name, sections, enteredInformation(data),
+    const html = buildPassportHtml(profile.name, sections, enteredInformation(data),
       new Intl.DateTimeFormat("en-US", { dateStyle: "long" }).format(today));
     const url = URL.createObjectURL(new Blob([html], { type: "text/html" }));
     const link = document.createElement("a");

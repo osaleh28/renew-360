@@ -77,7 +77,7 @@ export function updateLibraryDocument(library: RecordLibrary, id: string, change
   };
 }
 
-/** The fictional sample patient's records, ready to add to the library. */
+/** The fictional sample records, ready to add to the library. */
 export function sampleLibraryDocuments(now: number): LibraryDocument[] {
   const assigned: Record<string, CarePeriod> = {
     "sample-2024-01-intake": "during", "sample-2024-03-visit": "during", "sample-2024-08-visit": "during",

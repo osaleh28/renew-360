@@ -24,7 +24,7 @@ export function PageHeading({ title, children }: { title: string; children?: Rea
   );
 }
 
-export function LoadSampleRecordsButton({ patientId, label = "Load sample patient records" }: { patientId: string; label?: string }) {
+export function LoadSampleRecordsButton({ patientId, label = "Load sample records" }: { patientId: string; label?: string }) {
   const { update } = useRecordLibrary(patientId);
   const [message, setMessage] = useState("");
   return (
@@ -45,8 +45,8 @@ export function RecordsEmptyState({ patientId, what }: { patientId: string; what
     <section className={cardClass}>
       <h2 className="text-xl font-bold text-navy">No records yet</h2>
       <p className="mt-2 max-w-2xl text-slate-700">
-        Upload your medical documents to see {what}. To explore RENEW first, load the fictional sample patient, Marcus, whose
-        records from a facility and a community clinic do not agree.
+        Upload your medical documents to see {what}. To explore RENEW first, load a set of fictional sample records from a
+        facility and a community clinic that do not agree.
       </p>
       <div className="mt-4 flex flex-wrap items-start gap-3">
         <Link href="/handoff-intelligence" className={buttonClass}>Upload documents</Link>

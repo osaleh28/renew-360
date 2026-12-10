@@ -28,7 +28,7 @@ npm ci
 npm run dev
 ```
 
-Open [http://127.0.0.1:3000](http://127.0.0.1:3000). Fictional PDFs for Handoff Intelligence are available in [`fixtures/medical-extraction`](fixtures/medical-extraction). For the end-to-end demo story, compare the two records in [`fixtures/marcus-story`](fixtures/marcus-story) (regenerate them with `node scripts/make-story-fixtures.mjs`).
+Open [http://127.0.0.1:3000](http://127.0.0.1:3000). Fictional PDFs for Handoff Intelligence are available in [`fixtures/medical-extraction`](fixtures/medical-extraction). For the end-to-end demo story, compare the two records in [`fixtures/sample-records`](fixtures/sample-records) (regenerate them with `node scripts/make-story-fixtures.mjs`).
 
 ### Optional AI enhancement
 

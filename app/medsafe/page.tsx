@@ -18,9 +18,6 @@ export default function MedSafePage() {
       <div className="space-y-6 sm:space-y-8">
         <header>
           <h1 className="text-3xl font-bold tracking-tight text-navy sm:text-4xl">MedSafe Medication Dashboard</h1>
-          <p className="mt-2 text-sm text-slate-700">
-            {patient ? `${patient.name} · Patient ID ${patient.patientId}` : "No patient selected"}
-          </p>
         </header>
         {patient && (
           <section aria-labelledby="medsafe-continuity-heading" className="rounded-2xl border border-slate-200 border-t-4 border-t-teal-600 bg-surface p-5 shadow-sm sm:p-8">

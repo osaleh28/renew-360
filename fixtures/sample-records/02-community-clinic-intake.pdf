@@ -12,7 +12,7 @@ endobj
 << /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>
 endobj
 5 0 obj
-<< /Length 806 >>
+<< /Length 779 >>
 stream
 BT
 /F1 16 Tf
@@ -20,7 +20,7 @@ BT
 (Community Clinic Intake Note) Tj
 /F1 10 Tf
 1 0 0 1 72 715 Tm
-(Patient: Marcus Robinson - New patient intake) Tj
+(New patient intake) Tj
 /F1 10 Tf
 1 0 0 1 72 696 Tm
 (Visit date: June 20, 2025) Tj
@@ -71,5 +71,5 @@ xref
 trailer
 << /Size 6 /Root 1 0 R >>
 startxref
-1195
+1168
 %%EOF
