@@ -13,7 +13,7 @@ export function WhatsMissingView({ patient }: { patient: Patient }) {
     return (
       <div className="space-y-6">
         <PageHeading title="What's Missing?" />
-        <RecordsEmptyState patientId={patient.patientId} what="what your records may be missing" />
+        <RecordsEmptyState what="what your records may be missing" />
       </div>
     );
   }

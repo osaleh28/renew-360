@@ -7,7 +7,7 @@ import type { Patient } from "@/src/types/patient";
 import { readHealthInformationSnapshot, subscribeToHealthInformationStorage } from "../components/use-health-information-storage";
 import { PriorityBadge } from "../handoff-intelligence/reconciliation-panel";
 import { ReentryReadinessCard } from "../readiness/reentry-readiness-card";
-import { cardClass, linkClass, LoadSampleRecordsButton, PageHeading } from "../records/record-ui";
+import { cardClass, linkClass, PageHeading } from "../records/record-ui";
 import { useRecordAnalysis } from "../records/use-record-library";
 import { readVisitPreparation, visitPrepStorageKey } from "../visit-prep/visit-prep-data";
 
@@ -60,10 +60,9 @@ export function ReentryPlanView({ patient }: { patient: Patient }) {
             ))}
           </ul>
           {!analysis && (
-            <div className="mt-4">
-              <p className="mb-2 text-sm text-slate-700">Add records to see the follow-up instructions they contain.</p>
-              <LoadSampleRecordsButton patientId={patient.patientId} />
-            </div>
+            <p className="mt-4 text-sm text-slate-700">
+              <Link href="/handoff-intelligence" className={linkClass}>Upload your documents</Link> to see the follow-up instructions they contain.
+            </p>
           )}
         </section>
 

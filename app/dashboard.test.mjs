@@ -37,6 +37,7 @@ const hook = registerHooks({
 const { default: Home } = await import("./page.tsx");
 const { DashboardShell } = await import("./components/dashboard-shell.tsx");
 const { default: LoginPage } = await import("./login/page.tsx");
+const { default: SignUpPage } = await import("./signup/page.tsx");
 hook.deregister();
 
 function hrefs(markup) {
@@ -55,7 +56,8 @@ test("Home leads with the RENEW Health identity, an empty-records start, and qui
   assert.ok(main);
   assert.match(main, /<h1[^>]*>RENEW Health<\/h1>/);
   assert.match(main, /Reclaim your health\. Rebuild your future\./);
-  assert.match(main, /My records at a glance[\s\S]*href="\/handoff-intelligence"[^>]*>Upload documents[\s\S]*Load sample records/);
+  assert.match(main, /My records at a glance[\s\S]*href="\/handoff-intelligence"[^>]*>Upload documents/);
+  assert.doesNotMatch(main, /sample records/i);
   const actions = main.match(/id="home-actions"[\s\S]*?<\/ul>/)?.[0];
   assert.ok(actions);
   assert.deepEqual(hrefs(actions), ["/handoff-intelligence", "/discrepancies", "/visit-prep", "/medbridge", "/ask"]);
@@ -86,7 +88,6 @@ test("Home keeps all patient editors and reset without standalone or planned mod
   const page = renderToStaticMarkup(createElement(Home));
   assert.doesNotMatch(page, /Additional Tools|Planned features|Patients directory|Reports|href="\/(medsafe|navigator|careroute)"/);
   assert.match(page, /id="health-information-heading"[^>]*>Manage My Information/);
-  assert.match(page, /<a[^>]*href="\/login"[^>]*>Patient Login<\/a>/);
   assert.match(page, /My profile[\s\S]*Add your name/);
   assert.doesNotMatch(page, /Marcus|Robinson|DEMO-001/);
   assert.doesNotMatch(page, /healthcare-barriers|Healthcare Barriers|Add Barrier/);
@@ -94,35 +95,32 @@ test("Home keeps all patient editors and reset without standalone or planned mod
     assert.ok(page.includes(label), label);
   }
   assert.doesNotMatch(page, /synthetic|Not for Clinical Use/i);
-  assert.match(page, /fictional sample records/);
+  assert.doesNotMatch(page, /Load sample|Use sample records/);
 });
 
-test("Patient Login renders RENEW branding, the demo-only notice, and responsive layout", () => {
+test("Log in centers the RENEW Health logo above Google, email and password sign-in, and links to Sign up", () => {
   const page = renderToStaticMarkup(createElement(LoginPage));
   assert.match(page, /<main[^>]*min-h-dvh/);
-  assert.match(page, /md:grid-cols-/);
-  assert.match(page, /class="brand-mark" aria-hidden="true"/);
-  assert.match(page, /RENEW Health[\s\S]*Reclaim your health\. Rebuild your future\./);
-  assert.match(page, /<h1[^>]*>Welcome back<\/h1>/);
-  assert.match(page, /This is a demo environment\. Do not enter or upload real patient information\./);
+  assert.match(page, /class="brand-mark" aria-hidden="true"[\s\S]*RENEW[\s\S]*Reclaim your health\. Rebuild your future\./);
+  assert.match(page, /<h1[^>]*>Log in<\/h1>/);
+  assert.match(page, /Continue with Google/);
+  assert.match(page, /<label for="login-email"[^>]*>Email address<\/label><input id="login-email" type="email" autocomplete="email"/i);
+  assert.match(page, /<label for="login-password"[^>]*>Password<\/label><input id="login-password" type="password" autocomplete="current-password"/i);
+  assert.match(page, /<button type="submit"[^>]*>Log in<\/button>/);
+  assert.match(page, /href="\/signup"[^>]*>Sign up<\/a>/);
+  assert.match(page, /not on a secure server/);
+  assert.ok(page.indexOf("brand-mark") < page.indexOf("Continue with Google"));
+  assert.ok(page.indexOf("Continue with Google") < page.indexOf("login-email"));
+  assert.doesNotMatch(page, /\s(?:action|method)="/i);
 });
 
-test("Patient Login disables credential entry and has no credential submission mechanism", () => {
-  const page = renderToStaticMarkup(createElement(LoginPage));
-  assert.match(page, /<label for="login-email"[^>]*>Email address<\/label>/);
-  assert.match(page, /<input id="login-email" type="email" disabled=""[^>]*>/);
-  assert.match(page, /<label for="login-password"[^>]*>Password<\/label>/);
-  assert.match(page, /<input id="login-password" type="password" disabled=""[^>]*>/);
-  assert.match(page, /<button type="button" disabled="" aria-describedby="sign-in-status"[^>]*>Sign In \(unavailable\)<\/button>/);
-  assert.match(page, /id="sign-in-status"[^>]*>Patient accounts are not available yet\./);
-  assert.doesNotMatch(page, /<form\b|\s(?:name|action|method|value)="/i);
-});
-
-test("Patient Login links to the coming soon notice and Dashboard in keyboard order", () => {
-  const page = renderToStaticMarkup(createElement(LoginPage));
-  assert.deepEqual(hrefs(page), ["#account-availability", "/"]);
-  assert.match(page, /href="#account-availability" aria-describedby="account-availability"[^>]*>Create Account<\/a>/);
-  assert.match(page, /id="account-availability" tabindex="-1"[^>]*>Coming soon\.<\/span>/);
-  assert.match(page, /<a[^>]*href="\/"[^>]*>Explore Demo /);
-  assert.doesNotMatch(page, /tabindex="[0-9]+"/i);
+test("Sign up asks for email, username, password, and confirmation, and links back to Log in", () => {
+  const page = renderToStaticMarkup(createElement(SignUpPage));
+  assert.match(page, /<h1[^>]*>Create your account<\/h1>/);
+  for (const [id, type, label] of [["signup-email", "email", "Email address"], ["signup-username", "text", "Username"],
+    ["signup-password", "password", "Password"], ["signup-confirmPassword", "password", "Confirm password"]]) {
+    assert.match(page, new RegExp(`<label for="${id}"[^>]*>${label}</label><input id="${id}" type="${type}"`), id);
+  }
+  assert.match(page, /<button type="submit"[^>]*>Sign up<\/button>/);
+  assert.match(page, /href="\/login"[^>]*>Log in<\/a>/);
 });

@@ -41,7 +41,7 @@ function answer(lines: string[], sources: RecordSource[] = [], links: AskAnswer[
 export function askRenew(question: string, analysis: RecordAnalysis | undefined): AskAnswer {
   const text = words(question);
   if (!analysis) {
-    return answer(["You have no records in RENEW yet. Upload documents in My Documents, or load the sample records, and ask again."], [],
+    return answer(["You have no records in RENEW yet. Upload documents in My Documents and ask again."], [],
       [{ label: "Go to My Documents", href: "/handoff-intelligence" }], "RENEW answers only from records you add.");
   }
   const { profile, discrepancies, labTrends } = analysis;

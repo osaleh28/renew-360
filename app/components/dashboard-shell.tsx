@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import Link from "next/link";
 import { navigationGroups, navigationItems, type NavigationView } from "../dashboard-content";
 import { BrandLogo } from "./brand-logo";
+import { AccountMenu, AuthGate } from "../auth/auth-gate";
 import { ClearDemoDataButton, DemoDataBoundary } from "./demo-privacy-controls";
 
 const viewTitles = {
@@ -62,6 +63,7 @@ export function DashboardShell({
   view?: DashboardView;
 }) {
   return (
+    <AuthGate>
     <div data-dashboard-view={view} className="min-h-dvh lg:grid lg:grid-cols-[16rem_minmax(0,1fr)]">
       <a
         href="#main-content"
@@ -103,12 +105,8 @@ export function DashboardShell({
               {viewTitles[view]}
             </span>
             <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
-              {view === "dashboard" && (
-                <Link href="/login" className="inline-flex min-h-11 items-center rounded-sm text-sm font-semibold text-teal-800 underline underline-offset-4 hover:text-teal-950">
-                  Patient Login
-                </Link>
-              )}
               <ClearDemoDataButton />
+              <AccountMenu />
             </div>
           </div>
         </div>
@@ -126,5 +124,6 @@ export function DashboardShell({
         </footer>
       </div>
     </div>
+    </AuthGate>
   );
 }

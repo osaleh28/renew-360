@@ -24,33 +24,32 @@ export function PageHeading({ title, children }: { title: string; children?: Rea
   );
 }
 
-export function LoadSampleRecordsButton({ patientId, label = "Load sample records" }: { patientId: string; label?: string }) {
+/** A quiet fallback for live demonstrations: adds the six fictional sample records without uploading files. */
+export function UseSampleRecordsLink({ patientId }: { patientId: string }) {
   const { update } = useRecordLibrary(patientId);
   const [message, setMessage] = useState("");
   return (
-    <div>
-      <button type="button" className={secondaryButtonClass} onClick={() => {
+    <p className="mt-3 text-xs text-slate-600">
+      <button type="button" className="font-semibold text-slate-600 underline underline-offset-2 hover:text-teal-800" onClick={() => {
         const result = update((library) => addLibraryDocuments(library, sampleLibraryDocuments(Date.now())));
-        setMessage(result === "saved" ? "Six fictional sample records were added." : "Could not add the sample records in this browser.");
+        setMessage(result === "saved" ? "Fictional sample records were added." : "Could not add the sample records in this browser.");
       }}>
-        {label}
+        Use sample records instead
       </button>
-      <p role="status" className="mt-2 text-sm text-slate-700">{message}</p>
-    </div>
+      <span role="status" className="ml-2">{message}</span>
+    </p>
   );
 }
 
-export function RecordsEmptyState({ patientId, what }: { patientId: string; what: string }) {
+export function RecordsEmptyState({ what }: { what: string }) {
   return (
     <section className={cardClass}>
       <h2 className="text-xl font-bold text-navy">No records yet</h2>
       <p className="mt-2 max-w-2xl text-slate-700">
-        Upload your medical documents to see {what}. To explore RENEW first, load a set of fictional sample records from a
-        facility and a community clinic that do not agree.
+        Upload your medical documents to see {what}.
       </p>
-      <div className="mt-4 flex flex-wrap items-start gap-3">
+      <div className="mt-4">
         <Link href="/handoff-intelligence" className={buttonClass}>Upload documents</Link>
-        <LoadSampleRecordsButton patientId={patientId} />
       </div>
     </section>
   );

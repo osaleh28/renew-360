@@ -35,7 +35,7 @@ export function VisitPrepView({ patient }: { patient: Patient }) {
     return (
       <div className="space-y-6">
         <PageHeading title="Doctor Visit Prep" />
-        <RecordsEmptyState patientId={patient.patientId} what="questions to bring to your next appointment" />
+        <RecordsEmptyState what="questions to bring to your next appointment" />
       </div>
     );
   }

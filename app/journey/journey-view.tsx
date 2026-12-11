@@ -95,7 +95,7 @@ export function JourneyView({ patient }: { patient: Patient }) {
     return (
       <div className="space-y-6">
         <PageHeading title="My Healthcare Journey" />
-        <RecordsEmptyState patientId={patient.patientId} what="how your care changed over time" />
+        <RecordsEmptyState what="how your care changed over time" />
       </div>
     );
   }

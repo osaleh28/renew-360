@@ -254,3 +254,35 @@ img[src*="google-maps-attribution"] {
     transition: none;
   }
 }
+
+/* Sign-in transition: fade to black, then a gold heartbeat draws across the screen. */
+@keyframes ekg-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes ekg-draw {
+  from { stroke-dashoffset: 1; }
+  to { stroke-dashoffset: 0; }
+}
+
+.ekg-overlay {
+  animation: ekg-fade-in 0.5s ease-out both;
+}
+
+.ekg-line {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: ekg-draw 3s linear 0.5s forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ekg-overlay { animation-duration: 0.2s; }
+  .ekg-line { animation: none; stroke-dashoffset: 0; }
+}
+
+.auth-logo .brand-mark {
+  width: 6.5rem;
+  height: 6.5rem;
+  filter: drop-shadow(0 0 22px rgb(212 175 55 / 0.45));
+}

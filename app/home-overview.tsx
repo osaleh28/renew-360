@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import type { Patient } from "@/src/types/patient";
-import { buttonClass, cardClass, linkClass, LoadSampleRecordsButton } from "./records/record-ui";
+import { buttonClass, cardClass, linkClass } from "./records/record-ui";
 import { getDiscrepancyStatus, isResolvedDiscrepancy } from "./records/record-library";
 import { useDiscrepancyReviews, useRecordAnalysis, useRecordLibrary } from "./records/use-record-library";
 
@@ -66,11 +66,10 @@ export function HomeOverview({ patient }: { patient: Patient }) {
           <div className="mt-3">
             <p className="max-w-2xl text-slate-700">
               Upload your medical documents and RENEW will gather your medications, diagnoses, allergies, and lab results in one place,
-              and show where your records disagree. Or explore with fictional sample records first.
+              and show where your records disagree.
             </p>
             <div className="mt-4 flex flex-wrap items-start gap-3">
               <Link href="/handoff-intelligence" className={buttonClass}>Upload documents</Link>
-              <LoadSampleRecordsButton patientId={patient.patientId} />
             </div>
           </div>
         )}

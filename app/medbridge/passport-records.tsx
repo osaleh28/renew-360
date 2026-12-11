@@ -4,7 +4,6 @@ import Link from "next/link";
 import { useMemo } from "react";
 import type { Patient } from "@/src/types/patient";
 import { usePatientProfile } from "../components/use-patient-profile";
-import { LoadSampleRecordsButton } from "../records/record-ui";
 import { useDiscrepancyReviews, useRecordAnalysis } from "../records/use-record-library";
 import type { HealthSummaryData } from "./medbridge-data";
 import { buildPassportHtml, buildPassportSections, passportVerificationLabels, type PassportVerification } from "./passport-data";
@@ -88,8 +87,9 @@ export function PassportRecords({ patient, data }: { patient: Patient; data?: He
         </>
       ) : (
         <div data-summary-screen-only className="space-y-3">
-          <p className="text-sm text-slate-700">Add records in My Documents to include what they say, with conflicts clearly marked.</p>
-          <LoadSampleRecordsButton patientId={patient.patientId} />
+          <p className="text-sm text-slate-700">
+            <Link href="/handoff-intelligence" className="font-semibold text-teal-800 underline">Upload your documents</Link> to include what they say, with conflicts clearly marked.
+          </p>
         </div>
       )}
     </section>

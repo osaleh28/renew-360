@@ -98,7 +98,7 @@ export function MyHealthView({ patient }: { patient: Patient }) {
     return (
       <div className="space-y-6">
         <PageHeading title="My Health" />
-        <RecordsEmptyState patientId={patient.patientId} what="your medical profile and timeline" />
+        <RecordsEmptyState what="your medical profile and timeline" />
       </div>
     );
   }

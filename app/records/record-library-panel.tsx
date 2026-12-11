@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { formatRecordDate } from "@/src/lib/record-analysis";
-import { cardClass, linkClass, LoadSampleRecordsButton } from "./record-ui";
+import { cardClass, linkClass, UseSampleRecordsLink } from "./record-ui";
 import { removeLibraryDocument } from "./record-library";
 import { useRecordAnalysis, useRecordLibrary } from "./use-record-library";
 
@@ -31,12 +31,14 @@ export function RecordLibraryPanel({ patientId }: { patientId: string }) {
             Use <span className="font-semibold">Clear Saved Data</span> to remove it all.
           </p>
         </div>
-        {!documents.some(({ source }) => source === "sample") && <LoadSampleRecordsButton patientId={patientId} />}
       </div>
       <p role="status" className="mt-2 text-sm text-slate-700">{message}</p>
 
       {documents.length === 0 ? (
-        <p className="mt-2 rounded-lg border border-dashed border-slate-300 p-4 text-sm text-slate-700">No saved records yet. Choose files above, or load the fictional sample records.</p>
+        <div className="mt-2 rounded-lg border border-dashed border-slate-300 p-4 text-sm text-slate-700">
+          <p>No saved records yet. Choose files above to add them.</p>
+          <UseSampleRecordsLink patientId={patientId} />
+        </div>
       ) : (
         <>
           <ul className="mt-3 grid gap-3">

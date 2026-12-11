@@ -23,7 +23,7 @@ export function DiscrepanciesView({ patient }: { patient: Patient }) {
     return (
       <div className="space-y-6">
         <PageHeading title="My Discrepancies" />
-        <RecordsEmptyState patientId={patient.patientId} what="where your records disagree" />
+        <RecordsEmptyState what="where your records disagree" />
       </div>
     );
   }

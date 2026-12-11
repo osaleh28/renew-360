@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { askRenew, suggestedQuestions, type AskAnswer } from "@/src/lib/ask-renew";
 import type { Patient } from "@/src/types/patient";
-import { buttonClass, cardClass, linkClass, LoadSampleRecordsButton, PageHeading, SourceExcerpts } from "../records/record-ui";
+import { buttonClass, cardClass, linkClass, PageHeading, SourceExcerpts } from "../records/record-ui";
 import { useRecordAnalysis } from "../records/use-record-library";
 
 type Exchange = { id: number; question: string; answer: AskAnswer };
@@ -40,7 +40,6 @@ export function AskRenewView({ patient }: { patient: Patient }) {
           <p className="text-slate-700">Ask RENEW needs records to answer from.</p>
           <div className="mt-3 flex flex-wrap items-start gap-3">
             <Link href="/handoff-intelligence" className={buttonClass}>Upload documents</Link>
-            <LoadSampleRecordsButton patientId={patient.patientId} />
           </div>
         </section>
       )}
