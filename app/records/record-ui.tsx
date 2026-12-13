@@ -5,10 +5,8 @@ import { useId, useState, type ReactNode } from "react";
 import { formatRecordDate, type Discrepancy, type RecordSource } from "@/src/lib/record-analysis";
 import { PriorityBadge } from "../handoff-intelligence/reconciliation-panel";
 import {
-  addLibraryDocuments, discrepancyStatusLabels, isDiscrepancyStatus, maxDiscrepancyNoteLength, sampleLibraryDocuments,
-  type DiscrepancyReview, type DiscrepancyStatus,
+  discrepancyStatusLabels, isDiscrepancyStatus, maxDiscrepancyNoteLength, type DiscrepancyReview, type DiscrepancyStatus,
 } from "./record-library";
-import { useRecordLibrary } from "./use-record-library";
 
 export const cardClass = "rounded-2xl border border-slate-200 bg-surface p-5 shadow-sm sm:p-6";
 export const buttonClass = "inline-flex min-h-11 items-center justify-center rounded-lg bg-teal-800 px-4 text-sm font-semibold text-ink hover:bg-teal-900 disabled:opacity-60";
@@ -21,23 +19,6 @@ export function PageHeading({ title, children }: { title: string; children?: Rea
       <h1 className="text-3xl font-bold tracking-tight text-navy sm:text-4xl">{title}</h1>
       {children && <div className="mt-2 max-w-3xl text-base leading-relaxed text-slate-700">{children}</div>}
     </div>
-  );
-}
-
-/** A quiet fallback for live demonstrations: adds the six fictional sample records without uploading files. */
-export function UseSampleRecordsLink({ patientId }: { patientId: string }) {
-  const { update } = useRecordLibrary(patientId);
-  const [message, setMessage] = useState("");
-  return (
-    <p className="mt-3 text-xs text-slate-600">
-      <button type="button" className="font-semibold text-slate-600 underline underline-offset-2 hover:text-teal-800" onClick={() => {
-        const result = update((library) => addLibraryDocuments(library, sampleLibraryDocuments(Date.now())));
-        setMessage(result === "saved" ? "Fictional sample records were added." : "Could not add the sample records in this browser.");
-      }}>
-        Use sample records instead
-      </button>
-      <span role="status" className="ml-2">{message}</span>
-    </p>
   );
 }
 

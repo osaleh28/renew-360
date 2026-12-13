@@ -139,3 +139,8 @@ test("Clear Saved Data sits under Start over at the bottom of Home, not in the h
   const other = renderToStaticMarkup(createElement(DashboardShell, { view: "visit-prep" }, createElement("p", null, "page")));
   assert.doesNotMatch(other, /Clear Saved Data|Start over/);
 });
+
+test("My Documents offers no sample records shortcut", () => {
+  const source = readFileSync(fileURLToPath(new URL("./records/record-library-panel.tsx", import.meta.url)), "utf8");
+  assert.doesNotMatch(source, /sample records instead|UseSampleRecords/i);
+});

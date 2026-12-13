@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { formatRecordDate } from "@/src/lib/record-analysis";
-import { cardClass, linkClass, UseSampleRecordsLink } from "./record-ui";
+import { cardClass, linkClass } from "./record-ui";
 import { removeLibraryDocument } from "./record-library";
 import { useRecordAnalysis, useRecordLibrary } from "./use-record-library";
 
@@ -37,7 +37,6 @@ export function RecordLibraryPanel({ patientId }: { patientId: string }) {
       {documents.length === 0 ? (
         <div className="mt-2 rounded-lg border border-dashed border-slate-300 p-4 text-sm text-slate-700">
           <p>No saved records yet. Choose files above to add them.</p>
-          <UseSampleRecordsLink patientId={patientId} />
         </div>
       ) : (
         <>
