@@ -10,7 +10,7 @@ export function AuthGate({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (auth.status === "signed-out") window.location.replace("/login");
   }, [auth.status]);
-  if (auth.status === "signed-out") return <div className="fixed inset-0 z-50 bg-black" aria-hidden="true" />;
+  if (auth.status === "signed-out") return <div className="fixed inset-0 z-50 bg-canvas" aria-hidden="true" />;
   return children;
 }
 

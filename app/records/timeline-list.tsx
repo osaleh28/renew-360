@@ -19,7 +19,7 @@ export function TimelineList({ entries, onDateChange }: {
     <ol className="relative ml-3 border-l border-teal-700/50">
       {entries.map((entry) => (
         <li key={entry.documentId} className="relative mb-6 pl-6 last:mb-0">
-          <span aria-hidden="true" className="absolute top-1 -left-[7px] size-3.5 rounded-full border-2 border-teal-800 bg-ink shadow-[0_0_10px_rgb(212_175_55/0.6)]" />
+          <span aria-hidden="true" className="absolute top-1 -left-[7px] size-3.5 rounded-full border-2 border-teal-600 bg-surface shadow-[0_0_10px_rgb(92_214_169/0.7)]" />
           <p className="font-display text-sm font-bold tracking-wide text-teal-900 uppercase">
             {entry.date ? formatRecordDate(entry.date) : "Date not found"}
           </p>

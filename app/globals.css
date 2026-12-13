@@ -1,79 +1,81 @@
 @import "tailwindcss";
 
 /*
- * RENEW 360 theme: black, gold, and silver.
- * The app's existing color names are remapped here so every page follows the theme:
- *   navy  -> platinum text        slate -> dark-theme neutrals (silver text, graphite borders)
- *   teal  -> gold accents          white surfaces -> "surface" (graphite glass)
+ * RENEW 360 theme: Evergreen. Deep evergreen, fresh mint, warm ivory, and ink.
+ * The app's color names come from its first design and keep their roles:
+ *   navy  -> ink text              slate -> warm neutrals (gray text, borders, soft fills)
+ *   teal  -> evergreen and mint    ink   -> evergreen (sidebar, mobile header, text on mint buttons)
+ *   canvas -> ivory page           surface -> white cards
  */
 @theme {
-  --color-ink: #050608;
-  --color-canvas: #0a0b0e;
-  --color-surface: rgb(19 21 26 / 0.86);
-  --color-navy: #eef0f3;
-  --color-gold: #d4af37;
-  --color-silver: #c0c5ce;
+  --color-ink: #0f3d3e;
+  --color-canvas: #f8f7f3;
+  --color-surface: #ffffff;
+  --color-navy: #1f2a2e;
+  --color-evergreen: #0f3d3e;
+  --color-mint: #5cd6a9;
+  --color-ivory: #f8f7f3;
 
-  --color-slate-50: #181b21;
-  --color-slate-100: #1e2128;
-  --color-slate-200: #2a2e37;
-  --color-slate-300: #3b404b;
-  --color-slate-400: #6b7280;
-  --color-slate-500: #8a909b;
-  --color-slate-600: #a2a8b2;
-  --color-slate-700: #bfc4cc;
-  --color-slate-800: #d6dae0;
-  --color-slate-900: #e6e8ec;
+  --color-slate-50: #f3f4f1;
+  --color-slate-100: #eceee9;
+  --color-slate-200: #e0e4de;
+  --color-slate-300: #c9d0ca;
+  --color-slate-400: #97a29d;
+  --color-slate-500: #66726e;
+  --color-slate-600: #515d59;
+  --color-slate-700: #3c4744;
+  --color-slate-800: #2b3532;
+  --color-slate-900: #1f2a2e;
 
-  --color-teal-50: #17130a;
-  --color-teal-100: #221c0d;
-  --color-teal-200: #4a3c16;
-  --color-teal-300: #e8c766;
-  --color-teal-400: #e2bd55;
-  --color-teal-500: #dab24a;
-  --color-teal-600: #d4a838;
-  --color-teal-700: #c99a2e;
-  --color-teal-800: #d4af37;
-  --color-teal-900: #e6c463;
-  --color-teal-950: #f2d98b;
+  --color-teal-50: #ebf8f2;
+  --color-teal-100: #d5f1e4;
+  --color-teal-200: #aee3cb;
+  --color-teal-300: #5cd6a9;
+  --color-teal-400: #3fbf8f;
+  --color-teal-500: #239f74;
+  --color-teal-600: #1a8763;
+  --color-teal-700: #146e53;
+  --color-teal-800: #0f6150;
+  --color-teal-900: #0f3d3e;
+  --color-teal-950: #0a2b2c;
 
-  --color-rose-50: #2a1015;
-  --color-rose-100: #3a1219;
-  --color-rose-200: #5b1d27;
-  --color-rose-300: #8a2b3a;
-  --color-rose-700: #f08a9a;
-  --color-rose-800: #ff9fae;
-  --color-rose-900: #ffc1ca;
-  --color-red-800: #ff8f8f;
+  --color-rose-50: #fdf2f3;
+  --color-rose-100: #fbe4e7;
+  --color-rose-200: #f5c3ca;
+  --color-rose-300: #e99aa6;
+  --color-rose-700: #b4233c;
+  --color-rose-800: #9f1d33;
+  --color-rose-900: #7f1628;
+  --color-red-800: #991b1b;
 
-  --color-amber-50: #251c08;
-  --color-amber-300: #7d6119;
-  --color-amber-900: #ffd88a;
-  --color-amber-950: #ffe6b0;
+  --color-amber-50: #fff8e6;
+  --color-amber-300: #efc36a;
+  --color-amber-900: #774705;
+  --color-amber-950: #5a3504;
 
-  --color-violet-50: #17172a;
-  --color-violet-100: #23233c;
-  --color-violet-300: #55558a;
-  --color-violet-700: #b9b9ec;
-  --color-violet-800: #cfcff5;
-  --color-violet-900: #e2e2fc;
+  --color-violet-50: #f4f3ff;
+  --color-violet-100: #e9e7fd;
+  --color-violet-300: #b7b2f0;
+  --color-violet-700: #5b4fc4;
+  --color-violet-800: #4a3faa;
+  --color-violet-900: #3a3188;
 
   --font-sans: var(--font-body), "Segoe UI", system-ui, sans-serif;
   --font-display: var(--font-heading), var(--font-body), system-ui, sans-serif;
   --font-brand: var(--font-wordmark), var(--font-heading), system-ui, sans-serif;
 }
 
-/* ---------- Page backdrop: faint grid with a soft gold and silver glow ---------- */
+/* ---------- Page backdrop: warm ivory with a faint grid and a soft mint glow ---------- */
 body {
   background-color: var(--color-canvas);
   background-image:
-    radial-gradient(60rem 30rem at 85% -10%, rgb(212 175 55 / 0.13), transparent 60%),
-    radial-gradient(40rem 26rem at -10% 110%, rgb(192 197 206 / 0.07), transparent 60%),
-    linear-gradient(rgb(255 255 255 / 0.025) 1px, transparent 1px),
-    linear-gradient(90deg, rgb(255 255 255 / 0.025) 1px, transparent 1px);
+    radial-gradient(60rem 30rem at 85% -10%, rgb(92 214 169 / 0.16), transparent 60%),
+    radial-gradient(40rem 26rem at -10% 110%, rgb(15 61 62 / 0.06), transparent 60%),
+    linear-gradient(rgb(15 61 62 / 0.035) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(15 61 62 / 0.035) 1px, transparent 1px);
   background-size: auto, auto, 44px 44px, 44px 44px;
   background-attachment: fixed;
-  color-scheme: dark;
+  color-scheme: light;
 }
 
 h1, h2, h3 {
@@ -81,68 +83,63 @@ h1, h2, h3 {
   letter-spacing: -0.01em;
 }
 
-/* Page titles in brushed metal: platinum into gold. */
+/* Page titles: evergreen deepening into green. */
 main h1 {
-  background: linear-gradient(100deg, #f7f8fa 0%, #c0c5ce 35%, #f2d98b 70%, #d4af37 100%);
+  background: linear-gradient(100deg, #0f3d3e 0%, #0f6150 60%, #1a8763 100%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
 }
 
 ::selection {
-  background: rgb(212 175 55 / 0.35);
-  color: #fff;
+  background: rgb(92 214 169 / 0.4);
+  color: var(--color-navy);
 }
 
 :focus-visible {
-  outline: 2px solid var(--color-gold);
+  outline: 2px solid var(--color-teal-700);
   outline-offset: 4px;
 }
 
 aside :focus-visible,
 header :focus-visible {
-  outline-color: var(--color-teal-300);
+  outline-color: var(--color-mint);
 }
 
-/* ---------- Glass cards with a hairline highlight ---------- */
-.bg-surface {
-  -webkit-backdrop-filter: blur(12px);
-  backdrop-filter: blur(12px);
-}
-
+/* ---------- Cards: white with a soft, cool shadow ---------- */
 .shadow-sm {
   box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 0.04),
-    0 0 0 1px rgb(212 175 55 / 0.05),
-    0 18px 40px -24px rgb(0 0 0 / 0.9);
+    0 1px 2px rgb(15 61 62 / 0.05),
+    0 12px 32px -20px rgb(15 61 62 / 0.28);
 }
 
 .hover\:shadow-md:hover {
-  box-shadow: 0 0 0 1px rgb(212 175 55 / 0.35), 0 0 32px -6px rgb(212 175 55 / 0.35);
+  box-shadow: 0 0 0 1px rgb(26 135 99 / 0.35), 0 16px 36px -18px rgb(15 61 62 / 0.4);
 }
 
-/* ---------- Gold buttons: metallic gradient with a soft glow ---------- */
+/* ---------- Main buttons: mint with evergreen text ---------- */
 .bg-teal-800 {
-  background-image: linear-gradient(135deg, #f3d27a 0%, #d4af37 45%, #a67c1d 100%);
-  box-shadow: 0 0 0 1px rgb(243 210 122 / 0.35), 0 6px 22px -8px rgb(212 175 55 / 0.6);
+  background-color: var(--color-mint);
+  background-image: linear-gradient(135deg, #7ee2bd 0%, #5cd6a9 55%, #45c596 100%);
+  box-shadow: 0 1px 0 rgb(255 255 255 / 0.4) inset, 0 6px 18px -10px rgb(15 97 80 / 0.6);
   transition: box-shadow 150ms ease, filter 150ms ease;
 }
 
 .bg-teal-800:not(:disabled):hover {
-  filter: brightness(1.08);
-  box-shadow: 0 0 0 1px rgb(243 210 122 / 0.6), 0 8px 30px -6px rgb(212 175 55 / 0.75);
+  filter: brightness(0.96);
+  box-shadow: 0 1px 0 rgb(255 255 255 / 0.4) inset, 0 8px 22px -8px rgb(15 97 80 / 0.65);
 }
 
-/* Silver buttons and selected toggles. */
+/* Dark buttons and selected toggles. */
 .bg-navy {
-  background-image: linear-gradient(135deg, #ffffff 0%, #c0c5ce 55%, #8d939e 100%);
+  background-color: var(--color-evergreen);
 }
 
-/* Form fields sit slightly darker than cards. */
+/* Form fields: white, a touch apart from ivory. */
 input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
 select,
 textarea {
-  background-color: rgb(8 9 12 / 0.7);
+  background-color: #ffffff;
   color: var(--color-navy);
 }
 
@@ -151,15 +148,15 @@ textarea::placeholder {
   color: var(--color-slate-500);
 }
 
-/* ---------- Sidebar and mobile header ---------- */
+/* ---------- Sidebar and mobile header: solid evergreen ---------- */
 aside[data-dashboard-chrome],
 header[data-dashboard-chrome] {
-  background-image: linear-gradient(180deg, rgb(212 175 55 / 0.07), transparent 40%);
-  box-shadow: inset -1px 0 0 rgb(212 175 55 / 0.22);
+  background-image: linear-gradient(180deg, rgb(92 214 169 / 0.08), transparent 45%);
+  box-shadow: inset -1px 0 0 rgb(92 214 169 / 0.18);
 }
 
 [data-dashboard-chrome].border-b {
-  border-bottom-color: rgb(212 175 55 / 0.18);
+  border-bottom-color: var(--color-slate-200);
 }
 
 /* ---------- Logo ---------- */
@@ -168,35 +165,43 @@ header[data-dashboard-chrome] {
   flex: none;
   width: 2.5rem;
   height: 2.5rem;
-  filter: drop-shadow(0 0 10px rgb(212 175 55 / 0.35));
+  filter: drop-shadow(0 4px 10px rgb(15 61 62 / 0.25));
 }
 
+/* RENEW: evergreen on light pages, ivory on the evergreen sidebar. */
 .brand-wordmark {
   font-family: var(--font-brand);
   font-weight: 700;
   letter-spacing: 0.14em;
   line-height: 1;
-  background: linear-gradient(100deg, #f7e7b4 0%, #d4af37 55%, #b08a2a 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
+  color: var(--color-evergreen);
 }
 
-/* The "360" beside the RENEW wordmark, in silver. Set in the heading font for its plain zero (Orbitron slashes it). */
+/* The "360" beside the RENEW wordmark, in green. Set in the heading font for its plain zero (Orbitron slashes it). */
 .brand-number {
   font-family: var(--font-display);
   font-weight: 700;
   letter-spacing: 0.04em;
   line-height: 1;
-  color: var(--color-silver);
+  color: var(--color-teal-600);
 }
 
+aside .brand-wordmark,
+header .brand-wordmark {
+  color: var(--color-ivory);
+}
+
+aside .brand-number,
+header .brand-number {
+  color: var(--color-mint);
+}
 
 .welcome-panel {
+  background-color: #ffffff;
   background-image:
-    radial-gradient(28rem 18rem at 100% 0%, rgb(212 175 55 / 0.22), transparent 65%),
-    linear-gradient(160deg, #050608 0%, #0e1015 60%, #16130b 100%);
-  box-shadow: inset 0 0 0 1px rgb(212 175 55 / 0.25);
+    radial-gradient(30rem 18rem at 100% 0%, rgb(92 214 169 / 0.28), transparent 65%),
+    radial-gradient(24rem 14rem at 0% 100%, rgb(15 61 62 / 0.06), transparent 65%);
+  box-shadow: inset 0 0 0 1px var(--color-slate-200), 0 12px 32px -20px rgb(15 61 62 / 0.28);
 }
 
 /* Google's attribution logo is designed for light backgrounds. */
@@ -257,7 +262,7 @@ img[src*="google-maps-attribution"] {
   }
 }
 
-/* Sign-in transition: fade to black, then a gold heartbeat draws across the screen. */
+/* Sign-in transition: fade to evergreen, then a mint heartbeat draws across the screen. */
 @keyframes ekg-fade-in {
   from { opacity: 0; }
   to { opacity: 1; }
@@ -286,7 +291,7 @@ img[src*="google-maps-attribution"] {
 .auth-logo .brand-mark {
   width: 6.5rem;
   height: 6.5rem;
-  filter: drop-shadow(0 0 22px rgb(212 175 55 / 0.45));
+  filter: drop-shadow(0 10px 24px rgb(15 61 62 / 0.3));
 }
 
 /* ---------- Stethy, the RENEW helper ---------- */
@@ -308,15 +313,15 @@ img[src*="google-maps-attribution"] {
   to { opacity: 1; transform: translateY(0) scale(1); }
 }
 @keyframes stethy-glow {
-  0%, 100% { box-shadow: 0 0 0 0 rgb(212 175 55 / 0); }
-  50% { box-shadow: 0 0 0 3px rgb(212 175 55 / 0.55), 0 0 18px rgb(212 175 55 / 0.45); }
+  0%, 100% { box-shadow: 0 0 0 0 rgb(92 214 169 / 0); }
+  50% { box-shadow: 0 0 0 3px rgb(92 214 169 / 0.75), 0 0 18px rgb(92 214 169 / 0.55); }
 }
 .stethy-mascot { overflow: visible; }
 .stethy-animated .stethy-body { animation: stethy-bob 3.2s ease-in-out infinite; }
 .stethy-animated .stethy-eyes { transform-box: fill-box; transform-origin: center; animation: stethy-blink 4.5s infinite; }
 .stethy-launcher:hover .stethy-ears { transform-box: fill-box; transform-origin: 50% 100%; animation: stethy-wiggle 0.6s ease-in-out 2; }
 .stethy-teaser, .stethy-root [role="dialog"] { animation: stethy-pop 0.25s ease-out; }
-.stethy-highlight { animation: stethy-glow 1s ease-in-out 4; border-color: rgb(212 175 55 / 0.7) !important; }
+.stethy-highlight { animation: stethy-glow 1s ease-in-out 4; border-color: rgb(92 214 169 / 0.8) !important; }
 
 @media (prefers-reduced-motion: reduce) {
   .stethy-animated .stethy-body,

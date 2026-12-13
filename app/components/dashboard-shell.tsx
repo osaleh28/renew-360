@@ -48,7 +48,7 @@ function DashboardNavigation({ view }: { view: DashboardView }) {
     <nav aria-label="Main navigation" className="grid gap-4">
       {navigationGroups.map(({ label, items }, index) => (
         <div key={label ?? index} className="grid gap-1">
-          {label && <p className="px-3.5 pb-1 text-[0.68rem] font-bold tracking-[0.18em] text-slate-500 uppercase">{label}</p>}
+          {label && <p className="px-3.5 pb-1 text-[0.68rem] font-bold tracking-[0.18em] text-teal-200 uppercase">{label}</p>}
           {items.map(({ href, view: step, title }) => (
             <NavigationLink key={href} href={href} current={view === step}>{title}</NavigationLink>
           ))}

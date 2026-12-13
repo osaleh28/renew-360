@@ -150,7 +150,7 @@ export function StethyAssistant({ view }: { view?: string }) {
           aria-labelledby={titleId}
           className="fixed inset-x-3 bottom-24 z-40 flex max-h-[min(36rem,calc(100dvh-8rem))] flex-col overflow-hidden rounded-2xl border border-teal-300/30 bg-surface shadow-2xl sm:inset-x-auto sm:right-6 sm:w-[24rem]"
         >
-          <header className="flex items-center gap-3 border-b border-slate-200 bg-ink px-4 py-3">
+          <header className="flex items-center gap-3 border-b border-slate-200 bg-teal-50 px-4 py-3">
             <StethyMascot idPrefix="stethy-header" className="size-10 shrink-0" animated={false} />
             <div className="min-w-0 flex-1">
               <h2 id={titleId} className="font-bold text-navy">Stethy</h2>
@@ -160,7 +160,7 @@ export function StethyAssistant({ view }: { view?: string }) {
               <button type="button" onClick={startOver} className="min-h-9 rounded-lg px-2 text-xs font-semibold text-slate-600 hover:text-navy">Start over</button>
             )}
             <button type="button" onClick={() => setOpen(false)} aria-label="Close Stethy"
-              className="grid size-9 place-items-center rounded-lg text-xl text-slate-600 hover:bg-white/10 hover:text-navy">&times;</button>
+              className="grid size-9 place-items-center rounded-lg text-xl text-slate-600 hover:bg-teal-100 hover:text-navy">&times;</button>
           </header>
 
           <ol aria-live="polite" className="grid flex-1 content-start gap-3 overflow-y-auto px-4 py-4 text-sm">
@@ -211,7 +211,7 @@ export function StethyAssistant({ view }: { view?: string }) {
         aria-expanded={open}
         aria-controls={open ? panelId : undefined}
         aria-label={open ? "Close Stethy" : "Chat with Stethy, your RENEW helper"}
-        className="stethy-launcher fixed right-4 bottom-4 z-40 grid size-[4.5rem] place-items-center rounded-full border-2 border-teal-300/60 bg-ink shadow-2xl hover:border-teal-300 sm:right-6 sm:bottom-6"
+        className="stethy-launcher fixed right-4 bottom-4 z-40 grid size-[4.5rem] place-items-center rounded-full border-2 border-teal-300 bg-surface shadow-2xl hover:border-teal-600 sm:right-6 sm:bottom-6"
       >
         <StethyMascot idPrefix="stethy-launcher" className="size-14" />
       </button>

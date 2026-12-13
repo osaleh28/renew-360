@@ -1,6 +1,6 @@
 /**
  * Stethy, RENEW's helper: a stethoscope whose round chest piece is a friendly face.
- * The two ear tubes rise like antennae, and the gold and silver match the RENEW logo.
+ * The two ear tubes rise like antennae, and the mint and evergreen match the RENEW logo.
  * `idPrefix` keeps gradient IDs unique when Stethy appears more than once on a page.
  */
 export function StethyMascot({ idPrefix, className = "", animated = true }: { idPrefix: string; className?: string; animated?: boolean }) {
@@ -11,18 +11,18 @@ export function StethyMascot({ idPrefix, className = "", animated = true }: { id
     <svg className={`stethy-mascot ${animated ? "stethy-animated" : ""} ${className}`} viewBox="0 0 100 112" fill="none" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
       <defs>
         <linearGradient id={gold} x1="20" y1="50" x2="80" y2="106" gradientUnits="userSpaceOnUse">
-          <stop offset="0" stopColor="#f7e7b4" />
-          <stop offset="0.5" stopColor="#d4af37" />
-          <stop offset="1" stopColor="#8c6a17" />
+          <stop offset="0" stopColor="#b8f0da" />
+          <stop offset="0.5" stopColor="#5cd6a9" />
+          <stop offset="1" stopColor="#1a8763" />
         </linearGradient>
         <linearGradient id={silver} x1="25" y1="8" x2="75" y2="62" gradientUnits="userSpaceOnUse">
-          <stop offset="0" stopColor="#ffffff" />
-          <stop offset="0.55" stopColor="#c0c5ce" />
-          <stop offset="1" stopColor="#7e8591" />
+          <stop offset="0" stopColor="#9db8ad" />
+          <stop offset="0.55" stopColor="#5b7c71" />
+          <stop offset="1" stopColor="#35544b" />
         </linearGradient>
         <radialGradient id={face} cx="44" cy="74" r="28" gradientUnits="userSpaceOnUse">
-          <stop offset="0" stopColor="#2a2618" />
-          <stop offset="1" stopColor="#07080b" />
+          <stop offset="0" stopColor="#1a5f60" />
+          <stop offset="1" stopColor="#0b2e2f" />
         </radialGradient>
       </defs>
       <g className="stethy-body">
@@ -35,11 +35,11 @@ export function StethyMascot({ idPrefix, className = "", animated = true }: { id
         </g>
         {/* Tube and stem down to the chest piece */}
         <path d="M50 46C50 51 46 53 47 57" stroke={`url(#${silver})`} strokeWidth="4.5" strokeLinecap="round" />
-        <circle cx="50" cy="46" r="3.4" fill="#c0c5ce" />
+        <circle cx="50" cy="46" r="3.4" fill="#5b7c71" />
         <rect x="45.5" y="54" width="9" height="7" rx="2" fill={`url(#${gold})`} />
         {/* Chest piece (the face) */}
         <circle cx="50" cy="82" r="24" fill={`url(#${face})`} stroke={`url(#${gold})`} strokeWidth="4.5" />
-        <circle cx="50" cy="82" r="17.5" stroke="#c0c5ce" strokeOpacity="0.35" strokeWidth="1.2" />
+        <circle cx="50" cy="82" r="17.5" stroke="#5cd6a9" strokeOpacity="0.4" strokeWidth="1.2" />
         <g className="stethy-eyes">
           <ellipse cx="42" cy="78" rx="3.6" ry="4.6" fill="#fffaf0" />
           <ellipse cx="58" cy="78" rx="3.6" ry="4.6" fill="#fffaf0" />

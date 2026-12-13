@@ -34,14 +34,14 @@ export function EkgTransition({ onDone }: { onDone: () => void }) {
   }, [onDone]);
 
   return (
-    <div className="ekg-overlay fixed inset-0 z-50 grid place-items-center bg-black" role="status" aria-live="polite">
+    <div className="ekg-overlay fixed inset-0 z-50 grid place-items-center bg-ink" role="status" aria-live="polite">
       <span className="sr-only">Signing you in</span>
       <svg viewBox={`0 0 ${beatWidth * beats} 200`} preserveAspectRatio="none" aria-hidden="true" className="h-48 w-full sm:h-64">
         <defs>
           <linearGradient id="ekg-gold" x1="0" y1="0" x2="1" y2="0">
-            <stop offset="0" stopColor="#8c6a17" />
-            <stop offset="0.5" stopColor="#d4af37" />
-            <stop offset="1" stopColor="#f7e7b4" />
+            <stop offset="0" stopColor="#1a8763" />
+            <stop offset="0.5" stopColor="#5cd6a9" />
+            <stop offset="1" stopColor="#d5f1e4" />
           </linearGradient>
           <filter id="ekg-glow" x="-10%" y="-50%" width="120%" height="200%">
             <feGaussianBlur stdDeviation="4" result="blur" />

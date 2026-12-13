@@ -10,7 +10,7 @@ export default function Home() {
   return (
     <DashboardShell>
       <div className="space-y-8 sm:space-y-10">
-        <section aria-labelledby="dashboard-heading" className="welcome-panel rounded-2xl bg-ink p-5 sm:p-6">
+        <section aria-labelledby="dashboard-heading" className="welcome-panel rounded-2xl p-5 sm:p-6">
           <h1 id="dashboard-heading" className="text-center text-3xl font-bold tracking-tight text-navy sm:text-4xl">
             {productName}
           </h1>
