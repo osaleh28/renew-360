@@ -1,4 +1,4 @@
-export const productName = "RENEW Health";
+export const productName = "RENEW 360";
 export const productTagline = "Reclaim your health. Rebuild your future.";
 
 export const navigationGroups = [

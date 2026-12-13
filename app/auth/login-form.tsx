@@ -53,7 +53,7 @@ export function LoginForm() {
           <button type="submit" disabled={checking} className={primaryButtonClass}>{checking ? "Checking…" : "Log in"}</button>
         </form>
         <p className="mt-6 text-center text-sm text-slate-700">
-          New to RENEW Health?{" "}
+          New to RENEW 360?{" "}
           <Link href="/signup" className="font-semibold text-teal-800 underline underline-offset-4 hover:text-teal-950">Sign up</Link>
         </p>
       </AuthLayout>

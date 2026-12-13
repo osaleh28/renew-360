@@ -49,7 +49,7 @@ test("Stethy does not diagnose or recommend treatment, and points to 911 in an e
     "Is my A1c bad?", "What's wrong with me?", "Can I take Tylenol with my meds?", "I have a headache, what should I do?"]) {
     const answer = askStethy(question, analysis);
     assert.equal(answer.safety, "medical-advice", question);
-    assert.equal(answer.lines[0], "RENEW Health does not help diagnose or treat conditions. Please ask your healthcare provider.");
+    assert.equal(answer.lines[0], "RENEW 360 does not help diagnose or treat conditions. Please ask your healthcare provider.");
     assert.match(answer.lines.join(" "), /call 911/);
     assert.equal(answer.links[0].href, "/visit-prep");
   }

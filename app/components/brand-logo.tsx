@@ -1,7 +1,7 @@
 import { productName } from "../dashboard-content";
 
 /**
- * RENEW Health mark: a gold hexagon framing a silver bridge whose two spans meet at a glowing
+ * RENEW 360 mark: a gold hexagon framing a silver bridge whose two spans meet at a glowing
  * node ("bridging the gaps between medical records"), over a faint heartbeat line.
  * `idPrefix` keeps gradient IDs unique when the logo appears more than once on a page.
  */
@@ -50,9 +50,9 @@ export function BrandLogo({ idPrefix }: { idPrefix: string }) {
     <span className="flex items-center gap-3">
       <BrandMark idPrefix={idPrefix} />
       <span className="sr-only">{productName}</span>
-      <span aria-hidden="true" className="grid gap-1">
-        <span className="brand-wordmark text-xl">RENEW</span>
-        <span className="brand-subtitle">HEALTH</span>
+      <span aria-hidden="true" className="flex items-baseline gap-2 text-xl">
+        <span className="brand-wordmark">RENEW</span>
+        <span className="brand-number">360</span>
       </span>
     </span>
   );

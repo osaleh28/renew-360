@@ -55,7 +55,7 @@ export function VisitPrepView({ patient }: { patient: Patient }) {
       <section className={`${cardClass} print-sheet`}>
         <div data-print-only className="hidden">
           <h1 className="text-2xl font-bold">Appointment preparation{profile.name ? ` · ${profile.name}` : ""}</h1>
-          <p className="text-sm">Prepared with RENEW Health{today ? ` on ${formatRecordDate(today)}` : ""}. Questions are based on documents I uploaded and need professional review.</p>
+          <p className="text-sm">Prepared with RENEW 360{today ? ` on ${formatRecordDate(today)}` : ""}. Questions are based on documents I uploaded and need professional review.</p>
         </div>
 
         <h2 className="text-xl font-bold text-navy" data-print-hide>My appointment</h2>

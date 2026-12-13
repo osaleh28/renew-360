@@ -50,11 +50,11 @@ test("CareRoute and its nearby-search API are gone", () => {
   }
 });
 
-test("Home leads with the RENEW Health identity, an empty-records start, and quick actions", () => {
+test("Home leads with the RENEW 360 identity, an empty-records start, and quick actions", () => {
   const page = renderToStaticMarkup(createElement(Home));
   const main = page.match(/<main\b[\s\S]*?<\/main>/)?.[0];
   assert.ok(main);
-  assert.match(main, /<h1[^>]*>RENEW Health<\/h1>/);
+  assert.match(main, /<h1[^>]*>RENEW 360<\/h1>/);
   assert.match(main, /Reclaim your health\. Rebuild your future\./);
   assert.match(main, /My records at a glance[\s\S]*href="\/handoff-intelligence"[^>]*>Upload documents/);
   assert.doesNotMatch(main, /sample records/i);
@@ -98,7 +98,7 @@ test("Home keeps all patient editors and reset without standalone or planned mod
   assert.doesNotMatch(page, /Load sample|Use sample records/);
 });
 
-test("Log in centers the RENEW Health logo above Google, email and password sign-in, and links to Sign up", () => {
+test("Log in centers the RENEW 360 logo above Google, email and password sign-in, and links to Sign up", () => {
   const page = renderToStaticMarkup(createElement(LoginPage));
   assert.match(page, /<main[^>]*min-h-dvh/);
   assert.match(page, /class="brand-mark" aria-hidden="true"[\s\S]*RENEW[\s\S]*Reclaim your health\. Rebuild your future\./);

@@ -10,15 +10,17 @@ import { saveAccounts, startSession, useAuth } from "./use-auth";
 export const fieldClass = "mt-1.5 block min-h-11 w-full rounded-lg border border-slate-300 bg-surface px-3 text-base text-navy focus:border-teal-700";
 export const primaryButtonClass = "min-h-11 w-full rounded-lg bg-teal-800 px-4 text-sm font-semibold text-ink hover:bg-teal-900 disabled:opacity-60";
 
-/** The centered RENEW Health logo above every sign-in screen. */
+/** The centered RENEW 360 logo above every sign-in screen. */
 export function AuthLayout({ title, children }: { title: string; children: ReactNode }) {
   return (
     <main className="grid min-h-dvh place-items-center px-4 py-8 sm:px-8">
       <div className="w-full max-w-md">
         <div className="flex flex-col items-center text-center">
           <div className="auth-logo"><BrandMark idPrefix="auth-logo" /></div>
-          <p className="mt-4"><span className="brand-wordmark text-4xl">RENEW</span></p>
-          <p className="brand-subtitle mt-2 text-xs">HEALTH</p>
+          <p aria-hidden="true" className="mt-4 flex items-baseline gap-3 text-4xl">
+            <span className="brand-wordmark">RENEW</span>
+            <span className="brand-number">360</span>
+          </p>
           <span className="sr-only">{productName}</span>
           <p className="mt-4 text-base text-slate-700">{productTagline}</p>
         </div>

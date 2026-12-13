@@ -1,7 +1,7 @@
 @import "tailwindcss";
 
 /*
- * RENEW Health theme: black, gold, and silver.
+ * RENEW 360 theme: black, gold, and silver.
  * The app's existing color names are remapped here so every page follows the theme:
  *   navy  -> platinum text        slate -> dark-theme neutrals (silver text, graphite borders)
  *   teal  -> gold accents          white surfaces -> "surface" (graphite glass)
@@ -182,13 +182,15 @@ header[data-dashboard-chrome] {
   color: transparent;
 }
 
-.brand-subtitle {
+/* The "360" beside the RENEW wordmark: the same letters in silver. */
+.brand-number {
   font-family: var(--font-brand);
-  font-size: 0.6rem;
-  font-weight: 600;
-  letter-spacing: 0.42em;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  line-height: 1;
   color: var(--color-silver);
 }
+
 
 .welcome-panel {
   background-image:

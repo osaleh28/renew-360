@@ -4,7 +4,7 @@
 
 export type SafetyReply = { kind: "emergency" | "medical-advice"; lines: string[] };
 
-export const noDiagnosisOrTreatment = "RENEW Health does not help diagnose or treat conditions. Please ask your healthcare provider.";
+export const noDiagnosisOrTreatment = "RENEW 360 does not help diagnose or treat conditions. Please ask your healthcare provider.";
 export const emergencyLine = "If this is an emergency, call 911 now.";
 
 function normalize(question: string) {
