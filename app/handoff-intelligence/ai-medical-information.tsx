@@ -7,7 +7,7 @@ import type { DocumentTextSection } from "./document-reading";
 
 /**
  * Runs the AI read automatically once a document has been analyzed locally, so one
- * "Analyze Medical Document" button does both. Shows progress, and a retry if it fails.
+ * "Analyze Medical Document" button does both. Offers a retry if it fails.
  */
 export function AiMedicalInformation({ documentId, sections, analysis, runToken, onAnalysisChange }: {
   documentId: string;
@@ -51,23 +51,19 @@ export function AiMedicalInformation({ documentId, sections, analysis, runToken,
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [runToken]);
 
-  if (!hasText || status === "ready" || status === "idle") return null;
+  // Progress is shown once, in the summary below; this box only appears to offer a retry.
+  if (!hasText || status !== "error") return null;
 
   return (
     <div className="my-3 rounded-lg border border-slate-200 bg-surface p-3">
-      {status === "processing" && <p role="status" className="text-sm text-slate-700">Taking a deeper look with AI…</p>}
-      {status === "error" && (
-        <>
-          <p role="alert" className="text-sm text-slate-700">The AI read isn’t available right now. Your findings from RENEW’s own reader are still here.</p>
-          <button
-            type="button"
-            onClick={enhance}
-            className="mt-2 min-h-11 rounded-lg border border-teal-800 px-3 text-sm font-semibold text-teal-900 hover:bg-teal-50"
-          >
-            Try the AI read again
-          </button>
-        </>
-      )}
+      <p role="alert" className="text-sm text-slate-700">The AI read isn’t available right now. Your findings from RENEW’s own reader are still here.</p>
+      <button
+        type="button"
+        onClick={enhance}
+        className="mt-2 min-h-11 rounded-lg border border-teal-800 px-3 text-sm font-semibold text-teal-900 hover:bg-teal-50"
+      >
+        Try the AI read again
+      </button>
     </div>
   );
 }
