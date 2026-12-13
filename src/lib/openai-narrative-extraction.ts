@@ -88,7 +88,7 @@ const instructions = [
   "Split lists into separate findings, even when several items cite the same sentence.",
   "Use the original phrase for the value, dropping introductory articles and replacing line breaks with spaces. Retain drug strengths, dosing frequencies, reactions, and follow-up timing only as written.",
   "For an allergy or reaction, copy the original phrase describing the reaction and the substance together when both are stated.",
-  "Copy the complete supporting sentence or list entry with exact punctuation, spaces, and line breaks. Include a heading when it is on the same line as the entry.",
+  "Copy the complete supporting sentence or list entry with exact punctuation, spaces, and line breaks. Include a heading only when it is on the same line as the entry; never add a heading from a line above it.",
   "Copy the document ID and the cited page number. Use null if no page number is available.",
   "Omit uncertain or unsupported claims. Do not infer missing information, diagnose, give medical advice, or recommend any treatment.",
 ].join(" ");
@@ -130,6 +130,13 @@ async function extractChunk(
 
 function quoteWasSubmitted(chunk: MedicalExtractionDocument, item: AiExtractedMedicalItem | AiMedicalItemForReview): boolean {
   return chunk.sections.some(({ pageNumber, text }) => pageNumber === item.pageNumber && text.includes(item.sourceText));
+}
+
+/** Drops whole lines at the start of a quote that are only a section heading, such as "Allergies:". */
+export function withoutHeadingLines(quotation: string): string {
+  const lines = quotation.split(/\r?\n/);
+  while (lines.length > 1 && /^\s*(?:#{1,6}\s+)?[^\n:]{1,60}:\s*$/.test(lines[0])) lines.shift();
+  return lines.join("\n");
 }
 
 function normalizeForDeduplication(text: string): string {
@@ -183,10 +190,19 @@ export const openAiNarrativeExtraction = {
         recordRejection(diagnostics, category, "invalid-item-shape");
         continue;
       }
-      const result = validateAiMedicalItem({
-        category, text, sourceText, documentId, pageNumber: pageNumber ?? undefined,
+      const validate = (quotation: unknown) => validateAiMedicalItem({
+        category, text, sourceText: quotation, documentId, pageNumber: pageNumber ?? undefined,
         method: "AI-assisted", humanVerified: false, requiresHumanVerification: true,
       }, document);
+      let result = validate(sourceText);
+      // The model sometimes prefixes a quote with the section heading from the line above
+      // ("Medications:\n- Lisinopril 20 mg"), which is not one passage in the document. Retry with
+      // just the entry so a correct finding is not thrown out over how it was quoted.
+      const entryOnly = typeof sourceText === "string" ? withoutHeadingLines(sourceText) : undefined;
+      if (!result.valid && !("review" in result) && entryOnly && entryOnly !== sourceText) {
+        const retry = validate(entryOnly);
+        if (retry.valid || "review" in retry) result = retry;
+      }
       if ("review" in result) {
         const review = result.review;
         if (!quoteWasSubmitted(chunk, review)) {

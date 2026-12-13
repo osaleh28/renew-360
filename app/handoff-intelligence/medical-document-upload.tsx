@@ -150,7 +150,7 @@ export function MedicalDocumentUpload({ demoPatientId }: { demoPatientId?: strin
 
   function saveAiAnalysis(id: string, aiAnalysis: AiAnalysisState) {
     if (readDemoResetVersion() !== resetVersion) return;
-    if (aiAnalysis.status === "confirming") setSummaryDocumentId(id);
+    if (aiAnalysis.status === "processing") setSummaryDocumentId(id);
     setSelection((current) => ({
       ...current,
       documents: current.documents.map((document) => document.id === id ? { ...document, aiAnalysis } : document),

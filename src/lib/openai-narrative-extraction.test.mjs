@@ -166,12 +166,13 @@ test("AI extraction accepts confirmed synthetic PDFs and validates mocked output
     });
   });
 
-  await t.test("blocks production, cross-origin, unconfirmed, and malformed input before contacting the provider", async () => {
+  await t.test("blocks other sites, cross-origin, unconfirmed, and malformed input before contacting the provider", async () => {
     assert.deepEqual(sourceRequest.sections, narrativeDemo.sections);
     process.env.NODE_ENV = "production";
-    assert.equal((await POST(request(sourceRequest))).status, 404);
+    assert.equal((await POST(request(sourceRequest))).status, 403, "the live site refuses requests that don't come from its own pages");
+    assert.equal((await POST(request(sourceRequest, { origin: "https://example.invalid" }))).status, 403);
     process.env.NODE_ENV = "development";
-    assert.equal((await POST(request(sourceRequest, { origin: "https://example.invalid" }))).status, 404);
+    assert.equal((await POST(request(sourceRequest, { origin: "https://example.invalid" }))).status, 403);
     assert.equal((await POST(request({ ...sourceRequest, confirmed: false }))).status, 400);
     assert.equal((await POST(request({ ...sourceRequest, synthetic: false }))).status, 400);
     assert.equal((await POST(request({ ...sourceRequest, synthetic: undefined }))).status, 400);
@@ -484,6 +485,30 @@ test("AI extraction accepts confirmed synthetic PDFs and validates mocked output
     });
   });
 
+  await t.test("keeps findings whose quote wrongly starts with the section heading from the line above", async () => {
+    const text = "Release health summary\nPast Medical History:\n- Opioid use disorder\n- Hypertension\n" +
+      "Discharge Medications:\n- Lisinopril 20 mg once daily\nDrug Allergies:\n- Penicillin (hives)";
+    expectedDocument = { documentId: "synthetic-headed-list", sections: [{ text, pageNumber: 1 }] };
+    const finding = (category, value, heading) => ({ category, text: value, sourceText: `${heading}:\n- ${value}`,
+      documentId: expectedDocument.documentId, pageNumber: 1 });
+    providerOutput = { items: [
+      finding("conditions", "Opioid use disorder", "Past Medical History"),
+      finding("conditions", "Hypertension", "Past Medical History"),
+      finding("medications", "Lisinopril 20 mg once daily", "Discharge Medications"),
+      finding("allergies", "Penicillin (hives)", "Drug Allergies"),
+      { ...finding("conditions", "Asthma", "Past Medical History") },
+    ] };
+    const response = await POST(request({ confirmed: true, synthetic: true, ...expectedDocument }));
+    assert.equal(response.status, 200);
+    const { items } = await response.json();
+    assert.deepEqual(items.map(({ text: value, sourceText }) => [value, sourceText]), [
+      ["Opioid use disorder", "- Opioid use disorder"],
+      ["Hypertension", "- Hypertension"],
+      ["Lisinopril 20 mg once daily", "- Lisinopril 20 mg once daily"],
+      ["Penicillin (hives)", "- Penicillin (hives)"],
+    ], "the heading is dropped from each quote; an invented item is still rejected");
+  });
+
   await t.test("accepts an unfamiliar unpaged narrative without borrowing verification from the known fixture", async () => {
     const text = "The note mentions an itchy rash after adhesive tape.";
     expectedDocument = { documentId: "synthetic-unpaged", sections: [{ text }] };
@@ -684,7 +709,7 @@ test("AI extraction accepts confirmed synthetic PDFs and validates mocked output
         documents: [document], selectedId: documentId, onSelect() {},
       }));
       const html = render(aiOnly);
-      assert.match(html, /Choose <strong>Analyze Medical Document<\/strong> to see local findings/);
+      assert.match(html, /Choose <strong>Analyze Medical Document<\/strong> to see what RENEW finds/);
       assert.doesNotMatch(html, /<details/);
       assert.ok(html.includes(`>${diagnosis.sourceSentence}</blockquote>`));
       assert.ok(html.includes("Human verification required"));

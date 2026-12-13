@@ -147,8 +147,8 @@ test("the upload notice describes fictional data, local storage, and production 
   assert.doesNotMatch(html, /fictional|demonstration|synthetic/i);
   assert.match(html, /is saved in this browser/);
   assert.match(html, /Original files stay in browser memory/);
-  assert.match(html, /AI enhancement is not available on this site/);
-  assert.doesNotMatch(html, /OpenAI/);
+  assert.match(html, /sends its text to OpenAI/, "the live site offers the AI read too");
+  assert.match(html, /not your real ones/);
   process.env.NODE_ENV = "development";
-  assert.match(render(), /OpenAI after you confirm/);
+  assert.equal(render(), html);
 });

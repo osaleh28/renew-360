@@ -28,6 +28,8 @@ export function MedicalDocumentReader({ file, isPdf, documentId, analyzedLocally
 }) {
   const [state, setState] = useState<ReadingState>({ status: "idle" });
   const [analysisError, setAnalysisError] = useState(false);
+  // Pressing Analyze also starts the AI read; "Read all" uses only RENEW's own reader.
+  const [aiRunToken, setAiRunToken] = useState(0);
   const activeRead = useRef<AbortController | null>(null);
   const readTask = useRef<Promise<DocumentTextSection[]> | null>(null);
   const readSections = useRef<DocumentTextSection[] | null>(null);
@@ -150,6 +152,7 @@ export function MedicalDocumentReader({ file, isPdf, documentId, analyzedLocally
           disabled={state.status === "reading"}
           onClick={() => {
             onAnalyze();
+            setAiRunToken((token) => token + 1);
             void analyze().catch(() => {});
           }}
           className="min-h-11 rounded-lg bg-teal-800 px-3 text-sm font-semibold text-ink enabled:hover:bg-teal-900 disabled:opacity-60"
@@ -180,11 +183,12 @@ export function MedicalDocumentReader({ file, isPdf, documentId, analyzedLocally
       {analysisError && <p role="alert" className="mt-2 text-sm text-slate-700">Could not extract medical information. Try again.</p>}
       {state.status === "ready" && (
         <>
-          {process.env.NODE_ENV === "development" && analyzedLocally && (
+          {analyzedLocally && (
             <AiMedicalInformation
               documentId={documentId}
               sections={state.sections}
               analysis={aiAnalysis}
+              runToken={aiRunToken}
               onAnalysisChange={onAiAnalysis}
             />
           )}

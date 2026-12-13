@@ -1,4 +1,4 @@
-import { isLocalDevelopment } from "@/src/lib/local-development-request";
+import { checkAiRequest } from "@/src/lib/ai-request-guard";
 import { isOpenAiConfigured } from "@/src/lib/openai-config";
 import { openAiNarrativeExtraction, type NarrativeExtractionDiagnostics } from "@/src/lib/openai-narrative-extraction";
 import type { MedicalExtractionDocument } from "@/src/lib/ai-medical-extraction";
@@ -60,7 +60,9 @@ async function readRequestBody(request: Request): Promise<string | undefined> {
 }
 
 export async function POST(request: Request): Promise<Response> {
-  if (!isLocalDevelopment(request)) return new Response(null, { status: 404, headers });
+  const access = checkAiRequest(request);
+  if (access === "forbidden") return failure("forbidden", 403);
+  if (access === "too-many") return failure("too_many_requests", 429);
   if (request.headers.get("content-type")?.split(";")[0].trim().toLowerCase() !== "application/json") {
     return failure("invalid_request", 415);
   }

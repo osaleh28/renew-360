@@ -126,12 +126,12 @@ function SummaryFindings({ summary }: { summary: SummaryState }) {
   return (
     <>
       <div role="status" className="mt-3 space-y-1 text-sm text-slate-700">
-        {!ranRules && aiStatus !== "processing" && <p>Choose <strong>Analyze Medical Document</strong> to see local findings.</p>}
-        {ranRules && (aiStatus === "idle" || aiStatus === "confirming") && <p>Showing local analysis results.</p>}
-        {aiStatus === "processing" && <p>AI enhancement is in progress for this document.</p>}
-        {aiStatus === "ready" && <p>AI enhancement is complete. Human verification is required for all findings.</p>}
-        {aiStatus === "empty" && <p>AI enhancement finished. No AI findings passed automated validation.</p>}
-        {aiStatus === "error" && <p>AI enhancement failed. {ranRules && "Local findings are still available below."}</p>}
+        {!ranRules && aiStatus !== "processing" && <p>Choose <strong>Analyze Medical Document</strong> to see what RENEW finds.</p>}
+        {ranRules && (aiStatus === "idle" || aiStatus === "confirming") && <p>Showing results from RENEW’s own reader.</p>}
+        {aiStatus === "processing" && <p>RENEW’s own reader is done. The AI read is in progress…</p>}
+        {aiStatus === "ready" && <p>Read by RENEW and AI. Please check every finding against your records.</p>}
+        {aiStatus === "empty" && <p>The AI read found no conditions, medications, allergies, or follow-up steps it could confirm with a quote from this document.</p>}
+        {aiStatus === "error" && <p>The AI read isn’t available right now. {ranRules && "Results from RENEW’s own reader are below."}</p>}
         {hasRun && <p>Empty categories only indicate that extraction found no items to show.</p>}
       </div>
 
