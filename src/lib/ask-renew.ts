@@ -5,7 +5,7 @@
 import { findConditionConcept, findMedicationConcept } from "./clinical-concepts.ts";
 import { formatRecordDate, type RecordAnalysis, type RecordSource } from "./record-analysis.ts";
 import { recordDetailLabels, type RecordDetailCategory } from "./record-details.ts";
-import { explainMedicalTerm, findTermQuestion, isDefinitionQuestion, medicalTermForms, type TermMatch } from "./medical-terms.ts";
+import { explainMedicalTerm, explainWordEnding, findTermQuestion, isDefinitionQuestion, medicalTermForms, type TermMatch } from "./medical-terms.ts";
 
 export type AskAnswer = {
   lines: string[];
@@ -81,6 +81,8 @@ export function askRenew(question: string, analysis: RecordAnalysis | undefined)
   // "What does HTN mean?" and "What is hypertension?" are answered from the dictionary, even before any records are added.
   const term = findTermQuestion(question);
   if (term) return explainTerm(term, analysis);
+  const ending = explainWordEnding(question);
+  if (ending) return answer(ending, [], [], "This explains how the word is built, not what it means for you. Ask your care team.");
 
   const text = words(question);
   if (!analysis) {
@@ -203,7 +205,7 @@ export function askRenew(question: string, analysis: RecordAnalysis | undefined)
   }
 
   const detailCategory = (Object.keys(recordDetailLabels) as RecordDetailCategory[]).find((category) => ({
-    immunizations: /\b(?:vaccine|vaccines|immuniz\w*|shots?)\b/, "surgical-history": /\b(?:surgery|surgeries|operation|procedure)\b/,
+    immunizations: /\b(?:vaccine|vaccines|immuniz\w*|shots?)\b/, "surgical-history": /\b(?:surgery|surgeries|surgical|operations?|procedures?)\b/,
     providers: /\b(?:who is my|provider|doctors?|physician|clinic)\b/, appointments: /$^/, "treatment-plan": /\b(?:plan|treatment)\b/,
   })[category].test(text));
   if (detailCategory) {

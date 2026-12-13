@@ -13,6 +13,8 @@ export type MedicalTerm = {
   means: string;
   /** One optional sentence of extra context. */
   more?: string;
+  /** "a" or "an" for things you can have or get, so the answer reads "A colonoscopy is …". */
+  article?: "a" | "an";
   /** The full term is already plain English (BID → twice a day), so an abbreviation is answered in one line. */
   plain?: true;
 };
@@ -53,6 +55,7 @@ export const medicalTerms: readonly MedicalTerm[] = [
   { term: "Post-traumatic stress disorder", abbreviations: ["PTSD"], means: "a condition that can follow a frightening or harmful event, with flashbacks, nightmares, or feeling on edge" },
   { term: "Hepatitis C", abbreviations: ["HCV", "Hep C"], means: "a virus that infects the liver", more: "It can now be cured with pills taken for 8 to 12 weeks." },
   { term: "Human immunodeficiency virus", abbreviations: ["HIV"], means: "a virus that weakens the immune system", more: "Daily HIV medicine keeps it under control." },
+  { term: "Arthritis", aliases: ["osteoarthritis"], means: "swelling and pain in the joints, often with stiffness" },
   { term: "Hypothyroidism", means: "an underactive thyroid gland, which can cause tiredness, weight gain, and feeling cold" },
   { term: "Asthma", means: "a long-term condition where the airways tighten and swell, making it hard to breathe" },
   { term: "Neuropathy", means: "nerve damage, often felt as numbness, tingling, or pain in the hands or feet" },
@@ -118,6 +121,50 @@ export const medicalTerms: readonly MedicalTerm[] = [
   { term: "Subcutaneous", abbreviations: ["SubQ", "SC"], means: "given as a shot just under the skin" },
   { term: "Milligram", abbreviations: ["mg"], means: "a unit of weight used for medicine doses (one thousandth of a gram)" },
   { term: "Microgram", abbreviations: ["mcg"], means: "a very small unit of weight used for medicine doses (one thousandth of a milligram)" },
+
+  // Procedures, scans, and screening tests
+  { term: "Colonoscopy", article: "a", means: "a test where a doctor uses a thin, flexible tube with a camera to look inside the large intestine (colon)",
+    more: "It screens for colon cancer and can remove growths called polyps. You take a strong laxative the day before to empty the colon, and you are usually sedated." },
+  { term: "Polyp", article: "a", means: "a small growth on the inside lining of an organ, such as the colon", more: "Most are not cancer, but some can turn into cancer, so they are often removed." },
+  { term: "Polypectomy", article: "a", means: "removing a polyp, often during a colonoscopy" },
+  { term: "Upper endoscopy", article: "an", abbreviations: ["EGD"], aliases: ["esophagogastroduodenoscopy", "endoscopy"],
+    means: "a test where a doctor passes a thin tube with a camera through the mouth to look at the throat, stomach, and start of the small intestine" },
+  { term: "Pap smear", article: "a", aliases: ["Pap test", "Papanicolaou test", "Pap"], means: "a screening test that collects cells from the cervix to check for changes that could lead to cervical cancer",
+    more: "It is done during a pelvic exam and takes only a few minutes. It is often done together with an HPV test." },
+  { term: "Human papillomavirus", abbreviations: ["HPV"], means: "a common virus spread through sexual contact", more: "Some types can cause cervical and other cancers. A vaccine protects against it." },
+  { term: "Pelvic exam", article: "a", means: "an exam of a woman's reproductive organs, often done with a Pap smear" },
+  { term: "Mammogram", article: "a", aliases: ["mammography"], means: "an X-ray of the breasts used to find breast cancer early" },
+  { term: "Prostate-specific antigen test", article: "a", abbreviations: ["PSA"], aliases: ["psa test"], means: "a blood test used to screen for prostate problems, including prostate cancer" },
+  { term: "Biopsy", article: "a", means: "taking a small piece of tissue so it can be checked under a microscope, often to look for cancer" },
+  { term: "Computed tomography scan", article: "a", abbreviations: ["CT", "CAT scan"], aliases: ["CT scan", "CAT scan"], means: "a scan that uses X-rays and a computer to make detailed pictures of the inside of the body" },
+  { term: "Magnetic resonance imaging", abbreviations: ["MRI"], aliases: ["MRI scan"], means: "a scan that uses a strong magnet and radio waves to make detailed pictures, especially of soft tissue like the brain, joints, and organs" },
+  { term: "Ultrasound", article: "an", aliases: ["sonogram"], means: "a scan that uses sound waves to make pictures of the inside of the body, with no radiation" },
+  { term: "Echocardiogram", article: "an", abbreviations: ["Echo", "TTE"], means: "an ultrasound of the heart that shows how well it pumps and how the valves work" },
+  { term: "Stress test", article: "a", means: "a test that checks how the heart works during exercise, or with a medicine that makes the heart work harder" },
+  { term: "Cardiac catheterization", article: "a", aliases: ["heart cath", "cardiac cath"], means: "a procedure where a thin tube is threaded through a blood vessel to the heart to look for blocked arteries" },
+  { term: "Angioplasty", article: "an", abbreviations: ["PCI"], aliases: ["percutaneous coronary intervention"], means: "a procedure that opens a blocked heart artery with a small balloon, often leaving a stent in place" },
+  { term: "Stent", article: "a", means: "a small mesh tube placed inside a blood vessel to keep it open" },
+  { term: "Coronary artery bypass graft", article: "a", abbreviations: ["CABG"], aliases: ["bypass surgery", "heart bypass"],
+    means: "open-heart surgery that uses a blood vessel from another part of the body to route blood around a blocked heart artery" },
+  { term: "Appendectomy", article: "an", means: "surgery to remove the appendix" },
+  { term: "Cholecystectomy", article: "a", aliases: ["gallbladder removal"], means: "surgery to remove the gallbladder" },
+  { term: "Hysterectomy", article: "a", means: "surgery to remove the uterus (womb)" },
+  { term: "Tonsillectomy", article: "a", means: "surgery to remove the tonsils" },
+  { term: "Mastectomy", article: "a", means: "surgery to remove all or part of a breast, usually to treat breast cancer" },
+  { term: "Lumpectomy", article: "a", means: "surgery to remove a lump from the breast while keeping the rest of the breast" },
+  { term: "Colostomy", article: "a", means: "surgery that brings the end of the colon through an opening in the belly, so stool collects in a bag outside the body",
+    more: "It can be temporary or permanent." },
+  { term: "Hernia repair", article: "a", aliases: ["herniorrhaphy", "hernioplasty"], means: "surgery to push bulging tissue back into place and strengthen the weak spot it came through" },
+  { term: "Cesarean section", article: "a", abbreviations: ["C-section"], aliases: ["cesarean", "caesarean section"], means: "a way of delivering a baby through a cut in the belly and uterus" },
+  { term: "Total knee replacement", article: "a", abbreviations: ["TKA", "TKR"], aliases: ["knee replacement", "total knee arthroplasty"], means: "surgery that replaces a damaged knee joint with an artificial one" },
+  { term: "Total hip replacement", article: "a", abbreviations: ["THA", "THR"], aliases: ["hip replacement", "total hip arthroplasty"], means: "surgery that replaces a damaged hip joint with an artificial one" },
+  { term: "Arthroscopy", article: "an", means: "surgery through small cuts that uses a tiny camera to look inside and repair a joint, such as the knee or shoulder" },
+  { term: "Laparoscopy", article: "a", aliases: ["laparoscopic surgery"], means: "surgery through a few small cuts in the belly using a thin camera, instead of one large cut" },
+  { term: "Cataract surgery", means: "surgery that replaces the cloudy lens of the eye with a clear artificial lens" },
+  { term: "Dialysis", aliases: ["hemodialysis"], means: "a treatment that filters waste and extra fluid from the blood when the kidneys can no longer do it",
+    more: "Hemodialysis is usually done at a center three times a week." },
+  { term: "Vasectomy", article: "a", means: "a minor surgery that cuts or blocks the tubes that carry sperm, as permanent birth control" },
+  { term: "Tubal ligation", article: "a", aliases: ["tubes tied"], means: "surgery that closes or blocks the fallopian tubes, as permanent birth control" },
 
   // Words used in records
   { term: "No known drug allergies", abbreviations: ["NKDA"], means: "the patient has no known allergies to any medicine" },
@@ -192,6 +239,32 @@ function termQuestionCandidates(question: string) {
   return { text, candidates: definitionPatterns.map((pattern) => text.match(pattern)?.[1]).filter((match): match is string => Boolean(match)) };
 }
 
+/** Word endings that build many medical words, for terms that are not in the dictionary. */
+const wordEndings: readonly { ending: string; means: string; examples: string }[] = [
+  { ending: "ectomy", means: "surgery to remove something", examples: "an appendectomy removes the appendix" },
+  { ending: "otomy", means: "surgery that makes a cut into something", examples: "a tracheotomy is a cut into the windpipe" },
+  { ending: "ostomy", means: "surgery that makes an opening to the outside of the body", examples: "an ileostomy makes an opening for the small intestine" },
+  { ending: "oscopy", means: "looking inside the body with a thin camera", examples: "a colonoscopy looks inside the colon" },
+  { ending: "plasty", means: "surgery to repair or reshape something", examples: "an angioplasty opens a blood vessel" },
+  { ending: "itis", means: "inflammation (swelling, redness, or irritation)", examples: "arthritis is inflammation of the joints" },
+  { ending: "algia", means: "pain", examples: "neuralgia is nerve pain" },
+  { ending: "emia", means: "a condition of the blood", examples: "anemia means too few red blood cells" },
+  { ending: "megaly", means: "enlargement", examples: "cardiomegaly is an enlarged heart" },
+];
+
+/** For a term not in the dictionary, explains the word ending, such as "-ectomy means surgery to remove something". */
+export function explainWordEnding(question: string) {
+  const { candidates } = termQuestionCandidates(question);
+  const word = candidates[0]?.replace(/^(?:an?|the)\s+/, "");
+  if (!word || /\s/.test(word)) return undefined;
+  const match = wordEndings.find(({ ending }) => word.endsWith(ending) && word.length > ending.length + 2);
+  if (!match) return undefined;
+  return [
+    `"${word.charAt(0).toUpperCase() + word.slice(1)}" is not in RENEW's medical dictionary yet, but words ending in "-${match.ending}" mean ${match.means}. For example, ${match.examples}.`,
+    "Ask your care team or pharmacist exactly what this one means.",
+  ];
+}
+
 /** True for "What does X mean?"-style questions, whether or not X is in the dictionary. */
 export function isDefinitionQuestion(question: string) {
   const { text } = termQuestionCandidates(question);
@@ -218,7 +291,8 @@ export function explainMedicalTerm({ entry, viaAbbreviation, viaAlias }: TermMat
   } else {
     if (viaAbbreviation) lines.push(`"${viaAbbreviation}" is short for ${lowerFirst(entry.term)}.`);
     if (viaAlias) lines.push(`"${capitalize(viaAlias)}" is another name for ${lowerFirst(entry.term)}.`);
-    lines.push(`${entry.term} ${/^(?:a|an|the)\s/.test(entry.means) ? "is" : "means"} ${entry.means}.`);
+    const subject = entry.article ? capitalize(`${entry.article} ${lowerFirst(entry.term)}`) : entry.term;
+    lines.push(`${subject} ${entry.article || /^(?:a|an|the)\s/.test(entry.means) ? "is" : "means"} ${entry.means}.`);
   }
   if (entry.more) lines.push(entry.more);
   return lines;
@@ -230,7 +304,7 @@ function capitalize(text: string) {
 
 /** Lowercases the first letter, but keeps names that start with an acronym or a capitalized word in a name ("Hepatitis C"). */
 function lowerFirst(term: string) {
-  return /^[A-Z]{2,}/.test(term) || /^Hepatitis|^Human/.test(term) ? term : term.charAt(0).toLowerCase() + term.slice(1);
+  return /^(?:[A-Z]{2,}|Pap\b|Hepatitis|Human)/.test(term) ? term : term.charAt(0).toLowerCase() + term.slice(1);
 }
 
 /** Every way the term can be written, for finding it in the patient's records. */

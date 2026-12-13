@@ -127,6 +127,18 @@ test("Ask RENEW explains medical terms and abbreviations in plain language", () 
   assert.match(askRenew("What is my lisinopril dose?", analysis).lines[0], /most recent medication list/);
   assert.match(askRenew("What is my A1c?", analysis).lines[0], /^Hemoglobin A1c: /);
 
+  // Procedures, scans, and screenings.
+  assert.match(askRenew("What is a colonoscopy?", analysis).lines[0], /^A colonoscopy is a test .* camera .*colon/);
+  assert.match(askRenew("What is a Pap Smear?", analysis).lines[0], /^A Pap smear is a screening test .* cervix/);
+  assert.equal(askRenew("What is CABG?", analysis).lines[0], '"CABG" is short for coronary artery bypass graft.');
+  const appendectomy = askRenew("What is an appendectomy?", analysis);
+  assert.equal(appendectomy.lines[0], "An appendectomy is surgery to remove the appendix.");
+  assert.match(appendectomy.lines.at(-1)!, /appears in your records/);
+
+  // A word that is not in the dictionary is explained by its ending, without claiming more.
+  assert.match(askRenew("What does pericardiectomy mean?", analysis).lines[0], /not in RENEW's medical dictionary yet, but words ending in "-ectomy" mean surgery to remove something/);
+  assert.doesNotMatch(askRenew("What is a prognosis?", analysis).lines[0], /words ending/);
+
   // An unknown word is not guessed at.
   assert.match(askRenew("What does xyzzy mean?", analysis).lines[0], /not in RENEW's medical dictionary/);
 });
