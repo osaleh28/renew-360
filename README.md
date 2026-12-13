@@ -6,12 +6,12 @@ RENEW 360 is a fictional-data demonstration of healthcare continuity after incar
 
 | Area | What you can do |
 | --- | --- |
-| Home | See your records at a glance: how many discrepancies are open, your current medications, and your reentry readiness. |
+| Home | See your records at a glance: how many discrepancies are open and your current medications. |
 | My Documents | Upload PDFs and scanned documents. RENEW reads them with text extraction and OCR, saves the extracted text in this browser, and can compare any two side by side. |
 | My Discrepancies | Every place your records disagree, change, or leave something out, with the original source, why it may matter, questions to ask, and a status you track. Resolving one requires a note on who confirmed it. |
 | My Health and Journey | Your medications, diagnoses, allergies, lab trends, and timeline, optionally grouped by period of care. |
 | Doctor Visit Prep and Health Passport | Printable questions for your next appointment, and a passport that separates confirmed, unresolved, and self-reported information. |
-| My Reentry Plan and What's Missing | A readiness checklist and the care gaps your records do not cover. |
+| What's Missing | The care gaps and basics your records do not cover. |
 | Ask RENEW | Plain-language answers drawn only from your records, with sources and uncertainty notes. No AI model is used. |
 
 ## Technology

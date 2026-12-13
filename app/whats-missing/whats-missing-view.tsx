@@ -1,10 +1,9 @@
 "use client";
 
-import Link from "next/link";
 import { careRulesVersion } from "@/src/lib/clinical-safety-checks";
 import type { Patient } from "@/src/types/patient";
 import { PriorityBadge } from "../handoff-intelligence/reconciliation-panel";
-import { cardClass, linkClass, PageHeading, RecordsEmptyState, SourceExcerpts } from "../records/record-ui";
+import { cardClass, PageHeading, RecordsEmptyState, SourceExcerpts } from "../records/record-ui";
 import { useRecordAnalysis } from "../records/use-record-library";
 
 export function WhatsMissingView({ patient }: { patient: Patient }) {
@@ -17,15 +16,14 @@ export function WhatsMissingView({ patient }: { patient: Patient }) {
       </div>
     );
   }
-  const { careGaps, careRules, transitionNeeds, records } = analysis;
+  const { careGaps, careRules, records } = analysis;
   const found = careRules.filter(({ status }) => status === "found").length;
 
   return (
     <div className="space-y-6">
       <PageHeading title="What's Missing?">
         <p>
-          RENEW checks your {records.length} records for care that your conditions and medications usually need, and for the basics of a
-          safe move into community care. &ldquo;Missing&rdquo; means not found in these documents. It may exist somewhere else.
+          RENEW checks your {records.length} records for care that your conditions and medications usually need. &ldquo;Missing&rdquo; means not found in these documents. It may exist somewhere else.
         </p>
       </PageHeading>
 
@@ -70,24 +68,6 @@ export function WhatsMissingView({ patient }: { patient: Patient }) {
         </details>
       </section>
 
-      <section className={cardClass}>
-        <h2 className="text-xl font-bold text-navy">Transition-of-care needs</h2>
-        <p className="mt-1 text-sm text-slate-700">Things that help people stay well in the first weeks after a move in care.</p>
-        {transitionNeeds.length === 0 ? <p className="mt-3 text-sm font-semibold text-navy">Your records cover these basics.</p> : (
-          <ul className="mt-4 grid gap-3 md:grid-cols-2">
-            {transitionNeeds.map((need) => (
-              <li key={need.id} className="flex flex-col rounded-xl border border-slate-200 bg-canvas p-4">
-                <div className="flex items-start justify-between gap-2">
-                  <h3 className="font-semibold text-navy">{need.title}</h3>
-                  <PriorityBadge priority={need.priority} />
-                </div>
-                <p className="mt-2 flex-1 text-sm text-slate-700">{need.detail}</p>
-                <Link href={need.action.href} className={`mt-3 text-sm ${linkClass}`}>{need.action.label}</Link>
-              </li>
-            ))}
-          </ul>
-        )}
-      </section>
     </div>
   );
 }

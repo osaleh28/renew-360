@@ -1,6 +1,6 @@
 // The shared record engine. Every RENEW page reads its information from analyzeRecords():
 // the patient's documents in date order, a medical profile, discrepancies with their sources,
-// lab trends, care gaps, and transition-of-care needs.
+// lab trends, and care gaps.
 //
 // Ground rules:
 // - Something missing from a later record is "not listed", never "stopped" or "resolved".
@@ -81,7 +81,6 @@ export type ProfileEntry = {
 
 export type LabTrend = { lab: LabId; label: string; typicalRange?: string; results: (LabResult & { date?: string; documentName: string })[] };
 
-export type TransitionNeed = { id: string; title: string; detail: string; priority: DiscrepancyPriority; action: { label: string; href: string } };
 
 const dayMs = 24 * 60 * 60 * 1000;
 const sameEpisodeDays = 30;
@@ -429,52 +428,9 @@ export function analyzeRecords(inputs: readonly RecordInput[]) {
   return {
     records, discrepancies, profile, labTrends: [...trends.values()], timeline,
     careGaps: careRules.gaps, careRules: careRules.rules as RuleResult[],
-    transitionNeeds: findTransitionNeeds(records, profile.medications),
   };
 }
 
 export type RecordAnalysis = ReturnType<typeof analyzeRecords>;
 export type { RuleResult, SafetyCheck };
 
-function findTransitionNeeds(records: readonly AnalyzedRecord[], medications: readonly ProfileEntry[]): TransitionNeed[] {
-  if (!records.length) return [];
-  const text = records.flatMap(({ sections }) => sections.map(({ text }) => text)).join("\n");
-  const needs: TransitionNeed[] = [];
-  const onMoud = medications.some(({ label }) => medicationClasses(label).includes("moud"));
-  const datedAppointment = records.some(({ details }) => details.some(({ category, text: detail }) => category === "appointments" && /\d/.test(detail)));
-  if (!datedAppointment) {
-    needs.push({ id: "appointment", priority: "high", title: "No appointment with a date in your records",
-      detail: "Your records give follow-up timing, but no booked appointment. A booked first visit is one of the best protections after release.",
-      action: { label: "Track it in your reentry plan", href: "/reentry-plan" } });
-  }
-  if (!/\bpharmacy\b/i.test(text)) {
-    needs.push({ id: "pharmacy", priority: onMoud ? "high" : "medium", title: "No pharmacy named in your records",
-      detail: "Knowing which pharmacy will fill your prescriptions helps avoid a gap in medicine.",
-      action: { label: "Track it in your reentry plan", href: "/reentry-plan" } });
-  }
-  if (!/\b(?:medicaid|insurance|insured|coverage|medicare)\b/i.test(text)) {
-    needs.push({ id: "insurance", priority: "medium", title: "No insurance or Medicaid information in your records",
-      detail: "Many states let people apply for Medicaid before or right after release. Coverage affects where you can get care and prescriptions.",
-      action: { label: "Add it to your reentry plan", href: "/reentry-plan" } });
-  }
-  if (!/\b(?:refills?|days? supply|bridge supply|supply of)\b/i.test(text)) {
-    needs.push({ id: "supply", priority: onMoud ? "high" : "medium", title: "No medication supply or refill information",
-      detail: onMoud
-        ? "Your records do not say how much medicine you left with or when refills are due. This matters most for buprenorphine or methadone."
-        : "Your records do not say how much medicine you left with or when refills are due.",
-      action: { label: "Ask about refills at your visit", href: "/visit-prep" } });
-  }
-  const latestLabDate = records.filter(({ labs, date }) => date && labs.some((lab) => lab.lab !== "blood-pressure")).map(({ date }) => date!).sort().at(-1);
-  const latestDate = records.map(({ date }) => date).filter(Boolean).sort().at(-1);
-  if (!latestLabDate || (latestDate && (daysApart(latestLabDate, latestDate) ?? 0) > 365)) {
-    needs.push({ id: "labs", priority: "medium", title: latestLabDate ? "No lab results from the past year" : "No lab results in your records",
-      detail: "Recent lab results help a new clinician pick up your care without repeating tests.",
-      action: { label: "Add it to your visit questions", href: "/visit-prep" } });
-  }
-  if (!records.some(({ title, name }) => /\b(?:release|discharge)\b/i.test(title + " " + name))) {
-    needs.push({ id: "release-summary", priority: "medium", title: "No release or discharge summary uploaded",
-      detail: "A release summary usually lists your medicines and follow-up plan at the time you left.",
-      action: { label: "Upload it in My Documents", href: "/handoff-intelligence" } });
-  }
-  return needs;
-}

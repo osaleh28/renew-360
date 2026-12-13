@@ -150,7 +150,7 @@ export function askRenew(question: string, analysis: RecordAnalysis | undefined)
   }
 
   if (/\b(?:missing|gaps?|incomplete|need|needs)\b/.test(text)) {
-    const items = [...analysis.careGaps.map(({ title }) => title), ...analysis.transitionNeeds.map(({ title }) => title)];
+    const items = analysis.careGaps.map(({ title }) => title);
     return answer(items.length ? ["Things I could not find in your records:", ...items.map((item) => `• ${item}`)] : ["I did not find obvious gaps in your records."],
       analysis.careGaps.flatMap(({ evidence }) => evidence.map((item) => {
         const record = analysis.records.find(({ id }) => id === item.documentId);

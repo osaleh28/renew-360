@@ -49,7 +49,7 @@ export function HomeOverview({ patient }: { patient: Patient }) {
               <Stat value={documents.length} label={documents.length === 1 ? "record" : "records"} href="/handoff-intelligence" />
               <Stat value={outstanding.length} label="discrepancies to review" href="/discrepancies" />
               <Stat value={highPriority.length} label="high priority" href="/discrepancies" />
-              <Stat value={(analysis?.careGaps.length ?? 0) + (analysis?.transitionNeeds.length ?? 0)} label="things missing" href="/whats-missing" />
+              <Stat value={analysis?.careGaps.length ?? 0} label="things missing" href="/whats-missing" />
             </div>
             {highPriority.length > 0 && (
               <div className="mt-4">

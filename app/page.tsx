@@ -3,7 +3,6 @@ import { DashboardShell } from "./components/dashboard-shell";
 import { HealthInformation } from "./components/health-information";
 import { productName, productTagline } from "./dashboard-content";
 import { HomeOverview } from "./home-overview";
-import { ReentryReadinessCard } from "./readiness/reentry-readiness-card";
 
 export default function Home() {
   const [demoPatient] = demoPatients;
@@ -22,7 +21,6 @@ export default function Home() {
           </p>
         </section>
         {demoPatient && <HomeOverview patient={demoPatient} />}
-        {demoPatient && <ReentryReadinessCard patient={demoPatient} />}
         {demoPatient && <HealthInformation patient={demoPatient} />}
       </div>
     </DashboardShell>

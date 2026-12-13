@@ -61,10 +61,6 @@ export function buildVisitQuestions(analysis: RecordAnalysis | undefined, review
   for (const gap of analysis?.careGaps ?? []) {
     questions.push({ id: `gap:${gap.ruleId}`, text: `My records do not show this: ${gap.title.toLowerCase()}. Is something needed?`, topic: gap.title, priority: gap.priority, source: "care-gap" });
   }
-  for (const need of analysis?.transitionNeeds ?? []) {
-    if (need.priority !== "high") continue;
-    questions.push({ id: `need:${need.id}`, text: `${need.title}. Can you help me with this?`, topic: need.title, priority: need.priority, source: "care-gap" });
-  }
   const rank = { high: 0, medium: 1, routine: 2 };
   questions.sort((a, b) => rank[a.priority] - rank[b.priority]);
   return [...questions, ...preparation.custom.map(({ id, text: question }) => ({ id, text: question, topic: "My own question", priority: "medium" as const, source: "you" as const }))];
