@@ -156,6 +156,14 @@ test("Ask RENEW explains medical terms and abbreviations in plain language", () 
   assert.equal(askRenew("What is Narcan?", analysis).sources.length, 0);
   assert.match(askRenew("What is my metformin dose?", analysis).lines[0], /500 mg twice daily/);
 
+  // Vaccines.
+  assert.equal(askRenew("What is a flu shot?", analysis).lines[0], "A flu shot is a yearly vaccine that protects against the flu.");
+  assert.equal(askRenew("What is Shingrix?", analysis).lines[0], '"Shingrix" is a brand name for a shingles vaccine.');
+  const tdap = askRenew("What is Tdap?", analysis);
+  assert.match(tdap.lines[1], /^A tetanus, diphtheria, and pertussis vaccine is a vaccine/);
+  assert.match(tdap.lines.at(-1)!, /"- Tdap \(2019\)"/);
+  assert.match(askRenew("What vaccines have I had?", analysis).lines.join(" "), /Tdap \(2019\)/);
+
   // A word that is not in the dictionary is explained by its ending, without claiming more.
   assert.match(askRenew("What does pericardiectomy mean?", analysis).lines[0], /not in RENEW's medical dictionary yet, but words ending in "-ectomy" mean surgery to remove something/);
   assert.doesNotMatch(askRenew("What is a prognosis?", analysis).lines[0], /words ending/);

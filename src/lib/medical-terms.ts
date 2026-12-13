@@ -355,6 +355,53 @@ export const medicalTerms: readonly MedicalTerm[] = [
   { term: "Vasectomy", article: "a", means: "a minor surgery that cuts or blocks the tubes that carry sperm, as permanent birth control" },
   { term: "Tubal ligation", article: "a", aliases: ["tubes tied"], means: "surgery that closes or blocks the fallopian tubes, as permanent birth control" },
 
+  // Vaccines and the illnesses they prevent
+  { term: "Vaccine", article: "a", aliases: ["vaccination", "immunization", "shot"],
+    means: "a medicine, usually a shot, that teaches your immune system to fight an illness before you catch it" },
+  { term: "Flu shot", article: "a", aliases: ["influenza vaccine", "flu vaccine", "seasonal flu vaccine"], brands: ["Fluzone", "Flucelvax", "FluMist"],
+    means: "a yearly vaccine that protects against the flu", more: "The flu virus changes each year, so a new shot is recommended every fall." },
+  { term: "Influenza", aliases: ["flu", "the flu"], means: "a contagious virus that causes fever, cough, body aches, and tiredness",
+    more: "It can be serious for older adults and people with long-term conditions. A yearly flu shot lowers the risk." },
+  { term: "COVID-19 vaccine", article: "a", aliases: ["COVID vaccine", "COVID shot", "COVID booster", "COVID-19 booster"], brands: ["Comirnaty", "Spikevax", "Novavax"],
+    means: "a vaccine that lowers the chance of serious illness from COVID-19", more: "Updated versions are usually offered once a year." },
+  { term: "COVID-19", aliases: ["COVID", "coronavirus"], means: "an illness caused by a coronavirus that can affect the lungs and other organs" },
+  { term: "Tetanus and diphtheria vaccine", abbreviations: ["Td"], aliases: ["tetanus shot", "tetanus booster"], article: "a",
+    means: "a booster shot that protects against tetanus and diphtheria", more: "Adults need a tetanus booster (Td or Tdap) every 10 years, or sooner after a deep or dirty wound." },
+  { term: "Tetanus", aliases: ["lockjaw"], means: "a serious infection from bacteria that enter through a cut or wound, causing painful muscle stiffness" },
+  { term: "Pertussis", aliases: ["whooping cough"], means: "whooping cough: a contagious infection that causes long, hard coughing fits", more: "It is most dangerous for babies." },
+  { term: "DTaP", means: "the childhood version of the tetanus, diphtheria, and whooping cough vaccine" },
+  { term: "Measles, mumps, and rubella vaccine", abbreviations: ["MMR", "MMRV"], article: "a",
+    means: "a vaccine that protects against measles, mumps, and rubella", more: "Most people get two doses in childhood. Adults without proof of immunity may need it." },
+  { term: "Measles", means: "a very contagious virus that causes fever and a rash and can lead to serious complications" },
+  { term: "Varicella vaccine", aliases: ["chickenpox vaccine", "varicella"], brands: ["Varivax"], article: "a",
+    means: "a vaccine that protects against chickenpox", more: "Adults who never had chickenpox or the vaccine usually need two doses." },
+  { term: "Shingles vaccine", aliases: ["zoster vaccine", "recombinant zoster vaccine", "RZV"], brands: ["Shingrix"], article: "a",
+    means: "a vaccine that protects against shingles", more: "It is recommended for adults 50 and older, given as 2 doses a few months apart." },
+  { term: "Shingles", aliases: ["herpes zoster", "zoster"], means: "a painful, blistering rash caused when the chickenpox virus wakes up again years later" },
+  { term: "Pneumococcal vaccine", aliases: ["pneumonia vaccine", "pneumonia shot", "PCV20", "PCV21", "PCV15", "PPSV23"], brands: ["Prevnar 20", "Prevnar", "Capvaxive", "Vaxneuvance", "Pneumovax 23", "Pneumovax"],
+    article: "a", means: "a vaccine that protects against pneumococcal bacteria, a common cause of pneumonia, meningitis, and blood infections",
+    more: "It is recommended for adults 50 and older, and for younger adults with some conditions such as diabetes, lung disease, or HIV." },
+  { term: "Pneumonia", means: "an infection of the lungs that causes cough, fever, and trouble breathing" },
+  { term: "Hepatitis B vaccine", aliases: ["hep b vaccine", "HepB"], brands: ["Heplisav-B", "Engerix-B", "Recombivax HB", "PreHevbrio"], article: "a",
+    means: "a vaccine that protects against hepatitis B, a virus that can damage the liver", more: "It is given as 2 or 3 shots, depending on the brand." },
+  { term: "Hepatitis B", abbreviations: ["HBV"], aliases: ["hep b"], means: "a virus that infects the liver and can cause long-term liver damage",
+    more: "It spreads through blood and sexual contact. A vaccine prevents it." },
+  { term: "Hepatitis A vaccine", aliases: ["hep a vaccine", "HepA"], brands: ["Havrix", "Vaqta"], article: "a", means: "a vaccine that protects against hepatitis A, a liver infection spread through food, water, or close contact" },
+  { term: "Hepatitis A and B vaccine", brands: ["Twinrix"], article: "a", means: "a combined vaccine that protects against both hepatitis A and hepatitis B" },
+  { term: "HPV vaccine", article: "an", aliases: ["human papillomavirus vaccine"], brands: ["Gardasil 9", "Gardasil"],
+    means: "a vaccine that protects against the types of HPV that cause most cervical and other cancers", more: "It is recommended through age 26, and some adults up to 45 can get it after talking with a clinician." },
+  { term: "RSV vaccine", article: "an", brands: ["Arexvy", "Abrysvo", "mResvia"],
+    means: "a vaccine that protects against respiratory syncytial virus (RSV), which can cause serious lung infections in older adults", more: "It is recommended once for adults 75 and older, and for some adults 50 to 74." },
+  { term: "Meningococcal vaccine", aliases: ["meningitis vaccine", "MenACWY", "MenB"], brands: ["Menveo", "MenQuadfi", "Bexsero", "Trumenba", "Penbraya"], article: "a",
+    means: "a vaccine that protects against bacteria that cause meningitis, a dangerous infection of the lining of the brain and spinal cord" },
+  { term: "Polio vaccine", abbreviations: ["IPV"], article: "a", means: "a vaccine that protects against polio, usually given in childhood" },
+  { term: "Booster", article: "a", aliases: ["booster shot", "booster dose"], means: "an extra dose of a vaccine that renews your protection after it fades" },
+  { term: "Vaccine series", article: "a", aliases: ["series"], means: "a set of doses of the same vaccine given over weeks or months. You need all of them for full protection" },
+  { term: "Titer", article: "a", aliases: ["antibody titer", "titre"], means: "a blood test that checks whether you are already protected against an illness, such as hepatitis B or measles" },
+  { term: "Immunization record", article: "an", aliases: ["vaccine record", "vaccination record", "shot record", "vaccine card"],
+    means: "a list of the vaccines you have had and when", more: "Your state's immunization registry may have a copy if you lost yours." },
+  { term: "Up to date", aliases: ["up-to-date"], means: "you have had every vaccine dose currently recommended for your age and health" },
+
   // Words used in records
   { term: "No known drug allergies", abbreviations: ["NKDA"], means: "the patient has no known allergies to any medicine" },
   { term: "No known allergies", abbreviations: ["NKA"], means: "the patient has no known allergies of any kind" },
@@ -371,7 +418,7 @@ export const medicalTerms: readonly MedicalTerm[] = [
   { term: "Status post", abbreviations: ["s/p"], means: "after; used for a past surgery or event, as in \"s/p appendectomy\"" },
   { term: "Complains of", abbreviations: ["c/o"], means: "the symptom the patient reported" },
   { term: "Within normal limits", abbreviations: ["WNL"], means: "the result is in the normal range" },
-  { term: "Tetanus, diphtheria, and pertussis vaccine", abbreviations: ["Tdap"], means: "a vaccine that protects against tetanus, diphtheria, and whooping cough",
+  { term: "Tetanus, diphtheria, and pertussis vaccine", abbreviations: ["Tdap"], article: "a", means: "a vaccine that protects against tetanus, diphtheria, and whooping cough",
     more: "Adults usually get a booster every 10 years." },
   { term: "Discharge summary", means: "a document written when you leave a hospital or facility that lists your diagnoses, medicines, and follow-up plans" },
   { term: "Intake", aliases: ["intake assessment"], means: "the first health check when you arrive at a new facility or clinic" },
@@ -483,7 +530,7 @@ export function explainMedicalTerm({ entry, viaAbbreviation, viaAlias, viaBrand 
     lines.push(`"${viaAbbreviation}" means ${lowerFirst(entry.term)}.`);
   } else {
     if (viaAbbreviation) lines.push(`"${viaAbbreviation}" is short for ${lowerFirst(entry.term)}.`);
-    if (viaBrand) lines.push(`"${viaBrand}" is a brand name for ${lowerFirst(entry.term)}.`);
+    if (viaBrand) lines.push(`"${viaBrand}" is a brand name for ${entry.article ? `${entry.article} ` : ""}${lowerFirst(entry.term)}.`);
     if (viaAlias) lines.push(`"${capitalize(viaAlias)}" is another name for ${entry.article ? `${entry.article} ` : ""}${lowerFirst(entry.term)}.`);
     const subject = entry.article ? capitalize(`${entry.article} ${lowerFirst(entry.term)}`) : entry.term;
     const verb = entry.plural ? "are" : entry.article || /^(?:a|an|the)\s/.test(entry.means) ? "is" : "means";
