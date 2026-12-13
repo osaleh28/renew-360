@@ -135,6 +135,17 @@ test("Ask RENEW explains medical terms and abbreviations in plain language", () 
   assert.equal(appendectomy.lines[0], "An appendectomy is surgery to remove the appendix.");
   assert.match(appendectomy.lines.at(-1)!, /appears in your records/);
 
+  // Common lab tests and result flags.
+  assert.equal(askRenew("What is a CBC?", analysis).lines[0], '"CBC" is short for complete blood count.');
+  assert.match(askRenew("What is cholesterol?", analysis).lines[0], /^Cholesterol is a waxy fat in the blood/);
+  assert.match(askRenew("What are platelets?", analysis).lines[0], /^Platelets are small blood cells/);
+  assert.match(askRenew("What does (H) mean?", analysis).lines[0], /^"\(H\)" means high: the result is above the lab's reference range/);
+  assert.equal(askRenew("What does mg mean?", analysis).lines[0], '"mg" is short for milligram.');
+  // "Hemoglobin A1c" lines are a different test, so they do not count as hemoglobin.
+  assert.equal(askRenew("What is hemoglobin?", analysis).sources.length, 0);
+  // A lab the records do not contain is reported as not found.
+  assert.equal(askRenew("What is my cholesterol?", analysis).lines[0], "I did not find a cholesterol result in your records.");
+
   // A word that is not in the dictionary is explained by its ending, without claiming more.
   assert.match(askRenew("What does pericardiectomy mean?", analysis).lines[0], /not in RENEW's medical dictionary yet, but words ending in "-ectomy" mean surgery to remove something/);
   assert.doesNotMatch(askRenew("What is a prognosis?", analysis).lines[0], /words ending/);

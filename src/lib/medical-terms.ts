@@ -15,6 +15,8 @@ export type MedicalTerm = {
   more?: string;
   /** "a" or "an" for things you can have or get, so the answer reads "A colonoscopy is …". */
   article?: "a" | "an";
+  /** The term is plural ("Platelets"), so the answer reads "Platelets are …". */
+  plural?: true;
   /** The full term is already plain English (BID → twice a day), so an abbreviation is answered in one line. */
   plain?: true;
 };
@@ -83,11 +85,70 @@ export const medicalTerms: readonly MedicalTerm[] = [
     more: "Lower numbers mean the kidneys are working less well." },
   { term: "Low-density lipoprotein", abbreviations: ["LDL"], aliases: ["LDL cholesterol"], means: "the \"bad\" cholesterol that can build up in blood vessels" },
   { term: "High-density lipoprotein", abbreviations: ["HDL"], aliases: ["HDL cholesterol"], means: "the \"good\" cholesterol that helps clear other cholesterol from the blood" },
-  { term: "Complete blood count", abbreviations: ["CBC"], means: "a blood test that counts your red cells, white cells, and platelets" },
+  { term: "Complete blood count", abbreviations: ["CBC"], aliases: ["CBC with differential", "blood count"], article: "a",
+    means: "a common blood test that counts your red blood cells, white blood cells, and platelets",
+    more: "It can show anemia, infection, or problems with clotting." },
   { term: "Basic metabolic panel", abbreviations: ["BMP"], means: "a blood test that checks blood sugar, salts, and kidney function" },
   { term: "Comprehensive metabolic panel", abbreviations: ["CMP"], means: "a blood test that checks blood sugar, salts, kidney function, and liver function" },
   { term: "Thyroid-stimulating hormone", abbreviations: ["TSH"], means: "a blood test that shows how well your thyroid is working" },
   { term: "International normalized ratio", abbreviations: ["INR"], means: "a blood test that shows how fast your blood clots", more: "It is checked often for people taking warfarin." },
+  // Common lab tests and results
+  { term: "Cholesterol", means: "a waxy fat in the blood. Your body needs some, but too much can build up in blood vessels and raise the risk of heart attack and stroke",
+    more: "A lipid panel measures it, split into LDL (\"bad\"), HDL (\"good\"), and triglycerides." },
+  { term: "Total cholesterol", means: "all the cholesterol in your blood, LDL and HDL together" },
+  { term: "Triglycerides", plural: true, aliases: ["TG"], means: "the most common type of fat in the blood", more: "High levels raise heart risk. Sugar, alcohol, and large meals can raise them." },
+  { term: "Lipid panel", aliases: ["lipid profile", "cholesterol panel", "lipids"], article: "a",
+    means: "a blood test that measures total cholesterol, LDL, HDL, and triglycerides", more: "You may be asked not to eat for 9 to 12 hours before it." },
+  { term: "Hemoglobin", abbreviations: ["Hgb", "Hb"], means: "the protein in red blood cells that carries oxygen", more: "A low level is called anemia." },
+  { term: "Hematocrit", abbreviations: ["Hct"], means: "the share of your blood made up of red blood cells" },
+  { term: "Anemia", means: "having too few healthy red blood cells or too little hemoglobin, which can make you tired, weak, or short of breath" },
+  { term: "White blood cells", plural: true, abbreviations: ["WBC"], aliases: ["white blood cell count", "white count"], means: "the cells that fight infection",
+    more: "A high count can mean infection or inflammation; a low count can make infections more likely." },
+  { term: "Red blood cells", plural: true, abbreviations: ["RBC"], aliases: ["red blood cell count"], means: "the cells that carry oxygen from the lungs to the rest of the body" },
+  { term: "Platelets", plural: true, abbreviations: ["PLT"], aliases: ["platelet count"], means: "small blood cells that help your blood clot and stop bleeding" },
+  { term: "Glucose", aliases: ["blood glucose", "blood sugar"], means: "the sugar in your blood, which your body uses for energy",
+    more: "A fasting glucose is measured after not eating for at least 8 hours." },
+  { term: "Fasting", means: "not eating or drinking anything except water for a set time, usually 8 to 12 hours, before a test" },
+  { term: "Blood urea nitrogen", abbreviations: ["BUN"], means: "a waste product in the blood that, along with creatinine, shows how well your kidneys are working" },
+  { term: "Sodium", abbreviations: ["Na"], means: "a salt in the blood that helps control fluid balance, nerves, and muscles" },
+  { term: "Potassium", abbreviations: ["K"], means: "a mineral in the blood that helps your heart, nerves, and muscles work",
+    more: "Levels that are too high or too low can affect the heart rhythm. Some blood pressure medicines raise it." },
+  { term: "Chloride", abbreviations: ["Cl"], means: "a salt in the blood that works with sodium to keep fluids balanced" },
+  { term: "Bicarbonate", abbreviations: ["CO2", "HCO3"], means: "a substance in the blood that keeps it from getting too acidic" },
+  { term: "Calcium", abbreviations: ["Ca"], means: "a mineral needed for strong bones, and for the heart, muscles, and nerves to work" },
+  { term: "Magnesium", means: "a mineral that helps the muscles, nerves, and heart rhythm" },
+  { term: "Albumin", means: "a protein made by the liver that keeps fluid in the blood vessels", more: "In urine, it can be an early sign of kidney damage." },
+  { term: "Urine albumin-to-creatinine ratio", abbreviations: ["UACR", "ACR"], aliases: ["microalbumin", "urine microalbumin"],
+    means: "a urine test that checks for small amounts of protein, an early sign of kidney damage from diabetes or high blood pressure" },
+  { term: "Liver function tests", plural: true, abbreviations: ["LFTs", "LFT"], aliases: ["liver panel", "hepatic panel"], means: "blood tests that show how well your liver is working" },
+  { term: "Alanine aminotransferase", abbreviations: ["ALT", "SGPT"], means: "a liver enzyme. High levels can mean the liver is inflamed or damaged" },
+  { term: "Aspartate aminotransferase", abbreviations: ["AST", "SGOT"], means: "an enzyme found mostly in the liver and muscles. High levels can mean liver or muscle damage" },
+  { term: "Alkaline phosphatase", abbreviations: ["ALP", "Alk phos"], means: "an enzyme from the liver and bones. High levels can point to a liver or bone problem" },
+  { term: "Bilirubin", means: "a yellow substance made when old red blood cells break down", more: "High levels can cause yellow skin or eyes (jaundice) and can point to a liver problem." },
+  { term: "Urinalysis", abbreviations: ["UA"], aliases: ["urine test"], article: "a",
+    means: "a test of your urine that can show infection, kidney problems, or high blood sugar" },
+  { term: "Urine drug screen", abbreviations: ["UDS", "UTOX"], aliases: ["drug test", "urine toxicology", "tox screen"], article: "a",
+    means: "a urine test that checks for certain drugs or medicines in your body" },
+  { term: "Prothrombin time", abbreviations: ["PT/INR"], means: "a blood test that measures how long your blood takes to clot", more: "It is reported with the INR." },
+  { term: "Troponin", means: "a protein released into the blood when the heart muscle is damaged", more: "It is checked to find out whether chest pain is a heart attack." },
+  { term: "B-type natriuretic peptide", abbreviations: ["BNP", "NT-proBNP"], means: "a blood test that is often high when the heart is under strain, such as in heart failure" },
+  { term: "C-reactive protein", abbreviations: ["CRP"], means: "a blood test that rises when there is inflammation or infection in the body" },
+  { term: "Free T4", abbreviations: ["FT4"], aliases: ["thyroxine"], means: "the main thyroid hormone, measured to see how well the thyroid is working" },
+  { term: "Vitamin D", aliases: ["25-hydroxy vitamin D", "vit D"], means: "a vitamin your body needs for strong bones", more: "Many people have low levels, especially with little time in the sun." },
+  { term: "Vitamin B12", aliases: ["B12", "cobalamin"], means: "a vitamin needed for healthy nerves and red blood cells" },
+  { term: "Ferritin", means: "a protein that stores iron. A low level usually means the body's iron stores are low" },
+  { term: "Viral load", means: "a blood test that measures how much of a virus, such as HIV or hepatitis C, is in your blood",
+    more: "For HIV, the goal is \"undetectable,\" which means the medicine is working." },
+  { term: "CD4 count", abbreviations: ["CD4"], means: "a blood test that counts a type of white blood cell that HIV attacks. It shows how strong the immune system is" },
+  { term: "Tuberculosis test", abbreviations: ["PPD", "TST", "QFT"], aliases: ["TB test", "QuantiFERON", "tuberculin skin test"], article: "a",
+    means: "a skin or blood test that checks whether you have been infected with tuberculosis (TB)" },
+  { term: "High: the result is above the lab's reference range", abbreviations: ["(H)"], plain: true, means: "a result above the lab's reference range",
+    more: "A flagged result is worth asking about, but one result alone does not tell the whole story." },
+  { term: "Low: the result is below the lab's reference range", abbreviations: ["(L)"], plain: true, means: "a result below the lab's reference range",
+    more: "A flagged result is worth asking about, but one result alone does not tell the whole story." },
+  { term: "Reference range", aliases: ["normal range", "typical range"], article: "a",
+    means: "the range of results the lab expects for most healthy people. Results outside it are flagged high or low" },
+
   { term: "Electrocardiogram", abbreviations: ["EKG", "ECG"], means: "a quick test that records the heart's electrical activity" },
   { term: "Chest X-ray", abbreviations: ["CXR"], means: "a picture of the chest that shows the lungs and heart" },
 
@@ -292,7 +353,8 @@ export function explainMedicalTerm({ entry, viaAbbreviation, viaAlias }: TermMat
     if (viaAbbreviation) lines.push(`"${viaAbbreviation}" is short for ${lowerFirst(entry.term)}.`);
     if (viaAlias) lines.push(`"${capitalize(viaAlias)}" is another name for ${lowerFirst(entry.term)}.`);
     const subject = entry.article ? capitalize(`${entry.article} ${lowerFirst(entry.term)}`) : entry.term;
-    lines.push(`${subject} ${entry.article || /^(?:a|an|the)\s/.test(entry.means) ? "is" : "means"} ${entry.means}.`);
+    const verb = entry.plural ? "are" : entry.article || /^(?:a|an|the)\s/.test(entry.means) ? "is" : "means";
+    lines.push(`${subject} ${verb} ${entry.means}.`);
   }
   if (entry.more) lines.push(entry.more);
   return lines;

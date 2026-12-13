@@ -5,7 +5,7 @@
 import { findConditionConcept, findMedicationConcept } from "./clinical-concepts.ts";
 import { formatRecordDate, type RecordAnalysis, type RecordSource } from "./record-analysis.ts";
 import { recordDetailLabels, type RecordDetailCategory } from "./record-details.ts";
-import { explainMedicalTerm, explainWordEnding, findTermQuestion, isDefinitionQuestion, medicalTermForms, type TermMatch } from "./medical-terms.ts";
+import { explainMedicalTerm, explainWordEnding, findTermQuestion, isDefinitionQuestion, medicalTermForms, medicalTerms, type TermMatch } from "./medical-terms.ts";
 
 export type AskAnswer = {
   lines: string[];
@@ -46,8 +46,14 @@ function answer(lines: string[], sources: RecordSource[] = [], links: AskAnswer[
 function findTermInRecords({ entry, viaAbbreviation, viaAlias }: TermMatch, analysis: RecordAnalysis | undefined): RecordSource[] {
   if (!analysis) return [];
   const escape = (value: string) => value.replace(/[.*+?^${}()|[\]\\/]/g, "\\$&");
-  // Short abbreviations match only in capitals, so "IM" does not match the word "im".
-  const patterns = medicalTermForms(entry).map((form) => new RegExp(`(?<![A-Za-z0-9])${escape(form)}(?![A-Za-z0-9])`, form.length <= 3 ? "" : "i"));
+  // Short abbreviations match only in capitals, so "IM" does not match the word "im". A longer term that starts with this one
+  // ("Hemoglobin A1c" for "hemoglobin") is a different thing, so those lines do not count.
+  const allForms = medicalTerms.flatMap(medicalTermForms);
+  const patterns = medicalTermForms(entry).map((form) => {
+    const longer = allForms.filter((other) => other.toLowerCase().startsWith(`${form.toLowerCase()} `)).map((other) => escape(other.slice(form.length)));
+    const notLonger = longer.length ? `(?!${longer.join("|")})` : "";
+    return new RegExp(`(?<![A-Za-z0-9])${escape(form)}(?![A-Za-z0-9])${notLonger}`, form.length <= 3 ? "" : "i");
+  });
   const matches: RecordSource[] = [];
   for (const record of analysis.records) {
     for (const section of record.sections) {
@@ -142,13 +148,23 @@ export function askRenew(question: string, analysis: RecordAnalysis | undefined)
     list.map(({ last }) => last), [{ label: "See My Health", href: "/my-health" }]);
   }
 
-  const lab = labTrends.find((trend) => {
-    const names: Record<string, RegExp> = {
-      hba1c: /\b(?:a1c|hba1c|sugar|glucose control)\b/, creatinine: /\b(?:creatinine|kidney)\b/, "blood-pressure": /\b(?:blood pressure|bp)\b/,
-      potassium: /\bpotassium\b/, ldl: /\b(?:ldl|cholesterol)\b/, egfr: /\begfr\b/, glucose: /\bglucose\b/, inr: /\binr\b/, tsh: /\b(?:tsh|thyroid)\b/,
-    };
-    return names[trend.lab]?.test(text);
-  });
+  const labNames: Record<string, { pattern: RegExp; label: string }> = {
+    hba1c: { pattern: /\b(?:a1c|hba1c|sugar|glucose control)\b/, label: "hemoglobin A1c" },
+    creatinine: { pattern: /\b(?:creatinine|kidney)\b/, label: "creatinine" },
+    "blood-pressure": { pattern: /\b(?:blood pressure|bp)\b/, label: "blood pressure" },
+    potassium: { pattern: /\bpotassium\b/, label: "potassium" },
+    ldl: { pattern: /\b(?:ldl|cholesterol|lipids?|lipid panel)\b/, label: "cholesterol" },
+    egfr: { pattern: /\begfr\b/, label: "eGFR" },
+    glucose: { pattern: /\bglucose\b/, label: "glucose" },
+    inr: { pattern: /\binr\b/, label: "INR" },
+    tsh: { pattern: /\b(?:tsh|thyroid)\b/, label: "thyroid (TSH)" },
+  };
+  const lab = labTrends.find((trend) => labNames[trend.lab]?.pattern.test(text));
+  const askedLab = Object.values(labNames).find(({ pattern }) => pattern.test(text));
+  if (!lab && askedLab && /\b(?:my|latest|last|recent)\b/.test(text)) {
+    return answer([`I did not find a ${askedLab.label} result in your records.`], [], [{ label: "Upload more records", href: "/handoff-intelligence" }],
+      "Missing means not found in these documents. It may be in records you have not uploaded.");
+  }
   if (lab || /\b(?:lab|labs|results?|tests?|blood work|vitals?)\b/.test(text)) {
     const list = lab ? [lab] : labTrends;
     if (!list.length) return answer(["I did not find lab results or vital signs in your records."], [], [{ label: "Upload more records", href: "/handoff-intelligence" }]);
