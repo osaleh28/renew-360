@@ -28,7 +28,7 @@ export function RecordLibraryPanel({ patientId }: { patientId: string }) {
           <h2 id="my-documents-heading" className="text-xl font-bold text-navy sm:text-2xl">My Saved Records</h2>
           <p className="mt-1 max-w-2xl text-sm text-slate-700">
             Every document you read here is added automatically. RENEW keeps the extracted text in this browser, not the original file.
-            Use <span className="font-semibold">Clear Saved Data</span> to remove it all.
+            To remove it all, use <span className="font-semibold">Clear Saved Data</span> at the bottom of Home.
           </p>
         </div>
       </div>

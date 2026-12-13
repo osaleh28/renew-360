@@ -17,7 +17,7 @@ export function readDemoResetVersion() {
 }
 
 export function requestDemoDataReset() {
-  if (!window.confirm("Clear saved RENEW 360 information and reset open documents and analysis results in this browser? Clearing data cannot revoke information already sent to an external service.")) {
+  if (!window.confirm("Clear everything RENEW 360 saved in this browser? This removes your documents, discrepancy answers, visit questions, and the conditions, medications, and allergies you added. Your account stays. This cannot be undone, and it cannot revoke information already sent to an external service.")) {
     return "cancelled";
   }
 

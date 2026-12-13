@@ -25,6 +25,21 @@ export function ClearDemoDataButton() {
   );
 }
 
+/** The bottom of Home: says exactly what clearing removes and what stays, so the button is not a surprise. */
+export function ClearSavedDataSection() {
+  return (
+    <section aria-labelledby="clear-saved-data-heading" className="mt-10 rounded-2xl border border-slate-200 bg-surface p-5 sm:p-6">
+      <h2 id="clear-saved-data-heading" className="text-lg font-bold text-navy">Start over</h2>
+      <p className="mt-1 max-w-3xl text-sm text-slate-700">
+        Clearing removes everything RENEW 360 saved in this browser: your documents, discrepancy answers, visit questions, and the
+        conditions, medications, and allergies you added. Your account, name, and date of birth stay, so you can still log in.
+        You will be asked to confirm first.
+      </p>
+      <div className="mt-4"><ClearDemoDataButton /></div>
+    </section>
+  );
+}
+
 export function DemoDataBoundary({ children }: { children: ReactNode }) {
   const resetVersion = useDemoResetVersion();
   return <Fragment key={resetVersion}>{children}</Fragment>;

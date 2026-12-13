@@ -128,3 +128,13 @@ test("Sign up asks for first and last name, email, password, and confirmation, i
   assert.match(page, /<button type="submit"[^>]*>Sign up<\/button>/);
   assert.match(page, /href="\/login"[^>]*>Log in<\/a>/);
 });
+
+test("Clear Saved Data sits under Start over at the bottom of Home, not in the header or on other pages", () => {
+  const home = renderToStaticMarkup(createElement(Home));
+  const header = home.slice(0, home.indexOf('id="main-content"'));
+  assert.doesNotMatch(header, /Clear Saved Data/);
+  assert.match(home, /id="clear-saved-data-heading"[^>]*>Start over<\/h2>[\s\S]*Your account, name, and date of birth stay[\s\S]*>Clear Saved Data<\/button>/);
+  assert.ok(home.indexOf("Start over") > home.indexOf("Manage My Information"), "after the Home content");
+  const other = renderToStaticMarkup(createElement(DashboardShell, { view: "visit-prep" }, createElement("p", null, "page")));
+  assert.doesNotMatch(other, /Clear Saved Data|Start over/);
+});
