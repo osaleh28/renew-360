@@ -30,8 +30,8 @@ export function AskRenewView({ patient }: { patient: Patient }) {
     <div className="space-y-6">
       <PageHeading title="Ask RENEW">
         <p>
-          Ask about your own medical records in plain language. Answers come only from your documents and show where each fact came from.
-          Ask RENEW does not give medical advice or guess.
+          Ask about your own medical records in plain language, or ask what a medical word or abbreviation means, like &ldquo;What does HTN mean?&rdquo;
+          Answers about you come only from your documents and show where each fact came from. Ask RENEW does not give medical advice or guess.
         </p>
       </PageHeading>
 

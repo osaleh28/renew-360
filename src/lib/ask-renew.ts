@@ -1,9 +1,11 @@
-// Ask RENEW answers questions only from the patient's own records. It does not use an AI model,
-// so it cannot invent information. Every answer cites its sources and says what it could not find.
+// Ask RENEW answers questions only from the patient's own records, plus a built-in plain-language
+// dictionary of medical terms. It does not use an AI model, so it cannot invent information.
+// Every answer cites its sources and says what it could not find.
 
 import { findConditionConcept, findMedicationConcept } from "./clinical-concepts.ts";
 import { formatRecordDate, type RecordAnalysis, type RecordSource } from "./record-analysis.ts";
 import { recordDetailLabels, type RecordDetailCategory } from "./record-details.ts";
+import { explainMedicalTerm, findTermQuestion, isDefinitionQuestion, medicalTermForms, type TermMatch } from "./medical-terms.ts";
 
 export type AskAnswer = {
   lines: string[];
@@ -13,6 +15,8 @@ export type AskAnswer = {
 };
 
 export const suggestedQuestions = [
+  "What does \"HTN\" mean?",
+  "What is hypertension?",
   "What medications am I taking?",
   "What is my lisinopril dose?",
   "Do I have any allergies?",
@@ -38,7 +42,46 @@ function answer(lines: string[], sources: RecordSource[] = [], links: AskAnswer[
   return { lines, sources: unique.slice(0, 6), uncertainty, links };
 }
 
+/** Lines in the patient's records that use a dictionary term, for "This appears in your records". */
+function findTermInRecords({ entry, viaAbbreviation, viaAlias }: TermMatch, analysis: RecordAnalysis | undefined): RecordSource[] {
+  if (!analysis) return [];
+  const escape = (value: string) => value.replace(/[.*+?^${}()|[\]\\/]/g, "\\$&");
+  // Short abbreviations match only in capitals, so "IM" does not match the word "im".
+  const patterns = medicalTermForms(entry).map((form) => new RegExp(`(?<![A-Za-z0-9])${escape(form)}(?![A-Za-z0-9])`, form.length <= 3 ? "" : "i"));
+  const matches: RecordSource[] = [];
+  for (const record of analysis.records) {
+    for (const section of record.sections) {
+      for (const line of section.text.split(/\r\n|\n|\r/)) {
+        if (patterns.some((pattern) => pattern.test(line))) {
+          matches.push({ documentId: record.id, documentName: record.title, date: record.date, pageNumber: section.pageNumber, sourceText: line.trim() });
+        }
+      }
+    }
+  }
+  // Lines that use the exact word the person asked about come first.
+  const asked = viaAbbreviation ?? viaAlias;
+  const usesAsked = (line: string) => Boolean(asked && line.toLowerCase().includes(asked.toLowerCase()));
+  return [...matches.filter(({ sourceText }) => usesAsked(sourceText)), ...matches.filter(({ sourceText }) => !usesAsked(sourceText))];
+}
+
+function explainTerm(found: TermMatch, analysis: RecordAnalysis | undefined): AskAnswer {
+  const lines = explainMedicalTerm(found);
+  const inRecords = findTermInRecords(found, analysis);
+  const [first] = inRecords;
+  if (first) {
+    lines.push(inRecords.length === 1
+      ? `It appears in your records: "${first.sourceText}" (${cite(first)}).`
+      : `It appears in your records ${inRecords.length} times, for example: "${first.sourceText}" (${cite(first)}).`);
+  }
+  return answer(lines, inRecords, [],
+    "This is a general definition from RENEW's medical dictionary, not advice about your own health. Ask your care team what it means for you.");
+}
+
 export function askRenew(question: string, analysis: RecordAnalysis | undefined): AskAnswer {
+  // "What does HTN mean?" and "What is hypertension?" are answered from the dictionary, even before any records are added.
+  const term = findTermQuestion(question);
+  if (term) return explainTerm(term, analysis);
+
   const text = words(question);
   if (!analysis) {
     return answer(["You have no records in RENEW yet. Upload documents in My Documents and ask again."], [],
@@ -185,6 +228,10 @@ export function askRenew(question: string, analysis: RecordAnalysis | undefined)
   if (matches.length) {
     return answer(["I could not answer that directly, but these lines in your records mention it:", ...matches.slice(0, 5).map((match) => `• "${match.sourceText}" (${cite(match)})`)],
       matches, [], "I matched words, not meaning. Read the original lines and ask your care team.");
+  }
+  if (isDefinitionQuestion(question)) {
+    return answer(["That term is not in RENEW's medical dictionary yet, and I did not find it in your records. Ask your care team or pharmacist what it means."], [], [],
+      "RENEW explains common medical terms and abbreviations. It does not guess at ones it does not know.");
   }
   return answer(["I could not find that in your records. Try one of the suggested questions, or ask your care team."], [], [],
     "RENEW only knows what is in the documents you uploaded.");

@@ -1,0 +1,239 @@
+// A plain-language dictionary of medical terms and abbreviations that show up in medical records.
+// Ask RENEW uses it to answer "What does HTN mean?" and "What is hypertension?" without an AI model.
+// Definitions are general and short. They explain words, not what a result means for one person.
+
+export type MedicalTerm = {
+  /** The full term, as a patient would see it written out. */
+  term: string;
+  /** Abbreviations that stand for the term, as written in records. */
+  abbreviations?: readonly string[];
+  /** Other ways the same term is written. */
+  aliases?: readonly string[];
+  /** The plain-language meaning, written to follow "<term> means …". */
+  means: string;
+  /** One optional sentence of extra context. */
+  more?: string;
+  /** The full term is already plain English (BID → twice a day), so an abbreviation is answered in one line. */
+  plain?: true;
+};
+
+export const medicalTermsVersion = "RENEW plain-language dictionary 1.0";
+
+export const medicalTerms: readonly MedicalTerm[] = [
+  // Conditions
+  { term: "Hypertension", abbreviations: ["HTN"], aliases: ["essential hypertension"], means: "high blood pressure",
+    more: "Over time, high blood pressure can strain the heart, kidneys, and blood vessels, which is why it is checked at most visits." },
+  { term: "Hypotension", means: "low blood pressure", more: "It can cause dizziness or fainting, especially when standing up." },
+  { term: "Type 2 diabetes", abbreviations: ["T2DM", "T2D", "DM2", "DM II", "NIDDM"], aliases: ["type 2 diabetes mellitus", "type ii diabetes"],
+    means: "a long-term condition where the body does not use insulin well, so blood sugar runs too high",
+    more: "It is usually managed with diet, exercise, and medicines such as metformin." },
+  { term: "Type 1 diabetes", abbreviations: ["T1DM", "DM1", "IDDM"], aliases: ["type 1 diabetes mellitus"],
+    means: "a condition where the body makes little or no insulin, so insulin must be taken every day" },
+  { term: "Diabetes", abbreviations: ["DM"], aliases: ["diabetes mellitus"], means: "a condition where blood sugar stays too high",
+    more: "Records usually say whether it is type 1 or type 2." },
+  { term: "Hyperglycemia", means: "high blood sugar" },
+  { term: "Hypoglycemia", means: "low blood sugar", more: "It can cause shakiness, sweating, or confusion and needs quick treatment with sugar." },
+  { term: "Hyperlipidemia", abbreviations: ["HLD"], aliases: ["dyslipidemia", "hypercholesterolemia"], means: "high cholesterol or other fats in the blood",
+    more: "It raises the risk of heart disease and stroke." },
+  { term: "Opioid use disorder", abbreviations: ["OUD"], aliases: ["opioid dependence"],
+    means: "a medical condition where a person has trouble controlling their use of opioids, such as heroin, fentanyl, or prescription pain pills",
+    more: "It is treatable. Medicines such as buprenorphine or methadone lower the risk of overdose and death." },
+  { term: "Alcohol use disorder", abbreviations: ["AUD"], means: "a medical condition where a person has trouble controlling their drinking" },
+  { term: "Substance use disorder", abbreviations: ["SUD"], means: "a medical condition where a person has trouble controlling their use of alcohol or drugs" },
+  { term: "Chronic kidney disease", abbreviations: ["CKD"], means: "kidneys that have been damaged and filter blood less well than they should, over months or years" },
+  { term: "Chronic obstructive pulmonary disease", abbreviations: ["COPD"], means: "a long-term lung disease that makes it hard to breathe out, often from smoking" },
+  { term: "Congestive heart failure", abbreviations: ["CHF", "HF"], aliases: ["heart failure"], means: "a heart that does not pump as strongly as it should, so fluid can build up in the body" },
+  { term: "Coronary artery disease", abbreviations: ["CAD"], means: "narrowed blood vessels that supply the heart, which can lead to chest pain or a heart attack" },
+  { term: "Atrial fibrillation", abbreviations: ["AFib", "A-fib"], means: "an irregular, often fast heartbeat that raises the risk of stroke" },
+  { term: "Myocardial infarction", abbreviations: ["MI"], means: "a heart attack" },
+  { term: "Cerebrovascular accident", abbreviations: ["CVA"], aliases: ["stroke"], means: "a stroke: blood flow to part of the brain is blocked or a blood vessel bursts" },
+  { term: "Gastroesophageal reflux disease", abbreviations: ["GERD"], aliases: ["acid reflux"], means: "stomach acid that often comes back up into the throat, causing heartburn" },
+  { term: "Major depressive disorder", abbreviations: ["MDD"], aliases: ["depression"], means: "depression: a lasting low mood or loss of interest that affects daily life" },
+  { term: "Generalized anxiety disorder", abbreviations: ["GAD"], means: "ongoing worry or anxiety that is hard to control and affects daily life" },
+  { term: "Post-traumatic stress disorder", abbreviations: ["PTSD"], means: "a condition that can follow a frightening or harmful event, with flashbacks, nightmares, or feeling on edge" },
+  { term: "Hepatitis C", abbreviations: ["HCV", "Hep C"], means: "a virus that infects the liver", more: "It can now be cured with pills taken for 8 to 12 weeks." },
+  { term: "Human immunodeficiency virus", abbreviations: ["HIV"], means: "a virus that weakens the immune system", more: "Daily HIV medicine keeps it under control." },
+  { term: "Hypothyroidism", means: "an underactive thyroid gland, which can cause tiredness, weight gain, and feeling cold" },
+  { term: "Asthma", means: "a long-term condition where the airways tighten and swell, making it hard to breathe" },
+  { term: "Neuropathy", means: "nerve damage, often felt as numbness, tingling, or pain in the hands or feet" },
+  { term: "Edema", means: "swelling caused by fluid building up in the body, often in the legs or ankles" },
+  { term: "Tachycardia", means: "a heart rate that is faster than normal" },
+  { term: "Bradycardia", means: "a heart rate that is slower than normal" },
+  { term: "Anaphylaxis", means: "a severe, life-threatening allergic reaction that needs emergency treatment, often with an EpiPen" },
+  { term: "Hives", aliases: ["urticaria"], means: "raised, itchy welts on the skin, often from an allergic reaction" },
+  { term: "Chronic", means: "long-lasting, usually for months or years" },
+  { term: "Acute", means: "sudden or short-term" },
+  { term: "Benign", means: "not cancer and not harmful" },
+  { term: "Malignant", means: "cancerous" },
+
+  // Tests and measurements
+  { term: "Blood pressure", abbreviations: ["BP"], means: "the force of blood against the walls of your blood vessels",
+    more: "It is written as two numbers, like 120/80. Higher numbers mean more strain on the heart and vessels." },
+  { term: "Heart rate", abbreviations: ["HR"], aliases: ["pulse"], means: "how many times your heart beats in a minute" },
+  { term: "Respiratory rate", abbreviations: ["RR"], means: "how many breaths you take in a minute" },
+  { term: "Oxygen saturation", abbreviations: ["SpO2", "O2 sat"], means: "how much oxygen your blood is carrying, shown as a percentage" },
+  { term: "Body mass index", abbreviations: ["BMI"], means: "a number based on your height and weight that is used to estimate body fat" },
+  { term: "Hemoglobin A1c", abbreviations: ["A1c", "HbA1c"], means: "a blood test that shows your average blood sugar over the past 2 to 3 months",
+    more: "It is the main test used to track diabetes." },
+  { term: "Creatinine", means: "a waste product in the blood that shows how well your kidneys are filtering" },
+  { term: "Estimated glomerular filtration rate", abbreviations: ["eGFR", "GFR"], means: "a number that estimates how well your kidneys filter blood",
+    more: "Lower numbers mean the kidneys are working less well." },
+  { term: "Low-density lipoprotein", abbreviations: ["LDL"], aliases: ["LDL cholesterol"], means: "the \"bad\" cholesterol that can build up in blood vessels" },
+  { term: "High-density lipoprotein", abbreviations: ["HDL"], aliases: ["HDL cholesterol"], means: "the \"good\" cholesterol that helps clear other cholesterol from the blood" },
+  { term: "Complete blood count", abbreviations: ["CBC"], means: "a blood test that counts your red cells, white cells, and platelets" },
+  { term: "Basic metabolic panel", abbreviations: ["BMP"], means: "a blood test that checks blood sugar, salts, and kidney function" },
+  { term: "Comprehensive metabolic panel", abbreviations: ["CMP"], means: "a blood test that checks blood sugar, salts, kidney function, and liver function" },
+  { term: "Thyroid-stimulating hormone", abbreviations: ["TSH"], means: "a blood test that shows how well your thyroid is working" },
+  { term: "International normalized ratio", abbreviations: ["INR"], means: "a blood test that shows how fast your blood clots", more: "It is checked often for people taking warfarin." },
+  { term: "Electrocardiogram", abbreviations: ["EKG", "ECG"], means: "a quick test that records the heart's electrical activity" },
+  { term: "Chest X-ray", abbreviations: ["CXR"], means: "a picture of the chest that shows the lungs and heart" },
+
+  // Medicines
+  { term: "Buprenorphine-naloxone", aliases: ["buprenorphine/naloxone", "suboxone", "zubsolv"],
+    means: "a medicine for opioid use disorder. Buprenorphine eases cravings and withdrawal; naloxone is added to discourage misuse",
+    more: "Running out suddenly can bring back withdrawal and raises the risk of overdose, so refills matter." },
+  { term: "Buprenorphine", means: "a medicine that treats opioid use disorder by easing cravings and withdrawal" },
+  { term: "Naloxone", aliases: ["narcan"], means: "an emergency medicine that reverses an opioid overdose", more: "It comes as a nasal spray anyone can give." },
+  { term: "Methadone", means: "a daily medicine that treats opioid use disorder, usually given at a clinic" },
+  { term: "Metformin", aliases: ["glucophage"], means: "a common pill that lowers blood sugar in type 2 diabetes" },
+  { term: "Lisinopril", aliases: ["prinivil", "zestril"], means: "a blood pressure medicine (an ACE inhibitor) that also helps protect the kidneys" },
+  { term: "Losartan", aliases: ["cozaar"], means: "a blood pressure medicine (an ARB) that also helps protect the kidneys",
+    more: "Lisinopril and losartan are not usually taken together." },
+  { term: "Atorvastatin", aliases: ["lipitor"], means: "a statin: a medicine that lowers cholesterol" },
+  { term: "Insulin", means: "a hormone, taken as a shot or pump, that lowers blood sugar" },
+  { term: "Medication-assisted treatment", abbreviations: ["MAT", "MOUD"], aliases: ["medications for opioid use disorder"],
+    means: "treating opioid use disorder with medicines such as buprenorphine, methadone, or naltrexone, often along with counseling" },
+
+  // How medicines are taken
+  { term: "Twice a day", plain: true, abbreviations: ["BID", "b.i.d."], means: "take it two times a day" },
+  { term: "Three times a day", plain: true, abbreviations: ["TID", "t.i.d."], means: "take it three times a day" },
+  { term: "Four times a day", plain: true, abbreviations: ["QID", "q.i.d."], means: "take it four times a day" },
+  { term: "Once a day", plain: true, abbreviations: ["QD"], means: "take it one time a day" },
+  { term: "At bedtime", plain: true, abbreviations: ["QHS", "HS"], means: "take it at bedtime" },
+  { term: "As needed", plain: true, abbreviations: ["PRN", "p.r.n."], means: "take it only when you need it, not on a schedule" },
+  { term: "By mouth", plain: true, abbreviations: ["PO", "p.o."], means: "swallow it" },
+  { term: "Sublingual", abbreviations: ["SL"], means: "placed under the tongue to dissolve" },
+  { term: "Intravenous", abbreviations: ["IV"], means: "given through a needle or tube into a vein" },
+  { term: "Intramuscular", abbreviations: ["IM"], means: "given as a shot into a muscle" },
+  { term: "Subcutaneous", abbreviations: ["SubQ", "SC"], means: "given as a shot just under the skin" },
+  { term: "Milligram", abbreviations: ["mg"], means: "a unit of weight used for medicine doses (one thousandth of a gram)" },
+  { term: "Microgram", abbreviations: ["mcg"], means: "a very small unit of weight used for medicine doses (one thousandth of a milligram)" },
+
+  // Words used in records
+  { term: "No known drug allergies", abbreviations: ["NKDA"], means: "the patient has no known allergies to any medicine" },
+  { term: "No known allergies", abbreviations: ["NKA"], means: "the patient has no known allergies of any kind" },
+  { term: "Past medical history", abbreviations: ["PMH"], means: "a list of the health conditions you have had before" },
+  { term: "History", abbreviations: ["Hx"], means: "the background of a health problem" },
+  { term: "Diagnosis", abbreviations: ["Dx"], means: "the name of the health condition a clinician has identified" },
+  { term: "Prescription", abbreviations: ["Rx"], means: "a medicine ordered by a clinician" },
+  { term: "Treatment", abbreviations: ["Tx"], means: "the care given for a health problem" },
+  { term: "Symptoms", abbreviations: ["Sx"], means: "what you feel or notice, such as pain or dizziness" },
+  { term: "Follow-up", abbreviations: ["F/U", "FU"], aliases: ["follow up"], means: "a later visit or check to see how you are doing" },
+  { term: "Primary care provider", abbreviations: ["PCP"], means: "your main doctor, nurse practitioner, or physician assistant for everyday care" },
+  { term: "Emergency department", abbreviations: ["ED", "ER"], means: "the hospital emergency room" },
+  { term: "Shortness of breath", abbreviations: ["SOB"], means: "trouble breathing or feeling like you cannot get enough air" },
+  { term: "Status post", abbreviations: ["s/p"], means: "after; used for a past surgery or event, as in \"s/p appendectomy\"" },
+  { term: "Complains of", abbreviations: ["c/o"], means: "the symptom the patient reported" },
+  { term: "Within normal limits", abbreviations: ["WNL"], means: "the result is in the normal range" },
+  { term: "Tetanus, diphtheria, and pertussis vaccine", abbreviations: ["Tdap"], means: "a vaccine that protects against tetanus, diphtheria, and whooping cough",
+    more: "Adults usually get a booster every 10 years." },
+  { term: "Discharge summary", means: "a document written when you leave a hospital or facility that lists your diagnoses, medicines, and follow-up plans" },
+  { term: "Intake", aliases: ["intake assessment"], means: "the first health check when you arrive at a new facility or clinic" },
+  { term: "Medication reconciliation", means: "comparing all your medicine lists to make sure they match and nothing is missing or doubled" },
+  { term: "Discrepancy", means: "a place where two of your records disagree, such as different doses for the same medicine" },
+  { term: "Formulary", means: "the list of medicines a health plan or facility will cover" },
+  { term: "Prior authorization", means: "approval your insurance must give before it will pay for some medicines or services" },
+];
+
+function normalize(text: string) {
+  return text.toLowerCase().replace(/[“”"'‘’`]/g, "").replace(/[?!.,;:]+$/g, "").replace(/\s+/g, " ").trim();
+}
+
+export type TermMatch = { entry: MedicalTerm; viaAbbreviation?: string; viaAlias?: string };
+
+const index = new Map<string, TermMatch>();
+for (const entry of medicalTerms) {
+  index.set(normalize(entry.term), { entry });
+  for (const alias of entry.aliases ?? []) {
+    const key = normalize(alias);
+    if (!index.has(key)) index.set(key, { entry, viaAlias: alias });
+  }
+  for (const abbreviation of entry.abbreviations ?? []) {
+    const key = normalize(abbreviation);
+    if (!index.has(key)) index.set(key, { entry, viaAbbreviation: abbreviation });
+  }
+}
+
+/** Finds a dictionary entry for a term or abbreviation, ignoring case, quotes, and a trailing plural "s". */
+export function lookupMedicalTerm(text: string): TermMatch | undefined {
+  const key = normalize(text).replace(/^(?:an?|the)\s+/, "");
+  if (!key) return undefined;
+  return index.get(key) ?? (key.endsWith("s") ? index.get(key.slice(0, -1)) : undefined);
+}
+
+const definitionPatterns = [
+  /^what\s+(?:does|do)\s+(.+?)\s+(?:mean|stand for)\b/,
+  /^what\s+is\s+(?:the\s+)?meaning\s+of\s+(.+)$/,
+  /^(?:what(?:\s+is|\s+are|'s|s)|whats)\s+(.+)$/,
+  /^(?:define|definition of|meaning of|explain|what about)\s+(.+)$/,
+  /^(.+?)\s+(?:means?|meaning|stands for)\s*\??$/,
+];
+
+/**
+ * Reads a "what does X mean?" or "what is X?" question and returns the dictionary entry for X.
+ * A bare term ("HTN?") also counts. Returns undefined when X is not in the dictionary, so questions
+ * like "What is my lisinopril dose?" fall through to the record answers.
+ */
+function termQuestionCandidates(question: string) {
+  const text = normalize(question.replace(/[“”"'‘’`]/g, ""))
+    .replace(/\s+(?:in|on)\s+my\s+(?:records?|chart|paperwork|papers|documents?)$/, "")
+    .replace(/\s+in\s+(?:plain|simple)\s+(?:english|words|language)$/, "")
+    .replace(/\s+mean$/, " mean");
+  return { text, candidates: definitionPatterns.map((pattern) => text.match(pattern)?.[1]).filter((match): match is string => Boolean(match)) };
+}
+
+/** True for "What does X mean?"-style questions, whether or not X is in the dictionary. */
+export function isDefinitionQuestion(question: string) {
+  const { text } = termQuestionCandidates(question);
+  return /^what\s+(?:does|do)\s+.+\s+(?:mean|stand for)\b|^(?:define|definition of|meaning of)\s|\s(?:means?|stands for)$/.test(text);
+}
+
+export function findTermQuestion(question: string): TermMatch | undefined {
+  const { text, candidates } = termQuestionCandidates(question);
+  for (const candidate of [...candidates, text]) {
+    const found = lookupMedicalTerm(candidate);
+    if (found) return found;
+  }
+  return undefined;
+}
+
+/**
+ * "Hypertension means high blood pressure." For an abbreviation, "HTN is short for hypertension." comes first;
+ * for another name, "Suboxone is another name for buprenorphine-naloxone." Things (medicines, tests) read "X is a …".
+ */
+export function explainMedicalTerm({ entry, viaAbbreviation, viaAlias }: TermMatch) {
+  const lines: string[] = [];
+  if (viaAbbreviation && entry.plain) {
+    lines.push(`"${viaAbbreviation}" means ${lowerFirst(entry.term)}.`);
+  } else {
+    if (viaAbbreviation) lines.push(`"${viaAbbreviation}" is short for ${lowerFirst(entry.term)}.`);
+    if (viaAlias) lines.push(`"${capitalize(viaAlias)}" is another name for ${lowerFirst(entry.term)}.`);
+    lines.push(`${entry.term} ${/^(?:a|an|the)\s/.test(entry.means) ? "is" : "means"} ${entry.means}.`);
+  }
+  if (entry.more) lines.push(entry.more);
+  return lines;
+}
+
+function capitalize(text: string) {
+  return text.charAt(0).toUpperCase() + text.slice(1);
+}
+
+/** Lowercases the first letter, but keeps names that start with an acronym or a capitalized word in a name ("Hepatitis C"). */
+function lowerFirst(term: string) {
+  return /^[A-Z]{2,}/.test(term) || /^Hepatitis|^Human/.test(term) ? term : term.charAt(0).toLowerCase() + term.slice(1);
+}
+
+/** Every way the term can be written, for finding it in the patient's records. */
+export function medicalTermForms(entry: MedicalTerm) {
+  return [entry.term, ...(entry.aliases ?? []), ...(entry.abbreviations ?? [])];
+}

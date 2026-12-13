@@ -104,6 +104,33 @@ test("Ask RENEW answers only from records, cites sources, and admits what it can
   }
 });
 
+test("Ask RENEW explains medical terms and abbreviations in plain language", () => {
+  const abbreviation = askRenew('What does "HTN" mean?', analysis);
+  assert.equal(abbreviation.lines[0], '"HTN" is short for hypertension.');
+  assert.equal(abbreviation.lines[1], "Hypertension means high blood pressure.");
+  assert.match(abbreviation.lines.at(-1)!, /appears in your records .*"- HTN"/);
+  assert.ok(abbreviation.sources.length > 0);
+  assert.match(abbreviation.uncertainty, /general definition/);
+
+  assert.equal(askRenew("What is Hypertension?", analysis).lines[0], "Hypertension means high blood pressure.");
+  assert.equal(askRenew("what's T2DM", analysis).lines[0], '"T2DM" is short for type 2 diabetes.');
+  assert.deepEqual(askRenew("What does BID mean?", analysis).lines, ['"BID" means twice a day.']);
+  assert.equal(askRenew("What is Suboxone?", analysis).lines[0], '"Suboxone" is another name for buprenorphine-naloxone.');
+  assert.match(askRenew("What is lisinopril?", analysis).lines[0], /^Lisinopril is a blood pressure medicine/);
+
+  // Works before any records are added, without claiming anything about the person's records.
+  const noRecords = askRenew("What does HTN mean?", undefined);
+  assert.equal(noRecords.lines[1], "Hypertension means high blood pressure.");
+  assert.equal(noRecords.sources.length, 0);
+
+  // Questions about the person's own values still come from their records.
+  assert.match(askRenew("What is my lisinopril dose?", analysis).lines[0], /most recent medication list/);
+  assert.match(askRenew("What is my A1c?", analysis).lines[0], /^Hemoglobin A1c: /);
+
+  // An unknown word is not guessed at.
+  assert.match(askRenew("What does xyzzy mean?", analysis).lines[0], /not in RENEW's medical dictionary/);
+});
+
 test("the Health Passport separates confirmed, unresolved, and record-only items and escapes its download", () => {
   const sections = buildPassportSections(analysis, {});
   const entries = sections.flatMap(({ entries: list }) => list);
