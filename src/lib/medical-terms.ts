@@ -9,6 +9,8 @@ export type MedicalTerm = {
   abbreviations?: readonly string[];
   /** Other ways the same term is written. */
   aliases?: readonly string[];
+  /** Brand names of a medicine. */
+  brands?: readonly string[];
   /** The plain-language meaning, written to follow "<term> means …". */
   means: string;
   /** One optional sentence of extra context. */
@@ -152,21 +154,147 @@ export const medicalTerms: readonly MedicalTerm[] = [
   { term: "Electrocardiogram", abbreviations: ["EKG", "ECG"], means: "a quick test that records the heart's electrical activity" },
   { term: "Chest X-ray", abbreviations: ["CXR"], means: "a picture of the chest that shows the lungs and heart" },
 
-  // Medicines
-  { term: "Buprenorphine-naloxone", aliases: ["buprenorphine/naloxone", "suboxone", "zubsolv"],
+  // Medicines (brand names are listed so "What is Ozempic?" works)
+  // Opioid and alcohol use disorder
+  { term: "Buprenorphine-naloxone", aliases: ["buprenorphine/naloxone"], brands: ["Suboxone", "Zubsolv"],
     means: "a medicine for opioid use disorder. Buprenorphine eases cravings and withdrawal; naloxone is added to discourage misuse",
     more: "Running out suddenly can bring back withdrawal and raises the risk of overdose, so refills matter." },
-  { term: "Buprenorphine", means: "a medicine that treats opioid use disorder by easing cravings and withdrawal" },
-  { term: "Naloxone", aliases: ["narcan"], means: "an emergency medicine that reverses an opioid overdose", more: "It comes as a nasal spray anyone can give." },
+  { term: "Buprenorphine", brands: ["Sublocade", "Brixadi", "Subutex"], means: "a medicine that treats opioid use disorder by easing cravings and withdrawal",
+    more: "It comes as a film or tablet under the tongue, or as a monthly or weekly shot." },
+  { term: "Naloxone", brands: ["Narcan"], means: "an emergency medicine that reverses an opioid overdose", more: "It comes as a nasal spray anyone can give." },
   { term: "Methadone", means: "a daily medicine that treats opioid use disorder, usually given at a clinic" },
-  { term: "Metformin", aliases: ["glucophage"], means: "a common pill that lowers blood sugar in type 2 diabetes" },
-  { term: "Lisinopril", aliases: ["prinivil", "zestril"], means: "a blood pressure medicine (an ACE inhibitor) that also helps protect the kidneys" },
-  { term: "Losartan", aliases: ["cozaar"], means: "a blood pressure medicine (an ARB) that also helps protect the kidneys",
+  { term: "Naltrexone", brands: ["Vivitrol", "Revia"], means: "a medicine that blocks the effects of opioids and reduces alcohol cravings",
+    more: "It comes as a daily pill or a monthly shot. You must be off opioids for 7 to 10 days before starting it." },
+  { term: "Acamprosate", means: "a medicine that helps people who have stopped drinking stay sober" },
+  { term: "Nicotine replacement therapy", abbreviations: ["NRT"], aliases: ["nicotine patch", "nicotine gum", "nicotine lozenge"],
+    means: "patches, gum, or lozenges that give a small amount of nicotine to ease cravings while quitting smoking" },
+
+  // Diabetes
+  { term: "Metformin", brands: ["Glucophage"], means: "a common pill that lowers blood sugar in type 2 diabetes",
+    more: "It is usually taken with meals, which helps with its most common side effect, an upset stomach." },
+  { term: "Insulin", means: "a hormone that lowers blood sugar, taken as a shot or through a pump",
+    more: "Long-acting insulin works all day; rapid-acting insulin is taken with meals. Low blood sugar is the main risk, so it helps to carry a sugar source." },
+  { term: "Insulin glargine", brands: ["Lantus", "Basaglar", "Toujeo", "Semglee"], aliases: ["long-acting insulin", "basal insulin"],
+    means: "a long-acting insulin, usually taken once a day, that keeps blood sugar steady between meals and overnight" },
+  { term: "Insulin lispro", brands: ["Humalog", "Admelog", "Lyumjev"], aliases: ["rapid-acting insulin", "mealtime insulin"],
+    means: "a rapid-acting insulin taken just before meals to handle the sugar from food" },
+  { term: "Insulin aspart", brands: ["Novolog", "Fiasp"], means: "a rapid-acting insulin taken just before meals to handle the sugar from food" },
+  { term: "Glipizide", brands: ["Glucotrol"], means: "a pill that lowers blood sugar by making the body release more insulin", more: "It can cause low blood sugar, especially if you skip meals." },
+  { term: "Glimepiride", brands: ["Amaryl"], means: "a pill that lowers blood sugar by making the body release more insulin", more: "It can cause low blood sugar, especially if you skip meals." },
+  { term: "Sitagliptin", brands: ["Januvia"], means: "a pill that helps lower blood sugar after meals in type 2 diabetes" },
+  { term: "Empagliflozin", brands: ["Jardiance"], means: "a diabetes pill that removes extra sugar through the urine", more: "It also helps protect the heart and kidneys." },
+  { term: "Dapagliflozin", brands: ["Farxiga"], means: "a diabetes pill that removes extra sugar through the urine", more: "It also helps protect the heart and kidneys." },
+  { term: "Semaglutide", brands: ["Ozempic", "Wegovy", "Rybelsus"], means: "a weekly shot (or daily pill) that lowers blood sugar and helps with weight loss",
+    more: "It works like a natural gut hormone called GLP-1. Nausea is common at first." },
+  { term: "Dulaglutide", brands: ["Trulicity"], means: "a weekly shot that lowers blood sugar in type 2 diabetes" },
+  { term: "Liraglutide", brands: ["Victoza", "Saxenda"], means: "a daily shot that lowers blood sugar and can help with weight loss" },
+  { term: "Tirzepatide", brands: ["Mounjaro", "Zepbound"], means: "a weekly shot that lowers blood sugar and helps with weight loss" },
+  { term: "Glucometer", aliases: ["glucose meter", "blood glucose meter", "test strips", "lancets"], article: "a",
+    means: "a small device that checks your blood sugar from a drop of blood, using test strips and lancets" },
+
+  // Blood pressure and heart
+  { term: "Lisinopril", brands: ["Prinivil", "Zestril"], means: "a blood pressure medicine (an ACE inhibitor) that also helps protect the kidneys",
+    more: "A dry cough is a common side effect." },
+  { term: "Enalapril", brands: ["Vasotec"], means: "a blood pressure medicine (an ACE inhibitor)" },
+  { term: "Losartan", brands: ["Cozaar"], means: "a blood pressure medicine (an ARB) that also helps protect the kidneys",
     more: "Lisinopril and losartan are not usually taken together." },
-  { term: "Atorvastatin", aliases: ["lipitor"], means: "a statin: a medicine that lowers cholesterol" },
-  { term: "Insulin", means: "a hormone, taken as a shot or pump, that lowers blood sugar" },
+  { term: "Valsartan", brands: ["Diovan"], means: "a blood pressure medicine (an ARB) that also helps protect the kidneys" },
+  { term: "Amlodipine", brands: ["Norvasc"], means: "a blood pressure medicine (a calcium channel blocker) that relaxes blood vessels", more: "Ankle swelling is a common side effect." },
+  { term: "Hydrochlorothiazide", abbreviations: ["HCTZ"], means: "a water pill (diuretic) that lowers blood pressure by helping the body get rid of extra salt and water" },
+  { term: "Chlorthalidone", means: "a water pill (diuretic) that lowers blood pressure" },
+  { term: "Furosemide", brands: ["Lasix"], means: "a strong water pill (diuretic) that removes extra fluid, often used for heart failure or swelling",
+    more: "It makes you urinate more for a few hours, so it is usually taken in the morning." },
+  { term: "Spironolactone", brands: ["Aldactone"], means: "a water pill that keeps potassium in the body, used for heart failure, high blood pressure, and fluid buildup" },
+  { term: "Metoprolol", brands: ["Lopressor", "Toprol XL", "Toprol"], means: "a beta blocker: a medicine that slows the heart rate and lowers blood pressure",
+    more: "It should not be stopped suddenly." },
+  { term: "Carvedilol", brands: ["Coreg"], means: "a beta blocker used for heart failure and high blood pressure" },
+  { term: "Atenolol", brands: ["Tenormin"], means: "a beta blocker that slows the heart rate and lowers blood pressure" },
+  { term: "Hydralazine", means: "a blood pressure medicine that relaxes the blood vessels" },
+  { term: "Clonidine", brands: ["Catapres"], means: "a blood pressure medicine that is also used to ease opioid withdrawal symptoms", more: "It should not be stopped suddenly." },
+  { term: "Nitroglycerin", abbreviations: ["NTG"], brands: ["Nitrostat"], means: "a medicine placed under the tongue to quickly relieve chest pain (angina)" },
+
+  // Cholesterol
+  { term: "Atorvastatin", brands: ["Lipitor"], means: "a statin: a medicine that lowers cholesterol and the risk of heart attack and stroke" },
+  { term: "Rosuvastatin", brands: ["Crestor"], means: "a statin: a medicine that lowers cholesterol and the risk of heart attack and stroke" },
+  { term: "Simvastatin", brands: ["Zocor"], means: "a statin: a medicine that lowers cholesterol", more: "It is usually taken in the evening." },
+  { term: "Pravastatin", brands: ["Pravachol"], means: "a statin: a medicine that lowers cholesterol" },
+
+  // Blood thinners
+  { term: "Warfarin", brands: ["Coumadin", "Jantoven"], means: "a blood thinner that prevents dangerous clots",
+    more: "It needs regular INR blood tests, and some foods and medicines change how it works." },
+  { term: "Apixaban", brands: ["Eliquis"], means: "a blood thinner that prevents clots and strokes, often used for atrial fibrillation", more: "Missing doses raises the risk of a clot." },
+  { term: "Rivaroxaban", brands: ["Xarelto"], means: "a blood thinner that prevents clots and strokes" },
+  { term: "Clopidogrel", brands: ["Plavix"], means: "a medicine that keeps platelets from sticking together, often taken after a heart stent" },
+  { term: "Aspirin", abbreviations: ["ASA"], aliases: ["baby aspirin", "low-dose aspirin"], means: "a pain reliever that, in a low daily dose, also helps prevent heart attacks and strokes in some people" },
+
+  // Mental health
+  { term: "Sertraline", brands: ["Zoloft"], means: "an antidepressant (an SSRI) used for depression, anxiety, and PTSD", more: "It can take 4 to 6 weeks to work fully." },
+  { term: "Fluoxetine", brands: ["Prozac"], means: "an antidepressant (an SSRI) used for depression and anxiety" },
+  { term: "Escitalopram", brands: ["Lexapro"], means: "an antidepressant (an SSRI) used for depression and anxiety" },
+  { term: "Citalopram", brands: ["Celexa"], means: "an antidepressant (an SSRI) used for depression and anxiety" },
+  { term: "Bupropion", brands: ["Wellbutrin", "Zyban"], means: "an antidepressant that is also used to help people quit smoking" },
+  { term: "Trazodone", brands: ["Desyrel"], means: "an antidepressant often used in low doses to help with sleep" },
+  { term: "Mirtazapine", brands: ["Remeron"], means: "an antidepressant that can also improve sleep and appetite" },
+  { term: "Quetiapine", brands: ["Seroquel"], means: "an antipsychotic used for schizophrenia, bipolar disorder, and sometimes depression" },
+  { term: "Olanzapine", brands: ["Zyprexa"], means: "an antipsychotic used for schizophrenia and bipolar disorder", more: "Weight gain and higher blood sugar are common side effects." },
+  { term: "Aripiprazole", brands: ["Abilify"], means: "an antipsychotic used for schizophrenia, bipolar disorder, and depression", more: "It also comes as a monthly shot." },
+  { term: "Risperidone", brands: ["Risperdal"], means: "an antipsychotic used for schizophrenia and bipolar disorder" },
+  { term: "Lithium", means: "a mood stabilizer for bipolar disorder", more: "It needs regular blood tests, because too much can be harmful." },
+  { term: "Lamotrigine", brands: ["Lamictal"], means: "a medicine for seizures and bipolar disorder", more: "Call a clinician right away about any new rash." },
+  { term: "Divalproex", brands: ["Depakote"], aliases: ["valproic acid", "valproate"], means: "a medicine for seizures, bipolar disorder, and migraines" },
+  { term: "Hydroxyzine", brands: ["Vistaril", "Atarax"], means: "an antihistamine used for anxiety, itching, and sleep" },
+  { term: "Buspirone", brands: ["Buspar"], means: "a daily medicine for anxiety that is not habit-forming" },
+
+  // Pain
+  { term: "Acetaminophen", abbreviations: ["APAP"], brands: ["Tylenol"], means: "a pain and fever reliever",
+    more: "Taking too much can damage the liver, so check other medicines for acetaminophen too." },
+  { term: "Ibuprofen", brands: ["Advil", "Motrin"], means: "a pain reliever (an NSAID) that also reduces swelling and fever" },
+  { term: "Naproxen", brands: ["Aleve", "Naprosyn"], means: "a pain reliever (an NSAID) that also reduces swelling" },
+  { term: "Gabapentin", brands: ["Neurontin"], means: "a medicine for nerve pain and seizures" },
+
+  // Breathing, stomach, thyroid, infections
+  { term: "Albuterol", brands: ["ProAir", "Ventolin", "Proventil"], aliases: ["rescue inhaler"], means: "a quick-relief inhaler that opens the airways during an asthma or COPD flare" },
+  { term: "Fluticasone", brands: ["Flovent", "Flonase"], means: "a steroid inhaler or nose spray that calms swelling in the airways when used every day" },
+  { term: "Montelukast", brands: ["Singulair"], means: "a daily pill that helps prevent asthma and allergy symptoms" },
+  { term: "Omeprazole", brands: ["Prilosec"], means: "a medicine that lowers stomach acid, used for heartburn and ulcers" },
+  { term: "Pantoprazole", brands: ["Protonix"], means: "a medicine that lowers stomach acid, used for heartburn and ulcers" },
+  { term: "Levothyroxine", brands: ["Synthroid", "Levoxyl"], means: "a thyroid hormone pill for an underactive thyroid",
+    more: "It is usually taken on an empty stomach in the morning." },
+  { term: "Prednisone", means: "a steroid that calms inflammation, used for flares of asthma, COPD, and other conditions" },
+  { term: "Amoxicillin", means: "a common antibiotic in the penicillin family", more: "People with a penicillin allergy usually should not take it." },
+  { term: "Cephalexin", brands: ["Keflex"], means: "an antibiotic often used for skin and urinary infections" },
+  { term: "Azithromycin", brands: ["Zithromax", "Z-Pak"], means: "an antibiotic often used for lung and sexually transmitted infections" },
+  { term: "Bictegravir/emtricitabine/tenofovir alafenamide", brands: ["Biktarvy"], means: "a once-a-day pill that treats HIV" },
+  { term: "Emtricitabine/tenofovir", brands: ["Truvada", "Descovy"], aliases: ["PrEP"], means: "a pill that treats HIV and, taken daily, prevents HIV (PrEP)" },
+
+  // Drug families and medicine words
+  { term: "ACE inhibitor", article: "an", aliases: ["ACEi"], means: "a type of blood pressure medicine, such as lisinopril, that also protects the kidneys" },
+  { term: "Angiotensin receptor blocker", abbreviations: ["ARB"], article: "an", means: "a type of blood pressure medicine, such as losartan, that also protects the kidneys" },
+  { term: "Beta blocker", article: "a", means: "a type of medicine, such as metoprolol, that slows the heart rate and lowers blood pressure" },
+  { term: "Calcium channel blocker", abbreviations: ["CCB"], article: "a", means: "a type of medicine, such as amlodipine, that relaxes blood vessels to lower blood pressure" },
+  { term: "Diuretic", article: "a", aliases: ["water pill"], means: "a medicine that helps the body get rid of extra salt and water through urine" },
+  { term: "Statin", article: "a", means: "a type of medicine, such as atorvastatin, that lowers cholesterol" },
+  { term: "Anticoagulant", article: "an", aliases: ["blood thinner"], means: "a medicine that makes blood slower to clot, to prevent dangerous clots" },
+  { term: "Selective serotonin reuptake inhibitor", abbreviations: ["SSRI"], article: "a", means: "a common type of antidepressant, such as sertraline or fluoxetine" },
+  { term: "Antidepressant", article: "an", means: "a medicine for depression, and often for anxiety too" },
+  { term: "Antipsychotic", article: "an", means: "a medicine for schizophrenia, bipolar disorder, and some other mental health conditions" },
+  { term: "Antibiotic", article: "an", means: "a medicine that kills or stops bacteria", more: "Antibiotics do not work on viruses like colds or the flu." },
+  { term: "Nonsteroidal anti-inflammatory drug", abbreviations: ["NSAID"], article: "a", means: "a pain reliever that also reduces swelling, such as ibuprofen or naproxen",
+    more: "NSAIDs can be hard on the kidneys and stomach, and can raise blood pressure." },
+  { term: "Opioid", article: "an", means: "a strong pain medicine, such as oxycodone or morphine, or a drug such as heroin or fentanyl",
+    more: "Opioids can be addictive and can slow breathing. Naloxone reverses an overdose." },
+  { term: "Benzodiazepine", article: "a", aliases: ["benzo"], means: "a medicine for anxiety, panic, or seizures, such as lorazepam or alprazolam",
+    more: "Taking it with opioids or alcohol can slow breathing dangerously." },
+  { term: "GLP-1 medicine", article: "a", aliases: ["GLP-1", "GLP-1 agonist"], means: "a type of diabetes and weight-loss medicine, such as Ozempic or Trulicity" },
+  { term: "SGLT2 inhibitor", article: "an", aliases: ["SGLT2"], means: "a type of diabetes pill, such as Jardiance or Farxiga, that removes sugar through the urine and protects the heart and kidneys" },
   { term: "Medication-assisted treatment", abbreviations: ["MAT", "MOUD"], aliases: ["medications for opioid use disorder"],
     means: "treating opioid use disorder with medicines such as buprenorphine, methadone, or naltrexone, often along with counseling" },
+  { term: "Generic", means: "a medicine sold under its chemical name instead of a brand name. It works the same and usually costs less" },
+  { term: "Brand name", article: "a", means: "the name a company gives a medicine, such as Lipitor for atorvastatin" },
+  { term: "Over-the-counter", abbreviations: ["OTC"], means: "sold without a prescription" },
+  { term: "Refill", article: "a", means: "getting more of a prescription without a new visit, if the prescriber allowed refills" },
+  { term: "Extended-release", abbreviations: ["XR", "XL", "SR", "ER tablet"], means: "made to release medicine slowly over the day", more: "Do not crush or split it unless a pharmacist says it is safe." },
+  { term: "Side effect", article: "a", means: "an unwanted effect of a medicine, such as nausea or sleepiness" },
 
   // How medicines are taken
   { term: "Twice a day", plain: true, abbreviations: ["BID", "b.i.d."], means: "take it two times a day" },
@@ -257,11 +385,15 @@ function normalize(text: string) {
   return text.toLowerCase().replace(/[“”"'‘’`]/g, "").replace(/[?!.,;:]+$/g, "").replace(/\s+/g, " ").trim();
 }
 
-export type TermMatch = { entry: MedicalTerm; viaAbbreviation?: string; viaAlias?: string };
+export type TermMatch = { entry: MedicalTerm; viaAbbreviation?: string; viaAlias?: string; viaBrand?: string };
 
 const index = new Map<string, TermMatch>();
 for (const entry of medicalTerms) {
   index.set(normalize(entry.term), { entry });
+  for (const brand of entry.brands ?? []) {
+    const key = normalize(brand);
+    if (!index.has(key)) index.set(key, { entry, viaBrand: brand });
+  }
   for (const alias of entry.aliases ?? []) {
     const key = normalize(alias);
     if (!index.has(key)) index.set(key, { entry, viaAlias: alias });
@@ -345,13 +477,14 @@ export function findTermQuestion(question: string): TermMatch | undefined {
  * "Hypertension means high blood pressure." For an abbreviation, "HTN is short for hypertension." comes first;
  * for another name, "Suboxone is another name for buprenorphine-naloxone." Things (medicines, tests) read "X is a …".
  */
-export function explainMedicalTerm({ entry, viaAbbreviation, viaAlias }: TermMatch) {
+export function explainMedicalTerm({ entry, viaAbbreviation, viaAlias, viaBrand }: TermMatch) {
   const lines: string[] = [];
   if (viaAbbreviation && entry.plain) {
     lines.push(`"${viaAbbreviation}" means ${lowerFirst(entry.term)}.`);
   } else {
     if (viaAbbreviation) lines.push(`"${viaAbbreviation}" is short for ${lowerFirst(entry.term)}.`);
-    if (viaAlias) lines.push(`"${capitalize(viaAlias)}" is another name for ${lowerFirst(entry.term)}.`);
+    if (viaBrand) lines.push(`"${viaBrand}" is a brand name for ${lowerFirst(entry.term)}.`);
+    if (viaAlias) lines.push(`"${capitalize(viaAlias)}" is another name for ${entry.article ? `${entry.article} ` : ""}${lowerFirst(entry.term)}.`);
     const subject = entry.article ? capitalize(`${entry.article} ${lowerFirst(entry.term)}`) : entry.term;
     const verb = entry.plural ? "are" : entry.article || /^(?:a|an|the)\s/.test(entry.means) ? "is" : "means";
     lines.push(`${subject} ${verb} ${entry.means}.`);
@@ -371,5 +504,5 @@ function lowerFirst(term: string) {
 
 /** Every way the term can be written, for finding it in the patient's records. */
 export function medicalTermForms(entry: MedicalTerm) {
-  return [entry.term, ...(entry.aliases ?? []), ...(entry.abbreviations ?? [])];
+  return [entry.term, ...(entry.aliases ?? []), ...(entry.brands ?? []), ...(entry.abbreviations ?? [])];
 }

@@ -115,7 +115,7 @@ test("Ask RENEW explains medical terms and abbreviations in plain language", () 
   assert.equal(askRenew("What is Hypertension?", analysis).lines[0], "Hypertension means high blood pressure.");
   assert.equal(askRenew("what's T2DM", analysis).lines[0], '"T2DM" is short for type 2 diabetes.');
   assert.deepEqual(askRenew("What does BID mean?", analysis).lines, ['"BID" means twice a day.']);
-  assert.equal(askRenew("What is Suboxone?", analysis).lines[0], '"Suboxone" is another name for buprenorphine-naloxone.');
+  assert.equal(askRenew("What is Suboxone?", analysis).lines[0], '"Suboxone" is a brand name for buprenorphine-naloxone.');
   assert.match(askRenew("What is lisinopril?", analysis).lines[0], /^Lisinopril is a blood pressure medicine/);
 
   // Works before any records are added, without claiming anything about the person's records.
@@ -145,6 +145,16 @@ test("Ask RENEW explains medical terms and abbreviations in plain language", () 
   assert.equal(askRenew("What is hemoglobin?", analysis).sources.length, 0);
   // A lab the records do not contain is reported as not found.
   assert.equal(askRenew("What is my cholesterol?", analysis).lines[0], "I did not find a cholesterol result in your records.");
+
+  // Medicines, brand names, and drug families.
+  assert.match(askRenew("What is metformin?", analysis).lines[0], /^Metformin is a common pill that lowers blood sugar/);
+  assert.match(askRenew("What is insulin?", analysis).lines[0], /^Insulin is a hormone that lowers blood sugar/);
+  assert.equal(askRenew("What is Ozempic?", analysis).lines[0], '"Ozempic" is a brand name for semaglutide.');
+  assert.equal(askRenew("What is a water pill?", analysis).lines[0], '"Water pill" is another name for a diuretic.');
+  assert.match(askRenew("What is a statin?", analysis).lines[0], /^A statin is a type of medicine/);
+  // Naloxone inside "Buprenorphine-naloxone" is a different medicine, so Narcan does not quote those lines.
+  assert.equal(askRenew("What is Narcan?", analysis).sources.length, 0);
+  assert.match(askRenew("What is my metformin dose?", analysis).lines[0], /500 mg twice daily/);
 
   // A word that is not in the dictionary is explained by its ending, without claiming more.
   assert.match(askRenew("What does pericardiectomy mean?", analysis).lines[0], /not in RENEW's medical dictionary yet, but words ending in "-ectomy" mean surgery to remove something/);

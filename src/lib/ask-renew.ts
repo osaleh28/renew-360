@@ -43,7 +43,7 @@ function answer(lines: string[], sources: RecordSource[] = [], links: AskAnswer[
 }
 
 /** Lines in the patient's records that use a dictionary term, for "This appears in your records". */
-function findTermInRecords({ entry, viaAbbreviation, viaAlias }: TermMatch, analysis: RecordAnalysis | undefined): RecordSource[] {
+function findTermInRecords({ entry, viaAbbreviation, viaAlias, viaBrand }: TermMatch, analysis: RecordAnalysis | undefined): RecordSource[] {
   if (!analysis) return [];
   const escape = (value: string) => value.replace(/[.*+?^${}()|[\]\\/]/g, "\\$&");
   // Short abbreviations match only in capitals, so "IM" does not match the word "im". A longer term that starts with this one
@@ -52,7 +52,8 @@ function findTermInRecords({ entry, viaAbbreviation, viaAlias }: TermMatch, anal
   const patterns = medicalTermForms(entry).map((form) => {
     const longer = allForms.filter((other) => other.toLowerCase().startsWith(`${form.toLowerCase()} `)).map((other) => escape(other.slice(form.length)));
     const notLonger = longer.length ? `(?!${longer.join("|")})` : "";
-    return new RegExp(`(?<![A-Za-z0-9])${escape(form)}(?![A-Za-z0-9])${notLonger}`, form.length <= 3 ? "" : "i");
+    // A word joined to another ("naloxone" in "buprenorphine-naloxone") is part of a different name.
+    return new RegExp(`(?<![A-Za-z0-9/-])${escape(form)}(?![A-Za-z0-9]|[-/][A-Za-z])${notLonger}`, form.length <= 3 ? "" : "i");
   });
   const matches: RecordSource[] = [];
   for (const record of analysis.records) {
@@ -65,7 +66,7 @@ function findTermInRecords({ entry, viaAbbreviation, viaAlias }: TermMatch, anal
     }
   }
   // Lines that use the exact word the person asked about come first.
-  const asked = viaAbbreviation ?? viaAlias;
+  const asked = viaAbbreviation ?? viaAlias ?? viaBrand;
   const usesAsked = (line: string) => Boolean(asked && line.toLowerCase().includes(asked.toLowerCase()));
   return [...matches.filter(({ sourceText }) => usesAsked(sourceText)), ...matches.filter(({ sourceText }) => !usesAsked(sourceText))];
 }
