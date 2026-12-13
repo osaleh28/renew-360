@@ -114,13 +114,17 @@ test("Log in centers the RENEW Health logo above Google, email and password sign
   assert.doesNotMatch(page, /\s(?:action|method)="/i);
 });
 
-test("Sign up asks for email, username, password, and confirmation, and links back to Log in", () => {
+test("Sign up asks for first and last name, email, password, and confirmation, in that order, and links back to Log in", () => {
   const page = renderToStaticMarkup(createElement(SignUpPage));
   assert.match(page, /<h1[^>]*>Create your account<\/h1>/);
-  for (const [id, type, label] of [["signup-email", "email", "Email address"], ["signup-username", "text", "Username"],
-    ["signup-password", "password", "Password"], ["signup-confirmPassword", "password", "Confirm password"]]) {
+  const fields = [["signup-firstName", "text", "First name"], ["signup-lastName", "text", "Last name"], ["signup-email", "email", "Email address"],
+    ["signup-password", "password", "Password"], ["signup-confirmPassword", "password", "Confirm password"]];
+  for (const [id, type, label] of fields) {
     assert.match(page, new RegExp(`<label for="${id}"[^>]*>${label}</label><input id="${id}" type="${type}"`), id);
   }
+  const positions = fields.map(([id]) => page.indexOf(`id="${id}"`));
+  assert.deepEqual(positions, [...positions].sort((a, b) => a - b), "fields appear in order");
+  assert.doesNotMatch(page, /signup-username|signup-dateOfBirth|Date of birth/);
   assert.match(page, /<button type="submit"[^>]*>Sign up<\/button>/);
   assert.match(page, /href="\/login"[^>]*>Log in<\/a>/);
 });

@@ -18,7 +18,7 @@ export type StethyPage = { href: string; title: string; view: string; what: stri
 export const stethyPages: readonly StethyPage[] = [
   { href: "/", view: "dashboard", title: "Home", keywords: /\b(?:home|dashboard|main page|start page|front page)\b/,
     what: "Home shows your records at a glance: how many discrepancies are open, your medications, and your profile.",
-    tip: "This is Home. The numbers up top show what needs your attention. You can also add your name here with \"Add your name\"." },
+    tip: "This is Home. The numbers up top show what needs your attention. Your profile, with your name and date of birth, is under Manage My Information." },
   { href: "/handoff-intelligence", view: "handoff-intelligence", title: "My Documents",
     keywords: /\b(?:my documents|documents?|uploads?|papers?|paperwork|files?|pdfs?|records library|saved records|scans?)\b/,
     what: "My Documents is where you upload your medical papers. RENEW reads each one and adds it to your records.",
@@ -70,7 +70,7 @@ const tasks: readonly Task[] = [
     lines: ["Doctor Visit Prep builds your question list for you, using your discrepancies and care gaps. You can add your own questions and print the list."],
     href: "/visit-prep", label: "Take me to Doctor Visit Prep" },
   { pattern: /\b(?:my name|date of birth|birthday|dob|my profile|edit (?:my )?profile)\b/,
-    lines: ["You can add or change your name and date of birth on Home. Look for \"Add your name\" or \"Edit profile\"."],
+    lines: ["Your name comes from when you signed up. To change it or add your date of birth, go to Home, find your profile under Manage My Information, and choose \"Edit profile\"."],
     href: "/", label: "Take me Home" },
   { pattern: /\b(?:remove|delete)\b.*\b(?:a|one|this|that|the)\s+(?:document|record|file|paper)\b/,
     lines: ["In My Documents, scroll to \"My Saved Records\" and press \"Remove\" next to the one you want to take out."],

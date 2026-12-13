@@ -5,6 +5,7 @@ import { BrandLogo } from "./brand-logo";
 import { AccountMenu, AuthGate } from "../auth/auth-gate";
 import { ClearDemoDataButton, DemoDataBoundary } from "./demo-privacy-controls";
 import { StethyAssistant } from "../stethy/stethy-assistant";
+import { ProfileFromAccount } from "./profile-from-account";
 
 const viewTitles = {
   ...Object.fromEntries(navigationItems.map(({ view, title }) => [view, title])) as Record<NavigationView, string>,
@@ -66,6 +67,7 @@ export function DashboardShell({
 }) {
   return (
     <AuthGate>
+    <ProfileFromAccount />
     <div data-dashboard-view={view} className="min-h-dvh lg:grid lg:grid-cols-[16rem_minmax(0,1fr)]">
       <a
         href="#main-content"

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, type ReactNode } from "react";
+import { greetingName } from "./accounts";
 import { endSession, useAuth } from "./use-auth";
 
 /** Sends signed-out visitors to the login page. Pages still prerender; the check runs in the browser. */
@@ -18,7 +19,7 @@ export function AccountMenu() {
   if (auth.status !== "signed-in") return null;
   return (
     <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
-      <span className="text-slate-700">Signed in as <span className="font-semibold text-navy">{auth.account.username}</span></span>
+      <span className="font-semibold text-navy">Hello {greetingName(auth.account)}!</span>
       <button type="button" onClick={() => {
         endSession();
         window.location.replace("/login");

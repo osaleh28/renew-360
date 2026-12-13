@@ -2,13 +2,14 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { createPasswordAccount, minPasswordLength, validateSignUp, type SignUpErrors, type SignUpFields } from "./accounts";
+import { createPasswordAccount, maxNameLength, minPasswordLength, validateSignUp, type SignUpErrors, type SignUpFields } from "./accounts";
 import { AuthLayout, fieldClass, GoogleSignIn, OrDivider, primaryButtonClass, useSignInTransition } from "./auth-ui";
 import { saveAccounts, startSession, useAuth } from "./use-auth";
 
 const fields: { name: keyof SignUpFields; label: string; type: string; autoComplete: string; hint?: string }[] = [
+  { name: "firstName", label: "First name", type: "text", autoComplete: "given-name" },
+  { name: "lastName", label: "Last name", type: "text", autoComplete: "family-name" },
   { name: "email", label: "Email address", type: "email", autoComplete: "email" },
-  { name: "username", label: "Username", type: "text", autoComplete: "username", hint: "3 to 30 letters, numbers, dots, dashes, or underscores." },
   { name: "password", label: "Password", type: "password", autoComplete: "new-password", hint: `At least ${minPasswordLength} characters.` },
   { name: "confirmPassword", label: "Confirm password", type: "password", autoComplete: "new-password" },
 ];
@@ -16,7 +17,7 @@ const fields: { name: keyof SignUpFields; label: string; type: string; autoCompl
 export function SignUpForm() {
   const { accounts } = useAuth();
   const { begin, overlay } = useSignInTransition();
-  const [values, setValues] = useState<SignUpFields>({ email: "", username: "", password: "", confirmPassword: "" });
+  const [values, setValues] = useState<SignUpFields>({ firstName: "", lastName: "", email: "", password: "", confirmPassword: "" });
   const [errors, setErrors] = useState<SignUpErrors>({});
   const [saving, setSaving] = useState(false);
   const [formError, setFormError] = useState("");
@@ -38,7 +39,7 @@ export function SignUpForm() {
           }
           setSaving(true);
           try {
-            const account = await createPasswordAccount(values, Date.now());
+            const account = await createPasswordAccount(values, Date.now(), accounts);
             saveAccounts([...accounts, account]);
             startSession(account);
             setFormError("");
@@ -56,6 +57,7 @@ export function SignUpForm() {
                 <label htmlFor={id} className="text-sm font-semibold text-navy">{label}</label>
                 <input id={id} type={type} autoComplete={autoComplete} value={values[name]} aria-invalid={errors[name] ? true : undefined}
                   aria-describedby={described} className={fieldClass}
+                  {...(type === "text" && { maxLength: maxNameLength })}
                   onChange={(event) => {
                     const value = event.currentTarget.value;
                     setValues((current) => ({ ...current, [name]: value }));
