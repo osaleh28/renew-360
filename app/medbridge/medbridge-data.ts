@@ -1,9 +1,5 @@
 import type { Patient } from "../../src/types/patient";
-import { getComparisonGuidance } from "../handoff-intelligence/comparison-guidance.ts";
-import { findingFollowUpsStorageKey, readFindingFollowUps } from "../handoff-intelligence/finding-follow-up.ts";
 import { readPatientHealthInformation } from "../continuity-passport/passport-data.ts";
-import { comparisonStorageKey, readSavedComparison } from "../handoff-intelligence/comparison-snapshot.ts";
-import { medicationIssuesStorageKey } from "../medsafe/medication-issues.ts";
 
 export const appointmentReviewQuestions = {
   supply: "Can we review my reported supply and plan how I can keep getting my medication?",
@@ -74,16 +70,12 @@ export function readAppointmentPreparation(snapshot: string | null): Appointment
   return { date: "", provider: "", questions: "" };
 }
 
+/** What the person entered, plus suggested questions. Discrepancies come from My Discrepancies, shown under From My Records. */
 export function readHealthSummary(patient: Patient, readSnapshot: (key: string) => string | null) {
-  const { patientId } = patient;
   const healthInformation = readPatientHealthInformation(patient, readSnapshot);
-  const comparison = readSavedComparison(patientId,
-    readSnapshot(comparisonStorageKey(patientId)), readSnapshot(medicationIssuesStorageKey(patientId)));
-  const followUps = comparison ? readFindingFollowUps(readSnapshot(findingFollowUpsStorageKey(comparison)), comparison) : {};
   const questions = new Set<string>();
   if (healthInformation.supplyConcerns.length) questions.add(appointmentReviewQuestions.supply);
-  for (const finding of comparison?.findings ?? []) questions.add(getComparisonGuidance(finding).question);
-  return { healthInformation, comparison, followUps, suggestedQuestions: [...questions] };
+  return { healthInformation, suggestedQuestions: [...questions] };
 }
 
 export type HealthSummaryData = ReturnType<typeof readHealthSummary>;

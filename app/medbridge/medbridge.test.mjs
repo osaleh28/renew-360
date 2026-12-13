@@ -12,7 +12,7 @@ import { saveHealthInformationSnapshot } from "../components/use-health-informat
 import { medicationIssuesStorageKey } from "../medsafe/medication-issues.ts";
 import { medicationSupplyStorageKey } from "../medsafe/medication-supply.ts";
 import {
-  appointmentPreparationKey, handoffChecklistKey, handoffTasks, isAppointmentDate, readAppointmentPreparation,
+  appointmentPreparationKey, appointmentReviewQuestions, handoffChecklistKey, handoffTasks, isAppointmentDate, readAppointmentPreparation,
   readHealthSummary, readHandoffProgress, updateHandoffProgress,
 } from "./medbridge-data.ts";
 
@@ -160,7 +160,7 @@ test("appointment preparation saves edits separately by patient and ignores malf
   assert.equal(isAppointmentDate("2026-4-01"), false);
 });
 
-test("MedBridge shows saved supply concerns, discrepancies needing human review, and related questions without writes or requests", (t) => {
+test("MedBridge shows saved supply concerns and related questions, and ignores old comparisons, without writes or requests", (t) => {
   const network = t.mock.method(globalThis, "fetch", () => { throw new Error("Unexpected request"); });
   const { storage, entries } = mockBrowser(t, [
     [profileKey, '[{"id":"medication-a","name":"Fictional medication"}]'],
@@ -170,12 +170,11 @@ test("MedBridge shows saved supply concerns, discrepancies needing human review,
   const before = [...entries];
   const data = readHealthSummary(patient, storage.getItem);
   const html = renderToStaticMarkup(createElement(HealthInformationSummary, { data }));
-  for (const text of ["Fictional medication", "0 full days", "saved patient-reported inputs", "Possible discrepancies requiring professional review", "unverified and require human review", "5 mg daily", "10 mg daily"]) {
+  for (const text of ["Fictional medication", "0 full days", "saved patient-reported inputs"]) {
     assert.ok(html.includes(text), text);
   }
-  for (const text of ["reported supply", "confirm your current medication instructions"]) {
-    assert.ok(data.suggestedQuestions.some((question) => question.includes(text)), text);
-  }
+  assert.doesNotMatch(html, /Possible discrepancies requiring professional review|5 mg daily|10 mg daily/);
+  assert.deepEqual(data.suggestedQuestions, [appointmentReviewQuestions.supply]);
   assert.doesNotMatch(html, /clinician reviewed|resolved|barrier|Healthcare access concerns/i);
   assert.deepEqual([...entries], before);
   assert.equal(network.mock.callCount(), 0);
@@ -190,9 +189,9 @@ test("missing, malformed, and other-patient concerns produce an empty state", (t
   ]);
   const data = readHealthSummary(patient, storage.getItem);
   assert.deepEqual(data.healthInformation.supplyConcerns, []);
-  assert.equal(data.comparison, undefined);
+  assert.equal("comparison" in data, false);
   assert.deepEqual(data.suggestedQuestions, []);
-  assert.match(renderToStaticMarkup(createElement(HealthInformationSummary, { data })), /currently saved/);
+  assert.doesNotMatch(renderToStaticMarkup(createElement(HealthInformationSummary, { data })), /comparison/i);
   assert.deepEqual(readHandoffProgress(storage.getItem(checklist)), []);
   assert.deepEqual(readAppointmentPreparation(storage.getItem(preparation)), { date: "", provider: "", questions: "" });
 });

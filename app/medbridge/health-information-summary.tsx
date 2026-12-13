@@ -1,8 +1,4 @@
 import { useId, type ReactNode } from "react";
-import { getComparisonGuidance } from "../handoff-intelligence/comparison-guidance.ts";
-import { findingFollowUpLabels } from "../handoff-intelligence/finding-follow-up.ts";
-import { comparisonFindingId, type SavedFinding } from "../handoff-intelligence/comparison-snapshot.ts";
-import { findingReviewId } from "../handoff-intelligence/finding-review.ts";
 import { medicationVerificationTasks } from "../medsafe/medication-verification.ts";
 import type { HealthSummaryData } from "./medbridge-data.ts";
 
@@ -25,37 +21,8 @@ function SummaryField({ label, value }: { label: string; value?: string | number
   );
 }
 
-function ComparisonSource({ name, source }: { name: string; source: SavedFinding["sources"][number] }) {
-  const pageNumbers = [...source.citations, ...source.values].map(({ pageNumber }) => pageNumber);
-  const pages = [...new Set(pageNumbers.filter((number) => number !== undefined))].sort((a, b) => a - b);
-  const pageLabel = pages.length ? `${pages.length === 1 ? "Page" : "Pages"} ${pages.join(", ")}`
-    : source.citations.length ? "Page number unavailable" : "No matching entry identified";
-  const valueText = new Set(source.values.map(({ text }) => text.trim()));
-  const quotes = [...new Set(source.citations.map(({ sourceText }) => sourceText.trim()))]
-    .filter((quote) => !valueText.has(quote));
-
-  return (
-    <div className="space-y-1">
-      <h5 className="font-semibold wrap-anywhere text-navy">{name} · {pageLabel}</h5>
-      {pages.length > 0 && pageNumbers.includes(undefined) && <p>Some page numbers are unavailable.</p>}
-      {source.values.length > 0 && (
-        <ul className="list-disc space-y-1 ps-5">
-          {source.values.map(({ text, medicationStatus, conditionStatus }, index) => (
-            <li key={index} className="wrap-anywhere whitespace-pre-wrap">
-              {text}{medicationStatus && ` · Recorded status ${medicationStatus}`}{conditionStatus && ` · ${conditionStatus}`}
-            </li>
-          ))}
-        </ul>
-      )}
-      {quotes.map((quote) => <blockquote key={quote} className="border-l-2 border-slate-300 ps-2 wrap-anywhere whitespace-pre-wrap">{quote}</blockquote>)}
-      {source.incomplete && source.citations.length > 0 && <p>Source details need extra review.</p>}
-    </div>
-  );
-}
-
 export function HealthInformationSummary({ data }: { data: HealthSummaryData }) {
   const { overview, conditions, medications, allergies, supplyConcerns } = data.healthInformation;
-  const { comparison, followUps } = data;
 
   return (
     <>
@@ -129,34 +96,6 @@ export function HealthInformationSummary({ data }: { data: HealthSummaryData }) 
         ) : <p>No concerns shown from saved supply estimates. Supply information may be incomplete.</p>}
       </SummarySection>
 
-      <SummarySection title="Possible discrepancies requiring professional review">
-        {comparison?.findings.length ? (
-          <>
-            <p>Document-extracted information from the latest saved comparison. These findings are unverified and require human review.</p>
-            <ul className="divide-y divide-slate-200">
-              {comparison.findings.map((finding, index) => {
-                const findingId = findingReviewId(comparison, finding);
-                const followUp = followUps[findingId];
-                return (
-                  <li key={findingId} className="summary-item space-y-2 py-2">
-                    <h4 className="font-semibold wrap-anywhere text-navy">
-                      {getComparisonGuidance(finding).title}{finding.medicationName && ` · ${finding.medicationName}`}
-                    </h4>
-                    <p>{finding.description}</p>
-                    <ComparisonSource name={comparison.documents[0].name} source={finding.sources[0]} />
-                    <ComparisonSource name={comparison.documents[1].name} source={finding.sources[1]} />
-                    {followUp && <p><strong>Patient-reported follow-up</strong> · {findingFollowUpLabels[followUp]}</p>}
-                    <a data-summary-screen-only href={`/handoff-intelligence#${comparisonFindingId(comparison.comparisonId, index)}`}
-                      className="inline-flex min-h-11 items-center font-semibold text-teal-800 underline">View supporting evidence</a>
-                  </li>
-                );
-              })}
-            </ul>
-          </>
-        ) : (
-          <p>No document comparison findings are currently saved.</p>
-        )}
-      </SummarySection>
 
     </>
   );

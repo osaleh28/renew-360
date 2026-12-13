@@ -66,3 +66,10 @@ test("Stethy does not diagnose or recommend treatment, and points to 911 in an e
     assert.equal(askStethy(question, analysis).safety, undefined, question);
   }
 });
+
+test("asking to compare documents points to My Discrepancies, not the removed two-document comparison", () => {
+  const answer = askStethy("How do I compare two documents?", analysis, "dashboard");
+  assert.match(answer.lines.join(" "), /My Discrepancies/);
+  assert.doesNotMatch(answer.lines.join(" "), /Document Comparison|Compare Documents/);
+  assert.equal(answer.links?.[0]?.href, "/discrepancies");
+});

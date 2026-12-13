@@ -1,19 +1,15 @@
 "use client";
 
-import { useEffect, useId, useMemo, useRef, useState, type ChangeEvent } from "react";
+import { useId, useRef, useState, type ChangeEvent } from "react";
 import type { ExtractedMedicalItem } from "@/src/lib/extract-medical-information";
 import { readDemoResetVersion } from "../components/demo-data-reset";
-import { notifyHealthInformationStorageChanged, readHealthInformationSnapshot, saveHealthInformationSnapshot, useDemoResetVersion } from "../components/use-health-information-storage";
-import { createMedicationIssuesSnapshot, discardMedicationIssuesForDocument, saveMedicationIssues } from "../medsafe/medication-issues";
+import { readHealthInformationSnapshot, saveHealthInformationSnapshot, useDemoResetVersion } from "../components/use-health-information-storage";
 import type { AiAnalysisState } from "./ai-analysis-state";
-import { comparisonStorageKey, createComparisonSnapshot, readComparisonSnapshot } from "./comparison-snapshot";
 import type { DocumentTextSection } from "./document-reading";
-import { DocumentComparison, type ComparisonSelection } from "./document-comparison";
-import { createDocumentComparisonWorkflow, type AnalyzeForComparison } from "./document-comparison-workflow";
+import type { AnalyzeForComparison } from "./document-comparison-workflow";
 import { DocumentUploadPrivacyNotice } from "./document-upload-privacy-notice";
 import { MedicalDocumentReader } from "./medical-document-reader";
 import { UnifiedMedicalSummary } from "./unified-medical-summary";
-import { useSavedComparison } from "./use-saved-comparison";
 import { addLibraryDocuments, readRecordLibrary, recordLibraryStorageKey } from "../records/record-library";
 
 const MAX_FILE_SIZE_MB = 25;
@@ -101,24 +97,10 @@ export function MedicalDocumentUpload({ demoPatientId }: { demoPatientId?: strin
     notices: [],
   });
   const [summaryDocumentId, setSummaryDocumentId] = useState("");
-  const [medSafeError, setMedSafeError] = useState<string>();
-  const [comparisonSaveError, setComparisonSaveError] = useState<string>();
   const [libraryNotice, setLibraryNotice] = useState<string>();
-  const [comparison, setComparison] = useState<ComparisonSelection>({
-    firstId: "",
-    secondId: "",
-  });
-  const [comparisonWorkflow] = useState(createDocumentComparisonWorkflow);
   const resetVersion = useDemoResetVersion();
-  const savedComparison = useSavedComparison(demoPatientId);
+  // Each open document's reader registers how to read it, so "Read all" can read every document in turn.
   const analyzers = useRef(new Map<string, AnalyzeForComparison>());
-  useEffect(() => comparisonWorkflow.cancel, [comparisonWorkflow]);
-
-  const comparisonDocuments = useMemo(() => documents.map(({ id, file, items, sections, aiAnalysis }, index) => {
-    const duplicateName = documents.some((other) => other.id !== id && other.file.name === file.name);
-    const name = duplicateName ? file.name + " (selection " + (index + 1) + ")" : file.name;
-    return { id, name, items, sections, aiAnalysis };
-  }), [documents]);
   const inputId = useId();
   const inputRef = useRef<HTMLInputElement>(null);
   const instructionsId = `${inputId}-instructions`;
@@ -138,33 +120,11 @@ export function MedicalDocumentUpload({ demoPatientId }: { demoPatientId?: strin
 
   function removeDocument(id: string) {
     setReadAllResult(undefined);
-    if (demoPatientId) {
-      try {
-        const key = comparisonStorageKey(demoPatientId);
-        const snapshot = readComparisonSnapshot(window.localStorage.getItem(key), demoPatientId);
-        if (snapshot?.documents.some((document) => document.id === id)) window.localStorage.removeItem(key);
-      } catch {
-        setComparisonSaveError("Could not clear the saved comparison excerpts for this document.");
-      }
-      try {
-        discardMedicationIssuesForDocument(window.localStorage, demoPatientId, id);
-      } catch {
-        setMedSafeError("Could not clear the saved medication excerpts for this document.");
-      }
-      notifyHealthInformationStorageChanged();
-    }
-    if (comparison.firstId === id || comparison.secondId === id) comparisonWorkflow.cancel();
     setSelection((current) => ({
       documents: current.documents.filter((document) => document.id !== id),
       notices: [],
     }));
     setSummaryDocumentId((current) => current === id ? "" : current);
-    setComparison((current) => current.firstId === id || current.secondId === id
-      ? {
-        firstId: current.firstId === id ? "" : current.firstId,
-        secondId: current.secondId === id ? "" : current.secondId,
-      }
-      : current);
     inputRef.current?.focus();
   }
 
@@ -213,48 +173,6 @@ export function MedicalDocumentUpload({ demoPatientId }: { demoPatientId?: strin
     setReadAllResult({ added: documents.length - failed.length, total: documents.length, failed });
   }
 
-  function changeComparisonSelection(selection: ComparisonSelection) {
-    comparisonWorkflow.cancel();
-    setComparison(selection);
-  }
-
-  function compareSelectedDocuments() {
-    const { firstId, secondId } = comparison;
-    const first = comparisonDocuments.find(({ id }) => id === firstId);
-    const second = comparisonDocuments.find(({ id }) => id === secondId);
-    if (!first || !second) return;
-
-    void comparisonWorkflow.run({
-      first, second,
-      getAnalyzer: (id) => analyzers.current.get(id),
-      onProgress: (progress) => setComparison({ firstId, secondId, progress }),
-      onComplete: (result) => {
-        if (readDemoResetVersion() !== resetVersion) return;
-        const identity = {
-          patientId: demoPatientId ?? "",
-          comparisonId: crypto.getRandomValues(new Uint32Array(4)).join("-"),
-          completedAt: Date.now(),
-        };
-        const evidence = createComparisonSnapshot(result, identity);
-        setComparison({ firstId, secondId, result, evidence });
-        if (!demoPatientId) return;
-        const key = comparisonStorageKey(demoPatientId);
-        const saved = saveHealthInformationSnapshot(key, evidence, readHealthInformationSnapshot(key), resetVersion);
-        setComparisonSaveError(saved === "saved" ? undefined : "Comparison completed. Could not save these excerpts in this browser.");
-        try {
-          const snapshot = createMedicationIssuesSnapshot(result, identity);
-          if (readDemoResetVersion() !== resetVersion) return;
-          saveMedicationIssues(window.localStorage, snapshot);
-          notifyHealthInformationStorageChanged();
-          setMedSafeError(undefined);
-        } catch {
-          setMedSafeError("Comparison completed. Could not save the medication discrepancy excerpts.");
-        }
-      },
-      onError: (error) => setComparison({ firstId, secondId, error }),
-    });
-  }
-
   return (
     <section
       aria-labelledby="upload-records-heading"
@@ -291,16 +209,6 @@ export function MedicalDocumentUpload({ demoPatientId }: { demoPatientId?: strin
           {notices.map((notice, index) => <li key={`${index}-${notice}`}>{notice}</li>)}
         </ul>
       )}
-
-      <DocumentComparison
-        documents={comparisonDocuments}
-        selection={comparison}
-        savedComparison={savedComparison}
-        onSelectionChange={changeComparisonSelection}
-        onCompare={compareSelectedDocuments}
-      />
-      {comparisonSaveError && <p role="alert" className="mt-3 text-sm text-slate-700">{comparisonSaveError}</p>}
-      {medSafeError && <p role="alert" className="mt-3 text-sm text-slate-700">{medSafeError}</p>}
 
       {libraryNotice && <p role="alert" className="mt-3 text-sm text-slate-700">{libraryNotice}</p>}
 

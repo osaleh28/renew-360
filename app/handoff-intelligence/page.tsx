@@ -18,7 +18,7 @@ export default function HandoffIntelligencePage() {
           </h1>
           <p className="mt-2 max-w-3xl text-base leading-relaxed text-slate-700">
             Upload discharge papers, visit notes, medication lists, and lab reports. RENEW reads each one, adds it to your records, and
-            lets you compare any two side by side.
+            checks all of them against each other. What disagrees shows up in My Discrepancies.
           </p>
         </div>
 
