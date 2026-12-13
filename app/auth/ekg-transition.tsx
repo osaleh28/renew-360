@@ -25,7 +25,7 @@ function beat(x: number) {
 const beats = 4;
 const ekgPath = `M0 ${baseline} ` + Array.from({ length: beats }, (_, index) => beat(index * beatWidth)).join(" ");
 
-/** Fades to black, then draws a gold heartbeat across the screen for 3 seconds, then calls onDone. */
+/** Fades to evergreen, then draws a mint heartbeat across the screen for 3 seconds, then calls onDone. */
 export function EkgTransition({ onDone }: { onDone: () => void }) {
   useEffect(() => {
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;

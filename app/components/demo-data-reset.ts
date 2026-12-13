@@ -8,6 +8,12 @@ export function notifyHealthInformationStorageChanged() {
   window.dispatchEvent(new Event(healthInformationChanged));
 }
 
+/** Tells open pages that the saved data was swapped for another account's, so they start fresh. */
+export function notifySavedDataReplaced() {
+  localResetCount += 1;
+  notifyHealthInformationStorageChanged();
+}
+
 export function readDemoResetVersion() {
   try {
     return `${localResetCount}:${window.localStorage.getItem(resetMarker) ?? ""}`;
@@ -17,7 +23,7 @@ export function readDemoResetVersion() {
 }
 
 export function requestDemoDataReset() {
-  if (!window.confirm("Clear everything RENEW 360 saved in this browser? This removes your documents, discrepancy answers, visit questions, and the conditions, medications, and allergies you added. Your account stays. This cannot be undone, and it cannot revoke information already sent to an external service.")) {
+  if (!window.confirm("Clear everything RENEW 360 saved for your account in this browser? This removes your documents, discrepancy answers, visit questions, and the conditions, medications, and allergies you added. Your account stays. This cannot be undone, and it cannot revoke information already sent to an external service.")) {
     return "cancelled";
   }
 

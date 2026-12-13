@@ -18,7 +18,7 @@ RENEW 360 is a fictional-data demonstration of healthcare continuity after incar
 
 - Next.js App Router, React, TypeScript, and Tailwind CSS
 - PDF.js for PDF text extraction and Tesseract.js for OCR
-- Browser `localStorage` for demonstration profile data and progress
+- Browser `localStorage` for demonstration profile data and progress, kept separately for each account: signing in shows only that account's saved data, and logging out packs it away so the next person on the browser starts empty
 - OpenAI Node.js SDK for optional, server-side enhancement in local development
 - Node.js test runner and ESLint
 

@@ -2,6 +2,7 @@ import { useMemo, useSyncExternalStore } from "react";
 import {
   accountsStorageKey, authChangedEvent, readAccounts, readSession, sessionStorageKey, type Account,
 } from "./accounts.ts";
+import { packAwayData, switchDataTo } from "./account-data.ts";
 
 function subscribe(onChange: () => void) {
   window.addEventListener("storage", onChange);
@@ -40,6 +41,13 @@ export function saveAccounts(accounts: readonly Account[]) {
 }
 
 export function startSession(account: Account) {
+  // Show only this account's saved records and health information, and none of an earlier visitor's chat.
+  try {
+    switchDataTo(window.localStorage, account.id);
+    window.sessionStorage.removeItem("renew-stethy");
+  } catch {
+    // Storage is unavailable; the pages will have nothing saved to show.
+  }
   window.localStorage.setItem(sessionStorageKey, JSON.stringify({ accountId: account.id, signedInAt: Date.now() }));
   window.dispatchEvent(new Event(authChangedEvent));
 }
@@ -47,6 +55,7 @@ export function startSession(account: Account) {
 export function endSession() {
   try {
     window.localStorage.removeItem(sessionStorageKey);
+    packAwayData(window.localStorage);
     window.sessionStorage.removeItem("renew-stethy");
   } catch {
     // Nothing to remove.

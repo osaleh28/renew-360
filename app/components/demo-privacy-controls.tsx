@@ -31,9 +31,9 @@ export function ClearSavedDataSection() {
     <section aria-labelledby="clear-saved-data-heading" className="mt-10 rounded-2xl border border-slate-200 bg-surface p-5 sm:p-6">
       <h2 id="clear-saved-data-heading" className="text-lg font-bold text-navy">Start over</h2>
       <p className="mt-1 max-w-3xl text-sm text-slate-700">
-        Clearing removes everything RENEW 360 saved in this browser: your documents, discrepancy answers, visit questions, and the
-        conditions, medications, and allergies you added. Your account, name, and date of birth stay, so you can still log in.
-        You will be asked to confirm first.
+        Clearing removes everything RENEW 360 saved for your account in this browser: your documents, discrepancy answers, visit
+        questions, and the conditions, medications, and allergies you added. Your account, name, and date of birth stay, so you can
+        still log in. Other accounts on this browser are not affected. You will be asked to confirm first.
       </p>
       <div className="mt-4"><ClearDemoDataButton /></div>
     </section>
