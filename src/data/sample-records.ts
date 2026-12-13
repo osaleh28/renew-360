@@ -100,7 +100,7 @@ export const sampleRecords: readonly SampleRecord[] = [
   },
   {
     id: "sample-2025-06-release",
-    fileName: "01-facility-release-summary.pdf",
+    fileName: "history/01-facility-release-summary.pdf",
     lines: [
       ["Facility Release Health Summary", 16],
       ["Release health summary", 10],
@@ -125,7 +125,7 @@ export const sampleRecords: readonly SampleRecord[] = [
   },
   {
     id: "sample-2025-06-clinic",
-    fileName: "02-community-clinic-intake.pdf",
+    fileName: "history/02-community-clinic-intake.pdf",
     lines: [
       ["Community Clinic Intake Note", 16],
       ["New patient intake", 10],
