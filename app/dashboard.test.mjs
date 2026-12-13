@@ -50,13 +50,14 @@ test("CareRoute and its nearby-search API are gone", () => {
   }
 });
 
-test("Home leads with the RENEW 360 identity, an empty-records start, and quick actions", () => {
+test("Home leads with the RENEW 360 identity and quick actions; the records summary waits for records", () => {
   const page = renderToStaticMarkup(createElement(Home));
   const main = page.match(/<main\b[\s\S]*?<\/main>/)?.[0];
   assert.ok(main);
   assert.match(main, /<h1[^>]*>RENEW 360<\/h1>/);
-  assert.match(main, /Reclaim your health\. Rebuild your future\./);
-  assert.match(main, /My records at a glance[\s\S]*href="\/handoff-intelligence"[^>]*>Upload documents/);
+  assert.match(main, /Reclaim Your Health\. Rebuild Your Future/);
+  assert.doesNotMatch(main, /My records at a glance/, "no empty summary before any records");
+  assert.ok(main.indexOf('id="dashboard-heading"') < main.indexOf('id="home-actions"'));
   assert.doesNotMatch(main, /sample records/i);
   const actions = main.match(/id="home-actions"[\s\S]*?<\/ul>/)?.[0];
   assert.ok(actions);
@@ -101,7 +102,7 @@ test("Home keeps all patient editors and reset without standalone or planned mod
 test("Log in centers the RENEW 360 logo above Google, email and password sign-in, and links to Sign up", () => {
   const page = renderToStaticMarkup(createElement(LoginPage));
   assert.match(page, /<main[^>]*min-h-dvh/);
-  assert.match(page, /class="brand-mark" aria-hidden="true"[\s\S]*RENEW[\s\S]*Reclaim your health\. Rebuild your future\./);
+  assert.match(page, /class="brand-mark" aria-hidden="true"[\s\S]*RENEW[\s\S]*Reclaim Your Health\. Rebuild Your Future/);
   assert.match(page, /<h1[^>]*>Log in<\/h1>/);
   assert.match(page, /Continue with Google/);
   assert.match(page, /<label for="login-email"[^>]*>Email address<\/label><input id="login-email" type="email" autocomplete="email"/i);

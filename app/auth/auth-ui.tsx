@@ -22,7 +22,7 @@ export function AuthLayout({ title, children }: { title: string; children: React
             <span className="brand-number">360</span>
           </p>
           <span className="sr-only">{productName}</span>
-          <p className="mt-4 text-base text-slate-700">{productTagline}</p>
+          <p className="mt-4 text-sm font-semibold tracking-[0.14em] text-slate-700 uppercase">{productTagline}</p>
         </div>
         <section aria-labelledby="auth-heading" className="mt-8 rounded-2xl border border-slate-200 bg-surface p-6 shadow-sm sm:p-8">
           <h1 id="auth-heading" className="text-2xl font-bold tracking-tight text-navy">{title}</h1>

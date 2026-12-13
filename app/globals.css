@@ -182,11 +182,11 @@ header[data-dashboard-chrome] {
   color: transparent;
 }
 
-/* The "360" beside the RENEW wordmark: the same letters in silver. */
+/* The "360" beside the RENEW wordmark, in silver. Set in the heading font for its plain zero (Orbitron slashes it). */
 .brand-number {
-  font-family: var(--font-brand);
+  font-family: var(--font-display);
   font-weight: 700;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.04em;
   line-height: 1;
   color: var(--color-silver);
 }

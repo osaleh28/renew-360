@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import type { Patient } from "@/src/types/patient";
-import { buttonClass, cardClass, linkClass } from "./records/record-ui";
+import { cardClass, linkClass } from "./records/record-ui";
 import { getDiscrepancyStatus, isResolvedDiscrepancy } from "./records/record-library";
 import { useDiscrepancyReviews, useRecordAnalysis, useRecordLibrary } from "./records/use-record-library";
 import { StethyMascot } from "./stethy/stethy-mascot";
@@ -36,45 +36,29 @@ export function HomeOverview({ patient }: { patient: Patient }) {
 
   return (
     <div className="space-y-6">
-      <section className={cardClass} aria-labelledby="home-records">
-        <div className="flex flex-wrap items-start justify-between gap-3">
-          <div>
-            <h2 id="home-records" className="text-xl font-bold text-navy">My records at a glance</h2>
-            {usesSample && <p className="mt-1 text-sm text-slate-600">Includes fictional sample records.</p>}
+      {/* Shown once there are records: before that, the Upload documents quick action covers the first step. */}
+      {documents.length > 0 && (
+        <section className={cardClass} aria-labelledby="home-records">
+          <h2 id="home-records" className="text-xl font-bold text-navy">My records at a glance</h2>
+          {usesSample && <p className="mt-1 text-sm text-slate-600">Includes fictional sample records.</p>}
+          <div className="mt-4 grid gap-3 sm:grid-cols-4">
+            <Stat value={documents.length} label={documents.length === 1 ? "record" : "records"} href="/handoff-intelligence" />
+            <Stat value={outstanding.length} label="discrepancies to review" href="/discrepancies" />
+            <Stat value={highPriority.length} label="high priority" href="/discrepancies" />
+            <Stat value={analysis?.careGaps.length ?? 0} label={analysis?.careGaps.length === 1 ? "thing missing" : "things missing"} href="/whats-missing" />
           </div>
-          {documents.length > 0 && <Link href="/handoff-intelligence" className={buttonClass}>Add documents</Link>}
-        </div>
-        {documents.length ? (
-          <>
-            <div className="mt-4 grid gap-3 sm:grid-cols-4">
-              <Stat value={documents.length} label={documents.length === 1 ? "record" : "records"} href="/handoff-intelligence" />
-              <Stat value={outstanding.length} label="discrepancies to review" href="/discrepancies" />
-              <Stat value={highPriority.length} label="high priority" href="/discrepancies" />
-              <Stat value={analysis?.careGaps.length ?? 0} label="things missing" href="/whats-missing" />
+          {highPriority.length > 0 && (
+            <div className="mt-4">
+              <h3 className="font-semibold text-navy">Ask about these first</h3>
+              <ul className="mt-2 grid gap-1 text-sm">
+                {highPriority.slice(0, 3).map(({ id, title }) => (
+                  <li key={id}><Link href={`/discrepancies#${id}`} className={linkClass}>{title}</Link></li>
+                ))}
+              </ul>
             </div>
-            {highPriority.length > 0 && (
-              <div className="mt-4">
-                <h3 className="font-semibold text-navy">Ask about these first</h3>
-                <ul className="mt-2 grid gap-1 text-sm">
-                  {highPriority.slice(0, 3).map(({ id, title }) => (
-                    <li key={id}><Link href={`/discrepancies#${id}`} className={linkClass}>{title}</Link></li>
-                  ))}
-                </ul>
-              </div>
-            )}
-          </>
-        ) : (
-          <div className="mt-3">
-            <p className="max-w-2xl text-slate-700">
-              Upload your medical documents and RENEW will gather your medications, diagnoses, allergies, and lab results in one place,
-              and show where your records disagree.
-            </p>
-            <div className="mt-4 flex flex-wrap items-start gap-3">
-              <Link href="/handoff-intelligence" className={buttonClass}>Upload documents</Link>
-            </div>
-          </div>
-        )}
-      </section>
+          )}
+        </section>
+      )}
 
       {analysis && (
         <section className={cardClass} aria-labelledby="home-medications">
@@ -110,7 +94,8 @@ export function HomeOverview({ patient }: { patient: Patient }) {
               </Link>
             </li>
           ))}
-          <li>
+          {/* Centered: alone on its own row in two columns, the middle card under three columns. */}
+          <li className="sm:col-span-2 sm:mx-auto sm:w-[calc(50%-0.375rem)] xl:col-span-1 xl:col-start-2 xl:w-full">
             <button type="button" onClick={openStethy}
               className="group flex h-full w-full items-start justify-between gap-3 rounded-2xl border border-slate-200 bg-surface p-4 text-left shadow-sm hover:border-teal-600 hover:bg-teal-50">
               <span>
