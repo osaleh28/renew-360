@@ -72,6 +72,7 @@ export function MedicalDocumentReader({ file, isPdf, documentId, analyzedLocally
       return sections;
     } catch (error) {
       if (!signal.aborted) {
+        console.error(`Could not read ${file.name}`, error);
         let message = "Could not read this image with OCR. Try again or choose another image.";
         if (isPdf) {
           message = error instanceof Error && error.name === "PasswordException"

@@ -1,4 +1,4 @@
-import { getDocument, GlobalWorkerOptions } from "pdfjs-dist";
+import { getDocument, GlobalWorkerOptions, PDFWorker } from "pdfjs-dist";
 import type { PDFDocumentProxy, PDFPageProxy, TextItem } from "pdfjs-dist/types/src/display/api";
 import type { DocumentTextSection, ReadingProgress } from "./document-reading";
 import type { createOcrReader } from "./ocr-text";
@@ -64,31 +64,82 @@ function joinTextItems(items: TextItem[]) {
   return lines.join("\n");
 }
 
+const workerUrl = new URL("pdfjs-dist/build/pdf.worker.min.mjs", import.meta.url);
+/** Opening a PDF takes well under a second; this long means the PDF reader never started. */
+const PDF_OPEN_TIMEOUT_MS = 20_000;
+
+function delay(ms: number) {
+  return new Promise<void>((resolve) => setTimeout(resolve, ms));
+}
+
+/**
+ * Starts a PDF.js worker that belongs to this one read. PDF.js's shared worker falls back to a main-thread
+ * worker for the rest of the page once a single load fails, so a brief network or dev-server hiccup would make
+ * every later PDF unreadable. An own worker per read keeps a failure contained, and a retry can load a fresh copy.
+ */
+function startPdfWorker(attempt: number) {
+  const url = new URL(workerUrl.href, globalThis.location?.href);
+  if (attempt > 1) url.searchParams.set("attempt", String(attempt));
+  // Outside a browser (the Node tests), PDF.js runs its worker code in the same thread.
+  if (typeof Worker === "undefined") {
+    GlobalWorkerOptions.workerSrc = url.href;
+    return { failed: new Promise<never>(() => {}), stop() {} };
+  }
+  const port = new Worker(url, { type: "module" });
+  const failed = new Promise<never>((_, reject) => {
+    port.addEventListener("error", (event) => {
+      event.preventDefault();
+      reject(new Error("Could not start the PDF reader."));
+    }, { once: true });
+  });
+  failed.catch(() => {});
+  const worker = PDFWorker.create({ port });
+  return { worker, failed, stop() { worker.destroy(); port.terminate(); } };
+}
+
+async function withPdfOnce<T>(
+  data: Uint8Array,
+  signal: AbortSignal,
+  attempt: number,
+  read: (pdf: PDFDocumentProxy) => Promise<T>,
+): Promise<T> {
+  const { worker, failed, stop } = startPdfWorker(attempt);
+  const task = getDocument({ data, worker, useWorkerFetch: false, BinaryDataFactory: PdfBinaryData });
+  let disposal: Promise<void> | undefined;
+  function dispose() {
+    // A worker that never started cannot answer the destroy request, so do not wait on it for long.
+    disposal ??= Promise.race([task.destroy().catch(() => {}), delay(2_000)]).finally(stop);
+    return disposal;
+  }
+
+  signal.addEventListener("abort", dispose, { once: true });
+  try {
+    const timedOut = delay(PDF_OPEN_TIMEOUT_MS).then(() => { throw new Error("The PDF reader did not start."); });
+    timedOut.catch(() => {});
+    const pdf = await Promise.race([task.promise, failed, timedOut]);
+    signal.throwIfAborted();
+    return await Promise.race([read(pdf), failed]);
+  } finally {
+    signal.removeEventListener("abort", dispose);
+    await dispose();
+  }
+}
+
 async function withPdf<T>(
   file: File,
   signal: AbortSignal,
   read: (pdf: PDFDocumentProxy) => Promise<T>,
 ): Promise<T> {
   signal.throwIfAborted();
-  const data = new Uint8Array(await file.arrayBuffer());
+  const bytes = new Uint8Array(await file.arrayBuffer());
   signal.throwIfAborted();
-
-  GlobalWorkerOptions.workerSrc = new URL("pdfjs-dist/build/pdf.worker.min.mjs", import.meta.url).href;
-  const task = getDocument({ data, useWorkerFetch: false, BinaryDataFactory: PdfBinaryData });
-  let disposal: Promise<void> | undefined;
-  function dispose() {
-    disposal ??= task.destroy().catch(() => {});
-    return disposal;
-  }
-
-  signal.addEventListener("abort", dispose, { once: true });
   try {
-    const pdf = await task.promise;
-    signal.throwIfAborted();
-    return await read(pdf);
-  } finally {
-    signal.removeEventListener("abort", dispose);
-    await dispose();
+    // PDF.js takes ownership of the buffer it is given, so each attempt gets its own copy.
+    return await withPdfOnce(bytes.slice(), signal, 1, read);
+  } catch (error) {
+    if (signal.aborted || (error instanceof Error && error.name === "PasswordException")) throw error;
+    console.warn(`Retrying ${file.name} with a fresh PDF reader`, error);
+    return withPdfOnce(bytes.slice(), signal, 2, read);
   }
 }
 

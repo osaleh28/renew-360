@@ -132,10 +132,12 @@ export function MedicalDocumentUpload({ demoPatientId }: { demoPatientId?: strin
     event.currentTarget.value = "";
     if (files.length) {
       setSelection((current) => addDocuments(current.documents, files));
+      setReadAllResult(undefined);
     }
   }
 
   function removeDocument(id: string) {
+    setReadAllResult(undefined);
     if (demoPatientId) {
       try {
         const key = comparisonStorageKey(demoPatientId);
@@ -196,13 +198,19 @@ export function MedicalDocumentUpload({ demoPatientId }: { demoPatientId?: strin
   }
 
   const [readingAll, setReadingAll] = useState(false);
+  const [readAllResult, setReadAllResult] = useState<{ added: number; total: number; failed: string[] }>();
   async function readAllDocuments() {
     setReadingAll(true);
-    for (const { id, items } of documents) {
+    setReadAllResult(undefined);
+    const failed: string[] = [];
+    for (const { id, file, items } of documents) {
       if (items) continue;
-      await analyzers.current.get(id)?.(() => {}).catch(() => undefined);
+      const analyze = analyzers.current.get(id);
+      const ok = analyze ? await analyze(() => {}).then(() => true, () => false) : false;
+      if (!ok) failed.push(file.name);
     }
     setReadingAll(false);
+    setReadAllResult({ added: documents.length - failed.length, total: documents.length, failed });
   }
 
   function changeComparisonSelection(selection: ComparisonSelection) {
@@ -308,6 +316,13 @@ export function MedicalDocumentUpload({ demoPatientId }: { demoPatientId?: strin
             className="mt-3 min-h-11 rounded-lg bg-teal-800 px-4 text-sm font-semibold text-ink enabled:hover:bg-teal-900 disabled:opacity-60">
             {readingAll ? "Reading documents…" : "Read all and add to my records"}
           </button>
+        )}
+        {readAllResult && !readingAll && (
+          <p role="status" className={`mt-3 text-sm font-semibold ${readAllResult.failed.length ? "text-rose-800" : "text-teal-800"}`}>
+            {readAllResult.failed.length
+              ? `${readAllResult.added} of ${readAllResult.total} documents are in your records. Could not read: ${readAllResult.failed.join(", ")}. Choose "Read all and add to my records" to try again.`
+              : `All ${readAllResult.total} documents are in your records.`}
+          </p>
         )}
         {documents.length > 0 && (
           <ul className="mt-3 grid gap-2">
