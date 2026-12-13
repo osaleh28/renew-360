@@ -164,6 +164,12 @@ test("Ask RENEW explains medical terms and abbreviations in plain language", () 
   assert.match(tdap.lines.at(-1)!, /"- Tdap \(2019\)"/);
   assert.match(askRenew("What vaccines have I had?", analysis).lines.join(" "), /Tdap \(2019\)/);
 
+  // Heart.
+  assert.equal(askRenew("What is an EKG?", analysis).lines[0], '"EKG" is short for electrocardiogram.');
+  assert.match(askRenew("What is a stent?", analysis).lines[0], /^A stent is a small mesh tube/);
+  assert.match(askRenew("What is a heart attack?", analysis).lines[1], /^Myocardial infarction is the medical name for a heart attack/);
+  assert.match(askRenew("What are palpitations?", analysis).lines[0], /^Palpitations are the feeling/);
+
   // A word that is not in the dictionary is explained by its ending, without claiming more.
   assert.match(askRenew("What does pericardiectomy mean?", analysis).lines[0], /not in RENEW's medical dictionary yet, but words ending in "-ectomy" mean surgery to remove something/);
   assert.doesNotMatch(askRenew("What is a prognosis?", analysis).lines[0], /words ending/);
