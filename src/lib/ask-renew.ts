@@ -14,19 +14,6 @@ export type AskAnswer = {
   links: { label: string; href: string }[];
 };
 
-export const suggestedQuestions = [
-  "What does \"HTN\" mean?",
-  "What is hypertension?",
-  "What medications am I taking?",
-  "What is my lisinopril dose?",
-  "Do I have any allergies?",
-  "What changed in my records?",
-  "What are my latest lab results?",
-  "When is my next appointment?",
-  "What should I ask my doctor?",
-  "What might be missing from my records?",
-];
-
 const standardUncertainty = "This answer comes only from the documents you uploaded. They may be incomplete or out of date. Confirm with your care team.";
 
 function words(question: string) {
@@ -252,6 +239,6 @@ export function askRenew(question: string, analysis: RecordAnalysis | undefined)
     return answer(["That term is not in RENEW's medical dictionary yet, and I did not find it in your records. Ask your care team or pharmacist what it means."], [], [],
       "RENEW explains common medical terms and abbreviations. It does not guess at ones it does not know.");
   }
-  return answer(["I could not find that in your records. Try one of the suggested questions, or ask your care team."], [], [],
+  return answer(["I could not find that in your records. Try asking in a different way, or ask your care team."], [], [],
     "RENEW only knows what is in the documents you uploaded.");
 }

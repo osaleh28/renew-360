@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { askRenew, suggestedQuestions, type AskAnswer } from "@/src/lib/ask-renew";
+import { askRenew, type AskAnswer } from "@/src/lib/ask-renew";
 import type { Patient } from "@/src/types/patient";
 import { buttonClass, cardClass, linkClass, PageHeading, SourceExcerpts } from "../records/record-ui";
 import { useRecordAnalysis } from "../records/use-record-library";
@@ -45,7 +45,12 @@ export function AskRenewView({ patient }: { patient: Patient }) {
       )}
 
       <section className={cardClass} aria-label="Conversation">
-        {exchanges.length === 0 && <p className="text-sm text-slate-700">Try a question below, or type your own.</p>}
+        {exchanges.length === 0 && (
+          <p className="text-sm text-slate-700">
+            Type a question below. For example: &ldquo;What medications am I taking?&rdquo;, &ldquo;What changed in my records?&rdquo;, or
+            &ldquo;What does HTN mean?&rdquo;
+          </p>
+        )}
         <ol className="grid gap-5" aria-live="polite">
           {exchanges.map(({ id, question: asked, answer }, index) => (
             <li key={id} ref={index === exchanges.length - 1 ? latest : undefined} className="grid gap-2">
@@ -71,15 +76,7 @@ export function AskRenewView({ patient }: { patient: Patient }) {
           ))}
         </ol>
 
-        <div className="mt-5 flex flex-wrap gap-2">
-          {suggestedQuestions.map((suggestion) => (
-            <button key={suggestion} type="button" onClick={() => ask(suggestion)}
-              className="min-h-11 rounded-full border border-slate-300 px-4 text-sm text-navy hover:border-teal-700 hover:text-teal-900">
-              {suggestion}
-            </button>
-          ))}
-        </div>
-        <form className="mt-4 flex gap-2" onSubmit={(event) => { event.preventDefault(); ask(question); }}>
+        <form className="mt-5 flex gap-2" onSubmit={(event) => { event.preventDefault(); ask(question); }}>
           <label htmlFor="ask-renew-question" className="sr-only">Your question</label>
           <input id="ask-renew-question" value={question} onChange={(event) => setQuestion(event.currentTarget.value)} maxLength={300}
             placeholder="For example: Why are there two blood pressure medicines?" autoComplete="off"
