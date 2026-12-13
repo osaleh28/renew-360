@@ -215,6 +215,8 @@ export const medicalTerms: readonly MedicalTerm[] = [
   { term: "Buprenorphine", brands: ["Sublocade", "Brixadi", "Subutex"], means: "a medicine that treats opioid use disorder by easing cravings and withdrawal",
     more: "It comes as a film or tablet under the tongue, or as a monthly or weekly shot." },
   { term: "Naloxone", brands: ["Narcan"], means: "an emergency medicine that reverses an opioid overdose", more: "It comes as a nasal spray anyone can give." },
+  { term: "Overdose", article: "an", aliases: ["OD"], means: "taking more of a drug or medicine than the body can handle, which can slow or stop breathing",
+    more: "An opioid overdose is an emergency: call 911 and give naloxone (Narcan) if you have it. Risk is highest after time away from opioids, such as after release, because tolerance drops." },
   { term: "Methadone", means: "a daily medicine that treats opioid use disorder, usually given at a clinic" },
   { term: "Naltrexone", brands: ["Vivitrol", "Revia"], means: "a medicine that blocks the effects of opioids and reduces alcohol cravings",
     more: "It comes as a daily pill or a monthly shot. You must be off opioids for 7 to 10 days before starting it." },

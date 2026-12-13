@@ -60,15 +60,15 @@ test("Home leads with the RENEW Health identity, an empty-records start, and qui
   assert.doesNotMatch(main, /sample records/i);
   const actions = main.match(/id="home-actions"[\s\S]*?<\/ul>/)?.[0];
   assert.ok(actions);
-  assert.deepEqual(hrefs(actions), ["/handoff-intelligence", "/discrepancies", "/visit-prep", "/medbridge", "/ask"]);
+  assert.deepEqual(hrefs(actions), ["/handoff-intelligence", "/discrepancies", "/visit-prep", "/medbridge"]);
+  assert.match(actions, /Ask Stethy/);
   assert.ok(main.indexOf("home-actions") < main.indexOf('id="health-information-heading"'));
   assert.doesNotMatch(main, /incarcerat/i);
 });
 
 test("both navigation layouts group every page under the same destinations", () => {
-  const groups = ["/", "/handoff-intelligence", "/discrepancies", "/whats-missing", "/my-health", "/journey", "/visit-prep", "/medbridge",
-    "/ask"];
-  const views = ["dashboard", "handoff-intelligence", "medbridge", "discrepancies", "ask", "medsafe", "patient-profile"];
+  const groups = ["/", "/handoff-intelligence", "/discrepancies", "/whats-missing", "/my-health", "/journey", "/visit-prep", "/medbridge"];
+  const views = ["dashboard", "handoff-intelligence", "medbridge", "discrepancies", "medsafe", "patient-profile"];
   for (const view of views) {
     const page = renderToStaticMarkup(createElement(DashboardShell, { view }));
     const primaryNavs = [...page.matchAll(/<nav aria-label="Main navigation"[\s\S]*?<\/nav>/g)];
@@ -77,7 +77,7 @@ test("both navigation layouts group every page under the same destinations", () 
     assert.match(page, /Demonstration, not clinically validated|demonstration, not a clinically validated/);
     for (const [nav] of primaryNavs) {
       assert.deepEqual(hrefs(nav), groups, view);
-      assert.match(nav, /Home<\/a>[\s\S]*My Records[\s\S]*My Documents<\/a>[\s\S]*Prepare[\s\S]*Health Passport<\/a>[\s\S]*Ask RENEW<\/a>/);
+      assert.match(nav, /Home<\/a>[\s\S]*My Records[\s\S]*My Documents<\/a>[\s\S]*Prepare[\s\S]*Health Passport<\/a>/);
       const primaryView = !["medsafe", "patient-profile"].includes(view);
       assert.equal([...nav.matchAll(/aria-current="page"/g)].length, primaryView ? 1 : 0, view);
     }

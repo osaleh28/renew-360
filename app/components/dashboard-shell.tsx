@@ -4,6 +4,7 @@ import { navigationGroups, navigationItems, type NavigationView } from "../dashb
 import { BrandLogo } from "./brand-logo";
 import { AccountMenu, AuthGate } from "../auth/auth-gate";
 import { ClearDemoDataButton, DemoDataBoundary } from "./demo-privacy-controls";
+import { StethyAssistant } from "../stethy/stethy-assistant";
 
 const viewTitles = {
   ...Object.fromEntries(navigationItems.map(({ view, title }) => [view, title])) as Record<NavigationView, string>,
@@ -29,6 +30,7 @@ function NavigationLink({ href, current = false, children }: {
   return (
     <Link
       href={href}
+      data-stethy-target={href}
       aria-current={current ? "page" : undefined}
       className={`flex min-h-11 items-center gap-3 rounded-lg border px-3.5 text-sm font-semibold text-white ${
         current ? "border-teal-300/25 bg-teal-300/12" : "border-transparent hover:bg-white/10"
@@ -123,6 +125,7 @@ export function DashboardShell({
           records are fictional. Always confirm medical information with a healthcare professional.
         </footer>
       </div>
+      <StethyAssistant view={view} />
     </div>
     </AuthGate>
   );

@@ -47,6 +47,7 @@ export function startSession(account: Account) {
 export function endSession() {
   try {
     window.localStorage.removeItem(sessionStorageKey);
+    window.sessionStorage.removeItem("renew-stethy");
   } catch {
     // Nothing to remove.
   }

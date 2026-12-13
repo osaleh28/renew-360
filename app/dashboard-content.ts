@@ -23,10 +23,6 @@ export const navigationGroups = [
       { view: "medbridge", href: "/medbridge", title: "Health Passport" },
     ],
   },
-  {
-    label: undefined,
-    items: [{ view: "ask", href: "/ask", title: "Ask RENEW" }],
-  },
 ] as const;
 
 type NavigationItem = (typeof navigationGroups)[number]["items"][number];

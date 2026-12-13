@@ -5,13 +5,14 @@ import type { Patient } from "@/src/types/patient";
 import { buttonClass, cardClass, linkClass } from "./records/record-ui";
 import { getDiscrepancyStatus, isResolvedDiscrepancy } from "./records/record-library";
 import { useDiscrepancyReviews, useRecordAnalysis, useRecordLibrary } from "./records/use-record-library";
+import { StethyMascot } from "./stethy/stethy-mascot";
+import { openStethy } from "./stethy/stethy-store";
 
 const quickActions = [
   { href: "/handoff-intelligence", title: "Upload documents", description: "Add discharge papers, visit notes, or lab reports." },
   { href: "/discrepancies", title: "Review discrepancies", description: "See where your records disagree and track answers." },
   { href: "/visit-prep", title: "Prepare for a visit", description: "Build a printable list of questions for your doctor." },
   { href: "/medbridge", title: "Health Passport", description: "A summary to print or download and bring with you." },
-  { href: "/ask", title: "Ask RENEW", description: "Ask about your records in plain language." },
 ];
 
 function Stat({ value, label, href }: { value: number; label: string; href: string }) {
@@ -109,6 +110,16 @@ export function HomeOverview({ patient }: { patient: Patient }) {
               </Link>
             </li>
           ))}
+          <li>
+            <button type="button" onClick={openStethy}
+              className="group flex h-full w-full items-start justify-between gap-3 rounded-2xl border border-slate-200 bg-surface p-4 text-left shadow-sm hover:border-teal-600 hover:bg-teal-50">
+              <span>
+                <span className="block text-lg font-bold text-navy">Ask Stethy</span>
+                <span className="mt-1 block text-sm text-slate-700">Questions about your records, medical words, or where to find something.</span>
+              </span>
+              <StethyMascot idPrefix="home-stethy" className="size-10 shrink-0" animated={false} />
+            </button>
+          </li>
         </ul>
       </section>
     </div>

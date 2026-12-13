@@ -12,7 +12,7 @@ RENEW 360 is a fictional-data demonstration of healthcare continuity after incar
 | My Health and Journey | Your medications, diagnoses, allergies, lab trends, and timeline, optionally grouped by period of care. |
 | Doctor Visit Prep and Health Passport | Printable questions for your next appointment, and a passport that separates confirmed, unresolved, and self-reported information. |
 | What's Missing | The care gaps and basics your records do not cover. |
-| Ask RENEW | Plain-language answers drawn only from your records, with sources and uncertainty notes. No AI model is used. |
+| Stethy | A friendly stethoscope helper on every page. Answers questions from your records, explains medical words, and helps you find your way around the app, with sources and uncertainty notes. No AI model is used. |
 
 ## Technology
 

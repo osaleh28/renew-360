@@ -286,3 +286,45 @@ img[src*="google-maps-attribution"] {
   height: 6.5rem;
   filter: drop-shadow(0 0 22px rgb(212 175 55 / 0.45));
 }
+
+/* ---------- Stethy, the RENEW helper ---------- */
+@keyframes stethy-bob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-3px); }
+}
+@keyframes stethy-blink {
+  0%, 92%, 100% { transform: scaleY(1); }
+  95% { transform: scaleY(0.1); }
+}
+@keyframes stethy-wiggle {
+  0%, 100% { transform: rotate(0deg); }
+  25% { transform: rotate(-6deg); }
+  75% { transform: rotate(6deg); }
+}
+@keyframes stethy-pop {
+  from { opacity: 0; transform: translateY(6px) scale(0.96); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+@keyframes stethy-glow {
+  0%, 100% { box-shadow: 0 0 0 0 rgb(212 175 55 / 0); }
+  50% { box-shadow: 0 0 0 3px rgb(212 175 55 / 0.55), 0 0 18px rgb(212 175 55 / 0.45); }
+}
+.stethy-mascot { overflow: visible; }
+.stethy-animated .stethy-body { animation: stethy-bob 3.2s ease-in-out infinite; }
+.stethy-animated .stethy-eyes { transform-box: fill-box; transform-origin: center; animation: stethy-blink 4.5s infinite; }
+.stethy-launcher:hover .stethy-ears { transform-box: fill-box; transform-origin: 50% 100%; animation: stethy-wiggle 0.6s ease-in-out 2; }
+.stethy-teaser, .stethy-root [role="dialog"] { animation: stethy-pop 0.25s ease-out; }
+.stethy-highlight { animation: stethy-glow 1s ease-in-out 4; border-color: rgb(212 175 55 / 0.7) !important; }
+
+@media (prefers-reduced-motion: reduce) {
+  .stethy-animated .stethy-body,
+  .stethy-animated .stethy-eyes,
+  .stethy-launcher:hover .stethy-ears,
+  .stethy-teaser,
+  .stethy-root [role="dialog"],
+  .stethy-highlight { animation: none; }
+}
+
+@media print {
+  .stethy-root { display: none; }
+}
