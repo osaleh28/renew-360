@@ -78,7 +78,6 @@ export function RecordLibraryPanel({ patientId }: { patientId: string }) {
           <p className="mt-4 flex flex-wrap gap-x-5 gap-y-1 text-sm">
             <Link href="/discrepancies" className={linkClass}>Review discrepancies</Link>
             <Link href="/my-health" className={linkClass}>See my health timeline</Link>
-            <Link href="/journey" className={linkClass}>Organize by time period</Link>
           </p>
         </>
       )}
