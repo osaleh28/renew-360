@@ -1,4 +1,4 @@
-// Stethy's chat state lives in sessionStorage, so the conversation follows the person from page to page
+// Ren's chat state lives in sessionStorage, so the conversation follows the person from page to page
 // and is gone when the tab closes. It is cleared on log out and when saved data is cleared.
 
 import type { StethyAnswer } from "@/src/lib/stethy-guide";
@@ -10,7 +10,7 @@ export type StethyMessage =
 export type StethyState = {
   open: boolean;
   messages: StethyMessage[];
-  /** The page Stethy last greeted, so moving to a new page with the chat open gets a tip for that page. */
+  /** The page Ren last greeted, so moving to a new page with the chat open gets a tip for that page. */
   greetedView?: string;
   /** Dismissed the "Need a hand?" bubble for this session. */
   teaserDismissed: boolean;
@@ -80,7 +80,7 @@ export function subscribeToStethy(onChange: () => void) {
   return () => window.removeEventListener(changedEvent, onChange);
 }
 
-/** Opens Stethy from anywhere in the app, for example a "Ask Stethy" button on Home. */
+/** Opens Ren from anywhere in the app, for example the "Ask Ren" button on Home. */
 export const openStethyEvent = "renew-stethy-open";
 export function openStethy() {
   window.dispatchEvent(new Event(openStethyEvent));

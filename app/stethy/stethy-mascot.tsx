@@ -1,7 +1,7 @@
 /**
- * Stethy, RENEW's helper: a stethoscope whose round chest piece is a friendly face.
+ * Ren, RENEW's helper: a stethoscope whose round chest piece is a friendly face.
  * The two ear tubes rise like antennae, and the mint and evergreen match the RENEW logo.
- * `idPrefix` keeps gradient IDs unique when Stethy appears more than once on a page.
+ * `idPrefix` keeps gradient IDs unique when Ren appears more than once on a page.
  */
 export function StethyMascot({ idPrefix, className = "", animated = true }: { idPrefix: string; className?: string; animated?: boolean }) {
   const gold = `${idPrefix}-gold`;

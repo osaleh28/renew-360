@@ -62,7 +62,7 @@ test("Home leads with the RENEW 360 identity and quick actions; the records summ
   const actions = main.match(/id="home-actions"[\s\S]*?<\/ul>/)?.[0];
   assert.ok(actions);
   assert.deepEqual(hrefs(actions), ["/handoff-intelligence", "/discrepancies", "/visit-prep", "/medbridge"]);
-  assert.match(actions, /Ask Stethy/);
+  assert.match(actions, /Ask Ren/);
   assert.ok(main.indexOf("home-actions") < main.indexOf('id="health-information-heading"'));
   assert.doesNotMatch(main, /incarcerat/i);
 });

@@ -1,4 +1,4 @@
-// Stethy explains records and words; it never diagnoses or recommends treatment, and it points to 911 in an emergency.
+// Ren explains records and words; it never diagnoses or recommends treatment, and it points to 911 in an emergency.
 // This check runs before any other answer. Definition questions ("What is a heart attack?") are not blocked:
 // the emergency check needs a sign that it is happening to someone now ("I have", "my friend").
 

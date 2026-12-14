@@ -294,7 +294,7 @@ img[src*="google-maps-attribution"] {
   filter: drop-shadow(0 10px 24px rgb(15 61 62 / 0.3));
 }
 
-/* ---------- Stethy, the RENEW helper ---------- */
+/* ---------- Ren, the RENEW helper ---------- */
 @keyframes stethy-bob {
   0%, 100% { transform: translateY(0); }
   50% { transform: translateY(-3px); }

@@ -6,17 +6,17 @@ import { askStethy, stethyGreeting, stethyPages } from "./stethy-guide.ts";
 
 const analysis = analyzeRecords(sampleLibraryDocuments(1000));
 
-test("Stethy greets the person and explains the page they are on", () => {
+test("Ren greets the person and explains the page they are on", () => {
   const first = stethyGreeting("discrepancies", true);
-  assert.match(first.lines[0], /I'm Stethy/);
+  assert.match(first.lines[0], /I'm Ren/);
   assert.match(first.lines.join(" "), /This is My Discrepancies/);
   const later = stethyGreeting("visit-prep", false);
-  assert.doesNotMatch(later.lines.join(" "), /I'm Stethy/);
+  assert.doesNotMatch(later.lines.join(" "), /I'm Ren/);
   assert.match(later.lines[0], /This is Doctor Visit Prep/);
   assert.match(askStethy("What is this page?", analysis, "medbridge").lines[0], /Health Passport/);
 });
 
-test("Stethy helps people find their way, with a link and a sidebar highlight", () => {
+test("Ren helps people find their way, with a link and a sidebar highlight", () => {
   const upload = askStethy("How do I upload my papers?", analysis);
   assert.match(upload.lines.join(" "), /Read all and add to my records/);
   assert.deepEqual(upload.links, [{ label: "Take me to My Documents", href: "/handoff-intelligence" }]);
@@ -41,10 +41,10 @@ test("questions about the person's records and medical words still come from Ask
   assert.equal(htn.lines[1], "Hypertension means high blood pressure.");
   assert.ok(htn.sources.length > 0);
   assert.match(askStethy("hi", analysis).lines[0], /Hi there/);
-  assert.match(askStethy("What can you do?", analysis).lines[0], /I'm Stethy/);
+  assert.match(askStethy("What can you do?", analysis).lines[0], /I'm Ren/);
 });
 
-test("Stethy does not diagnose or recommend treatment, and points to 911 in an emergency", () => {
+test("Ren does not diagnose or recommend treatment, and points to 911 in an emergency", () => {
   for (const question of ["What should I take if I have high cholesterol?", "Should I stop taking lisinopril?", "How do I lower my blood pressure?",
     "Is my A1c bad?", "What's wrong with me?", "Can I take Tylenol with my meds?", "I have a headache, what should I do?"]) {
     const answer = askStethy(question, analysis);

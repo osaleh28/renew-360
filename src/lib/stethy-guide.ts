@@ -1,4 +1,4 @@
-// Stethy is RENEW's helper. It answers questions about the person's records (through askRenew),
+// Ren is RENEW's helper. It answers questions about the person's records (through askRenew),
 // explains medical words, and helps people find their way around the app. Like Ask RENEW, it does not
 // use an AI model: navigation answers come from the lists below, so they always match the real app.
 
@@ -93,11 +93,11 @@ export function stethyPageFor(view: string | undefined) {
   return stethyPages.find((page) => page.view === view);
 }
 
-/** What Stethy says when it opens, or when the person moves to a new page with the chat open. */
+/** What Ren says when it opens, or when the person moves to a new page with the chat open. */
 export function stethyGreeting(view: string | undefined, firstTime: boolean): StethyAnswer {
   const page = stethyPageFor(view);
   const hello = firstTime
-    ? ["Hi, I'm Stethy! I'm here to help you understand your medical records and find your way around RENEW."]
+    ? ["Hi, I'm Ren! I'm here to help you understand your medical records and find your way around RENEW."]
     : [];
   return guide([
     ...hello,
@@ -107,7 +107,7 @@ export function stethyGreeting(view: string | undefined, firstTime: boolean): St
 }
 
 const intro = [
-  "I'm Stethy, your RENEW helper. I can:",
+  "I'm Ren, your RENEW helper. I can:",
   "• Answer questions about your records, like \"What medications am I taking?\"",
   "• Explain medical words, like \"What does HTN mean?\"",
   "• Help you find things, like \"Where do I upload my papers?\"",
@@ -118,7 +118,7 @@ export function askStethy(question: string, analysis: RecordAnalysis | undefined
   const text = words(question);
   if (!text) return guide(["Type a question and I'll do my best to help."]);
 
-  // Stethy never diagnoses or recommends treatment, and points to 911 in an emergency. This comes before everything else.
+  // Ren never diagnoses or recommends treatment, and points to 911 in an emergency. This comes before everything else.
   const safety = checkSafety(question);
   if (safety) {
     return safety.kind === "emergency"

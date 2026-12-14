@@ -16,7 +16,7 @@ function nextId() {
   return Date.now() + Math.random();
 }
 
-/** Lights up the sidebar link for a page, so the person can see where Stethy is pointing. */
+/** Lights up the sidebar link for a page, so the person can see where Ren is pointing. */
 function highlightNavigation(href: string) {
   const links = document.querySelectorAll<HTMLElement>(`[data-stethy-target="${CSS.escape(href)}"]`);
   links.forEach((link) => {
@@ -73,7 +73,7 @@ export function StethyAssistant({ view }: { view?: string }) {
     }
   }, [resetVersion, state.resetVersion, state.messages.length]);
 
-  // When the chat is open on a new page, Stethy explains where you are.
+  // When the chat is open on a new page, Ren explains where you are.
   useEffect(() => {
     if (!open || state.greetedView === view) return;
     // Next.js can keep the previous page mounted in the background, so check the latest state before greeting.
@@ -153,13 +153,13 @@ export function StethyAssistant({ view }: { view?: string }) {
           <header className="flex items-center gap-3 border-b border-slate-200 bg-teal-50 px-4 py-3">
             <StethyMascot idPrefix="stethy-header" className="size-10 shrink-0" animated={false} />
             <div className="min-w-0 flex-1">
-              <h2 id={titleId} className="font-bold text-navy">Stethy</h2>
+              <h2 id={titleId} className="font-bold text-navy">Ren</h2>
               <p className="text-xs text-slate-600">Your RENEW helper</p>
             </div>
             {messages.length > 1 && (
               <button type="button" onClick={startOver} className="min-h-9 rounded-lg px-2 text-xs font-semibold text-slate-600 hover:text-navy">Start over</button>
             )}
-            <button type="button" onClick={() => setOpen(false)} aria-label="Close Stethy"
+            <button type="button" onClick={() => setOpen(false)} aria-label="Close Ren"
               className="grid size-9 place-items-center rounded-lg text-xl text-slate-600 hover:bg-teal-100 hover:text-navy">&times;</button>
           </header>
 
@@ -177,7 +177,7 @@ export function StethyAssistant({ view }: { view?: string }) {
                     <div className={`min-w-0 rounded-2xl rounded-tl-sm border bg-canvas px-3.5 py-2.5 text-navy ${
                       message.answer.safety === "emergency" ? "border-2 border-rose-800 font-semibold"
                         : message.answer.safety === "medical-advice" ? "border-teal-300/60" : "border-slate-200"}`}>
-                      <span className="sr-only">Stethy said: </span>
+                      <span className="sr-only">Ren said: </span>
                       <StethyReply answer={message.answer} />
                     </div>
                   </>
@@ -187,7 +187,7 @@ export function StethyAssistant({ view }: { view?: string }) {
           </ol>
 
           <form className="flex gap-2 border-t border-slate-200 p-3" onSubmit={(event) => { event.preventDefault(); ask(question); }}>
-            <label htmlFor={`${panelId}-question`} className="sr-only">Ask Stethy</label>
+            <label htmlFor={`${panelId}-question`} className="sr-only">Ask Ren</label>
             <input id={`${panelId}-question`} ref={input} value={question} onChange={(event) => setQuestion(event.currentTarget.value)} maxLength={300}
               placeholder="Ask me anything…" autoComplete="off"
               className="min-h-11 min-w-0 flex-1 rounded-lg border border-slate-300 bg-surface px-3 text-base text-navy" />
@@ -198,7 +198,7 @@ export function StethyAssistant({ view }: { view?: string }) {
 
       {showTeaser && !open && (
         <div className="stethy-teaser fixed right-24 bottom-9 z-40 max-w-[13rem] rounded-2xl rounded-br-sm border border-teal-300/30 bg-surface px-3.5 py-2 text-sm text-navy shadow-xl">
-          <p>Hi, I&rsquo;m Stethy! Need a hand?</p>
+          <p>Hi, I&rsquo;m Ren! Need a hand?</p>
           <button type="button" onClick={() => { setShowTeaser(false); updateStethyState((current) => ({ ...current, teaserDismissed: true })); }}
             aria-label="Dismiss" className="absolute -top-2 -right-2 grid size-6 place-items-center rounded-full border border-slate-300 bg-surface text-xs text-slate-600">&times;</button>
         </div>
@@ -210,7 +210,7 @@ export function StethyAssistant({ view }: { view?: string }) {
         onClick={() => setOpen(!open)}
         aria-expanded={open}
         aria-controls={open ? panelId : undefined}
-        aria-label={open ? "Close Stethy" : "Chat with Stethy, your RENEW helper"}
+        aria-label={open ? "Close Ren" : "Chat with Ren, your RENEW helper"}
         className="stethy-launcher fixed right-4 bottom-4 z-40 grid size-[4.5rem] place-items-center rounded-full border-2 border-teal-300 bg-surface shadow-2xl hover:border-teal-600 sm:right-6 sm:bottom-6"
       >
         <StethyMascot idPrefix="stethy-launcher" className="size-14" />

@@ -98,7 +98,7 @@ export function HomeOverview({ patient }: { patient: Patient }) {
             <button type="button" onClick={openStethy}
               className="group flex h-full w-full items-start justify-between gap-3 rounded-2xl border border-slate-200 bg-surface p-4 text-left shadow-sm hover:border-teal-600 hover:bg-teal-50">
               <span>
-                <span className="block text-lg font-bold text-navy">Ask Stethy</span>
+                <span className="block text-lg font-bold text-navy">Ask Ren</span>
                 <span className="mt-1 block text-sm text-slate-700">Questions about your records, medical words, or where to find something.</span>
               </span>
               <StethyMascot idPrefix="home-stethy" className="size-10 shrink-0" animated={false} />
