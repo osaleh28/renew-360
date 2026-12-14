@@ -198,16 +198,6 @@ export function askRenew(question: string, analysis: RecordAnalysis | undefined)
     top.flatMap(({ sources }) => sources), [{ label: "Open Doctor Visit Prep", href: "/visit-prep" }]);
   }
 
-  if (/\b(?:missing|gaps?|incomplete|need|needs)\b/.test(text)) {
-    const items = analysis.careGaps.map(({ title }) => title);
-    return answer(items.length ? ["Things I could not find in your records:", ...items.map((item) => `• ${item}`)] : ["I did not find obvious gaps in your records."],
-      analysis.careGaps.flatMap(({ evidence }) => evidence.map((item) => {
-        const record = analysis.records.find(({ id }) => id === item.documentId);
-        return { ...item, documentName: record?.title ?? "Record", date: record?.date };
-      })), [{ label: "Open What's Missing?", href: "/whats-missing" }],
-      "Missing means not found in these documents. It may exist in records you have not uploaded.");
-  }
-
   const detailCategory = (Object.keys(recordDetailLabels) as RecordDetailCategory[]).find((category) => ({
     immunizations: /\b(?:vaccine|vaccines|immuniz\w*|shots?)\b/, "surgical-history": /\b(?:surgery|surgeries|surgical|operations?|procedures?)\b/,
     providers: /\b(?:who is my|provider|doctors?|physician|clinic)\b/, appointments: /$^/, "treatment-plan": /\b(?:plan|treatment)\b/,

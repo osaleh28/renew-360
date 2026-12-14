@@ -11,7 +11,6 @@ export const navigationGroups = [
     items: [
       { view: "handoff-intelligence", href: "/handoff-intelligence", title: "My Documents" },
       { view: "discrepancies", href: "/discrepancies", title: "My Discrepancies" },
-      { view: "whats-missing", href: "/whats-missing", title: "What's Missing?" },
       { view: "my-health", href: "/my-health", title: "My Health" },
       { view: "journey", href: "/journey", title: "My Healthcare Journey" },
     ],

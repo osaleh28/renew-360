@@ -68,7 +68,7 @@ test("Home leads with the RENEW 360 identity and quick actions; the records summ
 });
 
 test("both navigation layouts group every page under the same destinations", () => {
-  const groups = ["/", "/handoff-intelligence", "/discrepancies", "/whats-missing", "/my-health", "/journey", "/visit-prep", "/medbridge"];
+  const groups = ["/", "/handoff-intelligence", "/discrepancies", "/my-health", "/journey", "/visit-prep", "/medbridge"];
   const views = ["dashboard", "handoff-intelligence", "medbridge", "discrepancies", "medsafe", "patient-profile"];
   for (const view of views) {
     const page = renderToStaticMarkup(createElement(DashboardShell, { view }));

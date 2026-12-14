@@ -1,7 +1,7 @@
 import type { RecordAnalysis } from "../../src/lib/record-analysis.ts";
 import { getDiscrepancyStatus, isResolvedDiscrepancy, type DiscrepancyReviews } from "../records/record-library.ts";
 
-export type VisitQuestion = { id: string; text: string; topic: string; priority: "high" | "medium" | "routine"; source: "record" | "care-gap" | "you" };
+export type VisitQuestion = { id: string; text: string; topic: string; priority: "high" | "medium" | "routine"; source: "record" | "you" };
 
 export type VisitPreparation = {
   version: 1;
@@ -48,7 +48,7 @@ export function readVisitPreparation(raw: string | null, patientId: string): Vis
   }
 }
 
-/** Questions for a healthcare professional, built from unresolved discrepancies and care gaps. */
+/** Questions for a healthcare professional, built from unresolved discrepancies. */
 export function buildVisitQuestions(analysis: RecordAnalysis | undefined, reviews: DiscrepancyReviews, preparation: VisitPreparation): VisitQuestion[] {
   const questions: VisitQuestion[] = [];
   for (const discrepancy of analysis?.discrepancies ?? []) {
@@ -57,9 +57,6 @@ export function buildVisitQuestions(analysis: RecordAnalysis | undefined, review
       if (discrepancy.priority === "routine" && index > 0) return;
       questions.push({ id: `${discrepancy.id}:${index}`, text: question, topic: discrepancy.title, priority: discrepancy.priority, source: "record" });
     });
-  }
-  for (const gap of analysis?.careGaps ?? []) {
-    questions.push({ id: `gap:${gap.ruleId}`, text: `My records do not show this: ${gap.title.toLowerCase()}. Is something needed?`, topic: gap.title, priority: gap.priority, source: "care-gap" });
   }
   const rank = { high: 0, medium: 1, routine: 2 };
   questions.sort((a, b) => rank[a.priority] - rank[b.priority]);

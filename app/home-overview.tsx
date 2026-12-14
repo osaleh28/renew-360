@@ -41,11 +41,10 @@ export function HomeOverview({ patient }: { patient: Patient }) {
         <section className={cardClass} aria-labelledby="home-records">
           <h2 id="home-records" className="text-xl font-bold text-navy">My records at a glance</h2>
           {usesSample && <p className="mt-1 text-sm text-slate-600">Includes fictional sample records.</p>}
-          <div className="mt-4 grid gap-3 sm:grid-cols-4">
+          <div className="mt-4 grid gap-3 sm:grid-cols-3">
             <Stat value={documents.length} label={documents.length === 1 ? "record" : "records"} href="/handoff-intelligence" />
             <Stat value={outstanding.length} label="discrepancies to review" href="/discrepancies" />
             <Stat value={highPriority.length} label="high priority" href="/discrepancies" />
-            <Stat value={analysis?.careGaps.length ?? 0} label={analysis?.careGaps.length === 1 ? "thing missing" : "things missing"} href="/whats-missing" />
           </div>
           {highPriority.length > 0 && (
             <div className="mt-4">
