@@ -20,7 +20,9 @@ const aliases = new Map([
   ["server-only", "data:text/javascript,export%20%7B%7D"],
   ["./openai-config", new URL("./openai-config.ts", import.meta.url).href],
   ["./unified-summary-data", new URL("./unified-summary-data.ts", summaryUrl).href],
+  ["./ai-read-progress", new URL("./ai-read-progress.tsx", summaryUrl).href],
 ]);
+const transpiledComponents = new Set([summaryUrl.href, new URL("./ai-read-progress.tsx", summaryUrl).href]);
 // Next resolves the server marker and workspace aliases at build time.
 const hook = registerHooks({
   resolve(specifier, context, nextResolve) {
@@ -33,8 +35,8 @@ const hook = registerHooks({
     return nextResolve(specifier, context);
   },
   load(url, context, nextLoad) {
-    if (url !== summaryUrl.href) return nextLoad(url, context);
-    const { outputText: source } = ts.transpileModule(readFileSync(summaryUrl, "utf8"), {
+    if (!transpiledComponents.has(url)) return nextLoad(url, context);
+    const { outputText: source } = ts.transpileModule(readFileSync(new URL(url), "utf8"), {
       compilerOptions: { jsx: ts.JsxEmit.ReactJSX, module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2020 },
     });
     return { format: "module", source, shortCircuit: true };

@@ -3,6 +3,7 @@
 import { useEffect, useId, useMemo, useRef } from "react";
 import { medicalInformationCategories } from "@/src/lib/extract-medical-information";
 import type { UnifiedMedicalEvidence, UnifiedMedicalFinding } from "@/src/lib/unify-medical-information";
+import { AiReadProgress } from "./ai-read-progress";
 import { getUnifiedDocumentSummary } from "./unified-summary-data";
 
 const methodLabels: Record<UnifiedMedicalFinding["method"], string> = {
@@ -128,7 +129,7 @@ function SummaryFindings({ summary }: { summary: SummaryState }) {
       <div role="status" className="mt-3 space-y-1 text-sm text-slate-700">
         {!ranRules && aiStatus !== "processing" && <p>Choose <strong>Analyze Medical Document</strong> to see what RENEW finds.</p>}
         {ranRules && (aiStatus === "idle" || aiStatus === "confirming") && <p>Showing results from RENEW’s own reader.</p>}
-        {aiStatus === "processing" && <p>RENEW’s own reader is done. The AI read is in progress…</p>}
+        {aiStatus === "processing" && <AiReadProgress />}
         {aiStatus === "ready" && <p>Read by RENEW and AI. Please check every finding against your records.</p>}
         {aiStatus === "empty" && <p>The AI read found no conditions, medications, allergies, or follow-up steps it could confirm with a quote from this document.</p>}
         {aiStatus === "error" && <p>The AI read isn’t available right now. {ranRules && "Results from RENEW’s own reader are below."}</p>}
