@@ -16,7 +16,7 @@ export default function Home() {
             {productName}
           </h1>
           <BrandTagline className="mt-2 text-sm sm:text-base" />
-          <p className="mt-3 max-w-2xl text-sm leading-relaxed text-slate-700 sm:text-base">
+          <p className="mt-3 text-center text-sm leading-relaxed text-pretty text-slate-700 sm:text-base">
             Your medical records from different clinics, facilities, and times in your life, organized in one place, so you can see what changed,
             what disagrees, and what to ask your care team.
           </p>
