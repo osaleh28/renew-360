@@ -2,7 +2,8 @@
 
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { BrandMark } from "../components/brand-logo";
-import { productName, productTagline } from "../dashboard-content";
+import { BrandTagline } from "../components/brand-tagline";
+import { productName } from "../dashboard-content";
 import { googleAccount, readGoogleCredential } from "./accounts";
 import { EkgTransition } from "./ekg-transition";
 import { saveAccounts, startSession, useAuth } from "./use-auth";
@@ -22,7 +23,7 @@ export function AuthLayout({ title, children }: { title: string; children: React
             <span className="brand-number">360</span>
           </p>
           <span className="sr-only">{productName}</span>
-          <p className="mt-4 text-sm font-semibold tracking-[0.14em] text-slate-700 uppercase">{productTagline}</p>
+          <BrandTagline className="mt-4 text-sm" />
         </div>
         <section aria-labelledby="auth-heading" className="mt-8 rounded-2xl border border-slate-200 bg-surface p-6 shadow-sm sm:p-8">
           <h1 id="auth-heading" className="text-2xl font-bold tracking-tight text-navy">{title}</h1>
