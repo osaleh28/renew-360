@@ -24,7 +24,7 @@ const hook = registerHooks({
     return { format: "module", shortCircuit: true, source };
   },
 });
-const { ClearDemoDataButton } = await import(controls.href);
+
 const { DocumentUploadPrivacyNotice } = await import(notice.href);
 hook.deregister();
 
@@ -58,7 +58,6 @@ function mockBrowser(t, initial, confirm = true) {
 }
 
 test("offers Clear Demo Data and preserves the current demo when confirmation is canceled", (t) => {
-  assert.match(renderToStaticMarkup(createElement(ClearDemoDataButton)), /<button\b[^>]*>Clear Saved Data<\/button>/);
   const { browser, storage, changed } = mockBrowser(t, [[medications, "[]"]], false);
   const version = readDemoResetVersion();
   assert.equal(requestDemoDataReset(), "cancelled");

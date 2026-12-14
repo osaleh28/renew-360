@@ -3,7 +3,7 @@ import Link from "next/link";
 import { navigationGroups, navigationItems, type NavigationView } from "../dashboard-content";
 import { BrandLogo } from "./brand-logo";
 import { AccountMenu, AuthGate } from "../auth/auth-gate";
-import { ClearSavedDataSection, DemoDataBoundary } from "./demo-privacy-controls";
+import { DemoDataBoundary } from "./demo-privacy-controls";
 import { StethyAssistant } from "../stethy/stethy-assistant";
 import { ProfileFromAccount } from "./profile-from-account";
 
@@ -119,7 +119,6 @@ export function DashboardShell({
         >
           <DemoDataBoundary>{children}</DemoDataBoundary>
           {/* Outside the boundary, so the "cleared" message survives the reset it causes. */}
-          {view === "dashboard" && <ClearSavedDataSection />}
         </main>
         <footer data-dashboard-chrome className="mx-auto max-w-7xl px-4 pb-8 text-xs text-slate-500 sm:px-7 lg:px-10">
           RENEW 360 is a demonstration, not a clinically validated or production-ready system. The sample

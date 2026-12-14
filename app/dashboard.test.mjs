@@ -92,7 +92,7 @@ test("Home keeps all patient editors and reset without standalone or planned mod
   assert.match(page, /My profile[\s\S]*Add your name/);
   assert.doesNotMatch(page, /Marcus|Robinson|DEMO-001/);
   assert.doesNotMatch(page, /healthcare-barriers|Healthcare Barriers|Add Barrier/);
-  for (const label of ["Add Condition", "Add Medication", "Add Allergy", "Clear Saved Data"]) {
+  for (const label of ["Add Condition", "Add Medication", "Add Allergy"]) {
     assert.ok(page.includes(label), label);
   }
   assert.doesNotMatch(page, /synthetic|Not for Clinical Use/i);
@@ -130,12 +130,9 @@ test("Sign up asks for first and last name, email, password, and confirmation, i
   assert.match(page, /href="\/login"[^>]*>Log in<\/a>/);
 });
 
-test("Clear Saved Data sits under Start over at the bottom of Home, not in the header or on other pages", () => {
+test("there is no Start over section or Clear Saved Data button on Home or any other page", () => {
   const home = renderToStaticMarkup(createElement(Home));
-  const header = home.slice(0, home.indexOf('id="main-content"'));
-  assert.doesNotMatch(header, /Clear Saved Data/);
-  assert.match(home, /id="clear-saved-data-heading"[^>]*>Start over<\/h2>[\s\S]*Your account, name, and date of birth stay[\s\S]*>Clear Saved Data<\/button>/);
-  assert.ok(home.indexOf("Start over") > home.indexOf("Manage My Information"), "after the Home content");
+  assert.doesNotMatch(home, /Clear Saved Data|Start over/);
   const other = renderToStaticMarkup(createElement(DashboardShell, { view: "visit-prep" }, createElement("p", null, "page")));
   assert.doesNotMatch(other, /Clear Saved Data|Start over/);
 });
