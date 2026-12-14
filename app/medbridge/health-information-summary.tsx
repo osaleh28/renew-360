@@ -1,5 +1,4 @@
 import { useId, type ReactNode } from "react";
-import { medicationVerificationTasks } from "../medsafe/medication-verification.ts";
 import type { HealthSummaryData } from "./medbridge-data.ts";
 
 function SummarySection({ title, children }: { title: string; children: ReactNode }) {
@@ -12,6 +11,12 @@ function SummarySection({ title, children }: { title: string; children: ReactNod
   );
 }
 
+/** "1985-03-04" as "March 4, 1985", read as a calendar date so time zones cannot shift the day. */
+function formatBirthDate(date: string) {
+  const [year, month, day] = date.split("-").map(Number);
+  return new Date(Date.UTC(year, month - 1, day)).toLocaleDateString("en-US", { timeZone: "UTC", month: "long", day: "numeric", year: "numeric" });
+}
+
 function SummaryField({ label, value }: { label: string; value?: string | number }) {
   return (
     <div className="min-w-0">
@@ -22,15 +27,16 @@ function SummaryField({ label, value }: { label: string; value?: string | number
 }
 
 export function HealthInformationSummary({ data }: { data: HealthSummaryData }) {
-  const { overview, conditions, medications, allergies, supplyConcerns } = data.healthInformation;
+  const { overview, conditions, medications, allergies } = data.healthInformation;
 
   return (
     <>
       <SummarySection title="Patient overview">
         <dl className="summary-item grid gap-2 sm:grid-cols-2">
           <SummaryField label="Name" value={overview.name} />
+          <SummaryField label="Date of birth" value={overview.dateOfBirth && formatBirthDate(overview.dateOfBirth)} />
           <SummaryField label="Age" value={overview.age} />
-          <SummaryField label="Insurance information" value={overview.insuranceInformation} />
+          <SummaryField label="Insurance information" value={overview.insurance} />
         </dl>
       </SummarySection>
 
@@ -45,7 +51,7 @@ export function HealthInformationSummary({ data }: { data: HealthSummaryData }) 
       <SummarySection title="Reported medications">
         {medications.length ? (
           <>
-            <p>Patient-reported medication details and checklist progress require human verification.</p>
+            <p>Patient-reported medication details require human verification.</p>
             <ul className="divide-y divide-slate-200">
               {medications.map((medication) => (
                 <li key={medication.id} className="summary-item space-y-1 py-2">
@@ -55,7 +61,6 @@ export function HealthInformationSummary({ data }: { data: HealthSummaryData }) 
                     <SummaryField label="Frequency" value={medication.frequency} />
                     {medication.notes?.trim() && <SummaryField label="Notes" value={medication.notes} />}
                   </dl>
-                  <p>Verification checklist: {medication.completedTasks} of {medicationVerificationTasks.length} tasks reported complete.</p>
                 </li>
               ))}
             </ul>
@@ -80,21 +85,6 @@ export function HealthInformationSummary({ data }: { data: HealthSummaryData }) 
         ) : !allergies.unknown && <p>Not entered.</p>}
       </SummarySection>
 
-      <SummarySection title="Medication supply concerns">
-        {supplyConcerns.length ? (
-          <>
-            <p>Estimates come from saved patient-reported inputs and require verification.</p>
-            <ul className="divide-y divide-slate-200">
-              {supplyConcerns.map((concern) => (
-                <li key={concern.id} className="summary-item space-y-1 py-2">
-                  <h4 className="font-semibold wrap-anywhere text-navy">{concern.medicationName}</h4>
-                  <p>{concern.concern} · {concern.estimatedFullDays} {concern.estimatedFullDays === 1 ? "full day" : "full days"} of estimated supply.</p>
-                </li>
-              ))}
-            </ul>
-          </>
-        ) : <p>No concerns shown from saved supply estimates. Supply information may be incomplete.</p>}
-      </SummarySection>
 
 
     </>

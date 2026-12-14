@@ -13,7 +13,6 @@ import { medicationStorageKey } from "../components/medication-storage.ts";
 import { profileStorageKey } from "../components/profile-storage.ts";
 import { medicationIssuesStorageKey } from "../medsafe/medication-issues.ts";
 import { medicationSupplyStorageKey } from "../medsafe/medication-supply.ts";
-import { medicationVerificationStorageKey } from "../medsafe/medication-verification.ts";
 import { readHealthSummary } from "../medbridge/medbridge-data.ts";
 
 const component = new URL("../medbridge/health-information-summary.tsx", import.meta.url);
@@ -50,11 +49,10 @@ const savedComparison = {
 
 function setup() {
   const storage = new Map([
-    [profileStorageKey(patientId), JSON.stringify({ name: profileName })],
+    [profileStorageKey(patientId), JSON.stringify({ name: profileName, dateOfBirth: "1985-03-04", insurance: "Fictional Medicaid, member ID 000111" })],
     [medicalConditionsStorageKey(patientId), '["Fictional reported condition"]'],
     [allergiesStorageKey(patientId), '{"unknown":true,"entries":[{"id":"allergy-a","allergen":"Fictional allergen","reaction":"Rash","severity":"Mild"}]}'],
     [medicationStorageKey(patientId), JSON.stringify([{ id: medicineId, name: "Fictional medication", strength: "5 mg" }])],
-    [medicationVerificationStorageKey(patientId, medicineId), '{"completed":["name-strength","frequency"]}'],
     [medicationSupplyStorageKey(patientId, medicineId), '{"quantity":"14","dailyUse":"2"}'],
     [medicationIssuesStorageKey(patientId), JSON.stringify(savedComparison)],
   ]);
@@ -69,25 +67,22 @@ test("combines the current fictional profile and patient-reported information, p
   assert.equal(data.overview.name, profileName);
   assert.equal(patient.name, undefined, "no built-in patient name");
   assert.deepEqual(data.conditions, ["Fictional reported condition"]);
-  assert.equal(data.medications[0].completedTasks, 1);
+  assert.equal(data.overview.dateOfBirth, "1985-03-04");
+  assert.equal(data.overview.insurance, "Fictional Medicaid, member ID 000111");
   assert.equal(data.medications[0].frequency, undefined);
   const html = render();
   for (const expected of [
     profileName, "Reported medical conditions", "Fictional reported condition", "Reported medications",
     "Fictional medication", "Allergy history marked unknown", "Fictional allergen", "Rash", "Mild",
-    "1 of 4 tasks reported complete", "require human verification", "Not entered",
+    "March 4, 1985", "Fictional Medicaid, member ID 000111", "require human verification", "Not entered",
   ]) assert.ok(html.includes(expected), expected);
   assert.doesNotMatch(html, /Verified prescription|No known allergies/);
 });
 
-test("shows patient-reported supply without resolving the instruction", () => {
-  const { storage, render } = setup();
-  const html = render();
-  for (const expected of ["7 full days of estimated supply", "saved patient-reported inputs"]) assert.ok(html.includes(expected), expected);
-  storage.set(medicationSupplyStorageKey(patientId, medicineId), '{"quantity":"1","dailyUse":"2"}');
-  assert.match(render(), /0 full days of estimated supply/);
-  storage.set(medicationSupplyStorageKey(patientId, medicineId), '{"quantity":"16","dailyUse":"2"}');
-  assert.doesNotMatch(render(), /8 full days of estimated supply/);
+test("the Passport no longer shows medication supply concerns or verification checklists, even with saved supply data", () => {
+  const { read, render } = setup();
+  assert.equal("supplyConcerns" in read().healthInformation, false);
+  assert.doesNotMatch(render(), /supply|tasks reported complete|checklist/i);
 });
 
 test("old saved two-document comparisons no longer appear in the Passport or its suggested questions", () => {
@@ -95,7 +90,7 @@ test("old saved two-document comparisons no longer appear in the Passport or its
   const html = render();
   assert.doesNotMatch(html, /Possible discrepancies requiring professional review|document comparison|Fictional discharge note|10 mg daily/i);
   assert.equal("comparison" in read(), false);
-  assert.ok(read().suggestedQuestions.every((question) => !/allergy|medication instructions/i.test(question)));
+  assert.equal("suggestedQuestions" in read(), false);
 });
 
 test("the Passport no longer includes healthcare barriers or access plans", () => {
@@ -115,7 +110,7 @@ test("isolates the patient’s data and renders neutral missing-data states with
   assert.match(html, /Another fictional patient/);
   assert.doesNotMatch(html, /Fictional reported condition|Fictional medication|Fictional allergen|DEMO-001|sliding-fee/);
   assert.match(html, /Not entered/);
-  assert.match(html, /Supply information may be incomplete/);
+  assert.doesNotMatch(html, /supply/i);
   assert.doesNotMatch(html, /comparison/i);
   assert.deepEqual([...storage], before);
   assert.equal(network.mock.callCount(), 0);

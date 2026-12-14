@@ -1,13 +1,16 @@
-// The patient's own name and date of birth, saved only in this browser. The name comes from the signed-in account
-// (entered at sign-up); the person adds their date of birth on My Profile. RENEW ships with no built-in patient identity.
+// The patient's own name, date of birth and insurance, saved only in this browser. The name comes from the signed-in account
+// (entered at sign-up); the person adds their date of birth and insurance on My Profile. RENEW ships with no built-in patient identity.
 
 /**
  * name is the full name every page shows; firstName and lastName are what My Profile edits.
  * accountId records which account filled the profile, so another account's sign-in replaces it.
  */
-export type PatientProfile = { name: string; firstName?: string; lastName?: string; dateOfBirth?: string; accountId?: string };
+export type PatientProfile = {
+  name: string; firstName?: string; lastName?: string; dateOfBirth?: string; insurance?: string; accountId?: string;
+};
 
 export const maxProfileNameLength = 80;
+export const maxInsuranceLength = 200;
 
 export function profileStorageKey(patientId: string) {
   return `renew360:profile:${patientId}`;
@@ -18,13 +21,14 @@ export function readPatientProfile(snapshot: string | null): PatientProfile {
   try {
     const value: unknown = JSON.parse(snapshot);
     if (!value || typeof value !== "object") return { name: "" };
-    const { name, firstName, lastName, dateOfBirth, accountId } = value as Record<string, unknown>;
+    const { name, firstName, lastName, dateOfBirth, insurance, accountId } = value as Record<string, unknown>;
     const text = (part: unknown) => typeof part === "string" ? part.trim().slice(0, maxProfileNameLength) : "";
     return {
       name: text(name),
       ...(text(firstName) && { firstName: text(firstName) }),
       ...(text(lastName) && { lastName: text(lastName) }),
       ...(typeof dateOfBirth === "string" && /^\d{4}-\d{2}-\d{2}$/.test(dateOfBirth) && { dateOfBirth }),
+      ...(typeof insurance === "string" && insurance.trim() && { insurance: insurance.trim().slice(0, maxInsuranceLength) }),
       ...(typeof accountId === "string" && { accountId }),
     };
   } catch {
@@ -59,11 +63,14 @@ export function profileForAccount(stored: PatientProfile, account: { id: string;
   const name = accountNamed ? [account.firstName, account.lastName].filter(Boolean).join(" ").slice(0, maxProfileNameLength)
     : sameAccount ? stored.name : "";
   const dateOfBirth = account.dateOfBirth ?? (sameAccount ? stored.dateOfBirth : undefined);
+  // Insurance is entered only on My Profile, so it stays with the account that entered it.
+  const insurance = sameAccount ? stored.insurance : undefined;
   const next: PatientProfile = {
     name,
     ...(names.firstName && { firstName: names.firstName }),
     ...(names.lastName && { lastName: names.lastName }),
     ...(dateOfBirth && { dateOfBirth }),
+    ...(insurance && { insurance }),
     accountId: account.id,
   };
   const same = (Object.keys(next) as (keyof PatientProfile)[]).length === Object.keys(stored).length &&

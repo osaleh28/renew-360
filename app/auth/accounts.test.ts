@@ -94,9 +94,14 @@ test("the account's name fills My Profile, and profile edits, birth date include
   const [cleared] = withAccountProfile([withBirthDate], account.id, { firstName: "Jonah", lastName: "Ellis" });
   assert.equal(cleared.dateOfBirth, undefined, "a cleared birth date is removed");
 
+  // Insurance is entered only on My Profile: signing in again keeps it, and another account never sees it.
+  const insured = { ...filled!, insurance: "Fictional Medicaid, member ID 000111" };
+  assert.equal(profileForAccount(insured, account), undefined, "signing in again leaves the insurance alone");
+  assert.equal(profileForAccount(insured, withBirthDate)?.insurance, "Fictional Medicaid, member ID 000111");
+
   // Another account signing in on this browser replaces the details instead of mixing them.
   const google = googleAccount([account], { email: "maria@gmail.com", firstName: "Maria", lastName: "Lopez" }, 2).account;
-  assert.deepEqual(profileForAccount({ ...filled!, dateOfBirth: "1985-03-04" }, google),
+  assert.deepEqual(profileForAccount({ ...filled!, dateOfBirth: "1985-03-04", insurance: "Fictional Medicaid" }, google),
     { name: "Maria Lopez", firstName: "Maria", lastName: "Lopez", accountId: google.id });
 
   // A profile saved before accounts had details keeps what the account does not know.

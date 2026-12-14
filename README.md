@@ -55,5 +55,5 @@ Automated tests use synthetic data and mocked AI responses. They require no Open
 
 - Use fictional data only. Do not enter real patient information or upload clinical records from actual patients.
 - Saved demonstration profiles, medication inputs, verification and navigation progress, and medication discrepancy excerpts may persist in the browser on this device. Clear the site’s browser data to remove saved demo information. Original uploads and full comparison results are held in memory.
-- Extraction can miss or misread information. Source-linked findings, possible discrepancies, and supply estimates need human review. Checklist and navigation progress reflect what the user reports.
+- Extraction can miss or misread information. Source-linked findings and possible discrepancies need human review. Health information on the Passport is what the user reports.
 - This prototype provides general planning and navigation support. It does not verify prescriptions, recommend treatment, book appointments, or establish service eligibility or availability. It has no production authentication or clinical data safeguards.

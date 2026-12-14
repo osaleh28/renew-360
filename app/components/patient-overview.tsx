@@ -3,7 +3,7 @@
 import { useId, useState } from "react";
 import { cleanName, fullName, isCalendarDate, localToday, maxNameLength, withAccountProfile } from "../auth/accounts";
 import { saveAccounts, useAuth } from "../auth/use-auth";
-import { maxProfileNameLength, nameParts } from "./profile-storage";
+import { maxInsuranceLength, maxProfileNameLength, nameParts } from "./profile-storage";
 import { usePatientProfile } from "./use-patient-profile";
 
 /** "1985-03-04" as "March 4, 1985", read as a calendar date so time zones cannot shift the day. */
@@ -21,16 +21,17 @@ export function PatientOverview({ patient, variant = "dashboard" }: {
   const { profile, age, save } = usePatientProfile(patient.patientId);
   const auth = useAuth();
   const [editing, setEditing] = useState(false);
-  const [draft, setDraft] = useState({ firstName: "", lastName: "", dateOfBirth: "" });
+  const [draft, setDraft] = useState({ firstName: "", lastName: "", dateOfBirth: "", insurance: "" });
   const [birthError, setBirthError] = useState("");
   const [message, setMessage] = useState("");
   const firstId = useId();
   const lastId = useId();
   const birthId = useId();
+  const insuranceId = useId();
   const Heading = variant === "profile" ? "h1" : "h3";
 
   function start() {
-    setDraft({ ...nameParts(profile), dateOfBirth: profile.dateOfBirth ?? "" });
+    setDraft({ ...nameParts(profile), dateOfBirth: profile.dateOfBirth ?? "", insurance: profile.insurance ?? "" });
     setBirthError("");
     setMessage("");
     setEditing(true);
@@ -52,10 +53,12 @@ export function PatientOverview({ patient, variant = "dashboard" }: {
           const firstName = cleanName(draft.firstName);
           const lastName = cleanName(draft.lastName);
           const next = { firstName, lastName, ...(dateOfBirth && { dateOfBirth }) };
+          const insurance = draft.insurance.trim().slice(0, maxInsuranceLength);
           const account = auth.status === "signed-in" ? auth.account : undefined;
           const result = save({
             name: fullName(next).slice(0, maxProfileNameLength),
             ...(firstName && { firstName }), ...(lastName && { lastName }), ...(dateOfBirth && { dateOfBirth }),
+            ...(insurance && { insurance }),
             ...(account && { accountId: account.id }),
           });
           if (result === "saved") {
@@ -93,6 +96,13 @@ export function PatientOverview({ patient, variant = "dashboard" }: {
               }} className={fieldClass} />
             {birthError && <p id={`${birthId}-error`} className="mt-1 text-sm font-semibold text-rose-800">{birthError}</p>}
           </div>
+          <div>
+            <label htmlFor={insuranceId} className="text-sm font-semibold text-navy">Insurance information</label>
+            <input id={insuranceId} value={draft.insurance} maxLength={maxInsuranceLength}
+              placeholder="For example: Medicaid, member ID 123456789"
+              onChange={(event) => setDraft({ ...draft, insurance: event.currentTarget.value })} className={fieldClass} />
+            <p className="mt-1 text-xs text-slate-600">Your plan name and member ID. It shows on your Health Passport.</p>
+          </div>
           <div className="flex flex-wrap gap-2">
             <button type="submit" className="min-h-11 rounded-lg bg-teal-800 px-4 text-sm font-semibold text-ink hover:bg-teal-900">Save</button>
             <button type="button" onClick={() => setEditing(false)} className="min-h-11 rounded-lg border border-slate-300 px-4 text-sm font-semibold text-navy">Cancel</button>
@@ -112,6 +122,10 @@ export function PatientOverview({ patient, variant = "dashboard" }: {
               <div>
                 <dt className="text-sm font-medium text-slate-600">Date of birth</dt>
                 <dd className="mt-0.5 font-semibold text-navy">{profile.dateOfBirth ? formatBirthDate(profile.dateOfBirth) : "Not added"}</dd>
+              </div>
+              <div className="min-w-0">
+                <dt className="text-sm font-medium text-slate-600">Insurance</dt>
+                <dd className="mt-0.5 font-semibold wrap-anywhere text-navy">{profile.insurance ?? "Not added"}</dd>
               </div>
             </dl>
             {!profile.name && <p className="mt-3 text-sm text-slate-700">Add your name so it appears on your Health Passport and visit questions. It stays in this browser.</p>}
