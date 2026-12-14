@@ -15,7 +15,7 @@ export function DiscrepanciesView({ patient }: { patient: Patient }) {
   const analysis = useRecordAnalysis(patient.patientId);
   const { reviews, saveReview } = useDiscrepancyReviews(patient.patientId);
   const [category, setCategory] = useState<Filter<DiscrepancyCategory>>("all");
-  const [status, setStatus] = useState<Filter<DiscrepancyStatus> | "unresolved">("unresolved");
+  const [status, setStatus] = useState<Filter<DiscrepancyStatus>>("open");
   const [type, setType] = useState<Filter<DiscrepancyType>>("all");
   const [justResolved, setJustResolved] = useState<{ id: string; title: string; previous: DiscrepancyStatus; note?: string }>();
 
@@ -34,7 +34,7 @@ export function DiscrepanciesView({ patient }: { patient: Patient }) {
   const shown = all.filter((discrepancy) =>
     (category === "all" || discrepancy.category === category) &&
     (type === "all" || discrepancy.type === type) &&
-    (status === "all" || (status === "unresolved" ? !isResolvedDiscrepancy(statusOf(discrepancy.id)) : statusOf(discrepancy.id) === status)));
+    (status === "all" || statusOf(discrepancy.id) === status));
   const countIn = (value: DiscrepancyCategory) => all.filter((discrepancy) => discrepancy.category === value).length;
 
   return (
@@ -61,10 +61,9 @@ export function DiscrepanciesView({ patient }: { patient: Patient }) {
         </label>
         <label className="grid gap-1 text-sm font-semibold text-navy">
           Status
-          <select value={status} onChange={(event) => setStatus(event.currentTarget.value as Filter<DiscrepancyStatus> | "unresolved")} className={selectClass}>
-            <option value="unresolved">Not yet resolved</option>
-            <option value="all">All statuses</option>
+          <select value={status} onChange={(event) => setStatus(event.currentTarget.value as Filter<DiscrepancyStatus>)} className={selectClass}>
             {Object.entries(discrepancyStatusLabels).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+            <option value="all">All statuses</option>
           </select>
         </label>
         <label className="grid gap-1 text-sm font-semibold text-navy">
@@ -79,7 +78,7 @@ export function DiscrepanciesView({ patient }: { patient: Patient }) {
       {justResolved && (
         <div role="status" className="flex flex-wrap items-center gap-x-4 gap-y-2 rounded-xl border border-teal-700 bg-teal-50 p-3 text-sm text-teal-950">
           <p className="min-w-0 flex-1">
-            <span className="font-semibold">Marked resolved:</span> {justResolved.title}. It is now under Status: Resolved with professional confirmation.
+            <span className="font-semibold">Marked resolved:</span> {justResolved.title}. It is now under Status: Resolved.
           </p>
           <button type="button" className="min-h-11 font-semibold underline underline-offset-2" onClick={() => {
             saveReview(justResolved.id, justResolved.previous, justResolved.note ?? "");

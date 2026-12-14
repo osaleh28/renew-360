@@ -53,8 +53,6 @@ export function SourceExcerpts({ sources }: { sources: readonly RecordSource[] }
 
 const statusTone: Record<DiscrepancyStatus, string> = {
   open: "text-amber-900",
-  "awaiting-clarification": "text-amber-900",
-  discussed: "text-teal-900",
   "resolved-confirmed": "text-teal-900",
 };
 
@@ -80,7 +78,7 @@ export function DiscrepancyStatusControl({ review, onSave }: {
   const noteValue = note ?? review?.note ?? "";
   const needsNote = status === "resolved-confirmed";
   const report = (result: SaveResult) => setFeedback(result === "saved" ? "Saved."
-    : result === "needs-note" ? "Add who confirmed it before marking this resolved."
+    : result === "needs-note" ? "Add who confirmed it or a note before marking this resolved."
       : result === "changed" ? "This changed in another tab. Try again." : "Could not save in this browser.");
 
   return (
@@ -117,7 +115,7 @@ export function DiscrepancyStatusControl({ review, onSave }: {
         }
       }}>
         <label htmlFor={noteId} className="font-semibold text-navy">
-          {needsNote ? "Who confirmed it? (required)" : "Who confirmed it, or a note"}
+          {needsNote ? "Who confirmed it, or a note (required)" : "Who confirmed it, or a note"}
         </label>
         <div className="flex gap-2">
           <input id={noteId} value={noteValue} maxLength={maxDiscrepancyNoteLength} required={needsNote}
@@ -138,7 +136,7 @@ export function DiscrepancyStatusControl({ review, onSave }: {
         )}
       </form>
       <p className="text-xs text-slate-600 md:col-span-2">
-        {resolving ? "Add who confirmed the correct information, then choose Mark resolved. " : ""}
+        {resolving ? "To resolve it, add who confirmed it or a note, then choose Mark resolved. Choosing Resolved alone does not save it. " : ""}
         Reported by you{review ? ` · Updated ${timestamp.format(review.updatedAt)}` : ""}. Mark it resolved only after a healthcare
         professional confirms the correct information. <span role="status" className="font-semibold text-navy">{feedback}</span>
       </p>

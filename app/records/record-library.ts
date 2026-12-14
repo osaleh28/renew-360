@@ -91,12 +91,15 @@ export function sampleLibraryDocuments(now: number): LibraryDocument[] {
 
 // ---- Discrepancy status ----
 
+// Only two statuses. "Resolved" is reached only by saving who confirmed it or a note, so every
+// resolved discrepancy carries a record of how it was confirmed.
 export const discrepancyStatusLabels = {
   open: "Open",
-  "awaiting-clarification": "Awaiting clarification",
-  discussed: "Discussed with a provider",
-  "resolved-confirmed": "Resolved with professional confirmation",
+  "resolved-confirmed": "Resolved",
 } as const;
+
+/** Statuses earlier versions saved; they now count as Open, keeping any note. */
+const retiredStatuses = new Set(["awaiting-clarification", "discussed"]);
 
 export type DiscrepancyStatus = keyof typeof discrepancyStatusLabels;
 export type DiscrepancyReview = { status: DiscrepancyStatus; note?: string; updatedAt: number };
@@ -119,12 +122,13 @@ export function readDiscrepancyReviews(raw: string | null, patientId: string): D
     if (value?.version !== 1 || value.patientId !== patientId || !isObject(value.reviews)) return {};
     const reviews: DiscrepancyReviews = {};
     for (const [id, review] of Object.entries(value.reviews as Record<string, unknown>)) {
-      if (!/^disc-[0-9a-f]{16}$/.test(id) || !isObject(review) || !isDiscrepancyStatus(review.status) ||
+      if (!/^disc-[0-9a-f]{16}$/.test(id) || !isObject(review) ||
+        !(isDiscrepancyStatus(review.status) || retiredStatuses.has(review.status as string)) ||
         typeof review.updatedAt !== "number" || !Number.isSafeInteger(review.updatedAt) || review.updatedAt <= 0) continue;
-      reviews[id] = {
-        status: review.status, updatedAt: review.updatedAt,
-        ...(typeof review.note === "string" && review.note.trim() && { note: review.note.trim().slice(0, maxDiscrepancyNoteLength) }),
-      };
+      const note = typeof review.note === "string" ? review.note.trim().slice(0, maxDiscrepancyNoteLength) : "";
+      // Resolved only counts with a note saying who confirmed it.
+      const status: DiscrepancyStatus = review.status === "resolved-confirmed" && note ? "resolved-confirmed" : "open";
+      reviews[id] = { status, updatedAt: review.updatedAt, ...(note && { note }) };
     }
     return reviews;
   } catch {

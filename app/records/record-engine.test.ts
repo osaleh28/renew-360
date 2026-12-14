@@ -5,7 +5,7 @@ import { analyzeRecords } from "../../src/lib/record-analysis.ts";
 import { buildPassportHtml, buildPassportSections } from "../medbridge/passport-data.ts";
 import { buildVisitQuestions, emptyVisitPreparation, readVisitPreparation } from "../visit-prep/visit-prep-data.ts";
 import {
-  addLibraryDocuments, emptyLibrary, getDiscrepancyStatus, maxLibraryCharacters, readDiscrepancyReviews, readRecordLibrary,
+  addLibraryDocuments, discrepancyStatusLabels, emptyLibrary, getDiscrepancyStatus, maxLibraryCharacters, readDiscrepancyReviews, readRecordLibrary,
   removeLibraryDocument, sampleLibraryDocuments, updateLibraryDocument, type DiscrepancyReviews,
 } from "./record-library.ts";
 
@@ -58,7 +58,7 @@ test("the record library validates stored data, replaces by id, and refuses over
 
 test("discrepancy reviews ignore unknown statuses and default to open", () => {
   const raw = JSON.stringify({ version: 1, patientId, reviews: {
-    "disc-0123456789abcdef": { status: "resolved-confirmed", updatedAt: 1 },
+    "disc-0123456789abcdef": { status: "resolved-confirmed", note: "Dr. Ortiz confirmed", updatedAt: 1 },
     "disc-fedcba9876543210": { status: "deleted", updatedAt: 1 },
     "not-an-id": { status: "discussed", updatedAt: 1 },
   } });
@@ -67,6 +67,23 @@ test("discrepancy reviews ignore unknown statuses and default to open", () => {
   assert.equal(getDiscrepancyStatus(reviews, "disc-fedcba9876543210"), "open");
   assert.deepEqual(Object.keys(reviews), ["disc-0123456789abcdef"]);
   assert.equal(getDiscrepancyStatus(reviews, "missing"), "open");
+});
+
+test("there are only two statuses, and Resolved always carries who confirmed it or a note", () => {
+  assert.deepEqual(Object.values(discrepancyStatusLabels), ["Open", "Resolved"]);
+  const raw = JSON.stringify({ version: 1, patientId, reviews: {
+    "disc-0000000000000001": { status: "resolved-confirmed", updatedAt: 1 },
+    "disc-0000000000000002": { status: "resolved-confirmed", note: "   ", updatedAt: 1 },
+    "disc-0000000000000003": { status: "awaiting-clarification", note: "Called the clinic", updatedAt: 1 },
+    "disc-0000000000000004": { status: "discussed", updatedAt: 1 },
+    "disc-0000000000000005": { status: "resolved-confirmed", note: "Pharmacist confirmed 20 mg", updatedAt: 1 },
+  } });
+  const reviews = readDiscrepancyReviews(raw, patientId);
+  assert.equal(getDiscrepancyStatus(reviews, "disc-0000000000000001"), "open", "resolved without a note does not count");
+  assert.equal(getDiscrepancyStatus(reviews, "disc-0000000000000002"), "open");
+  assert.deepEqual(reviews["disc-0000000000000003"], { status: "open", note: "Called the clinic", updatedAt: 1 }, "older statuses become Open and keep the note");
+  assert.equal(getDiscrepancyStatus(reviews, "disc-0000000000000004"), "open");
+  assert.equal(getDiscrepancyStatus(reviews, "disc-0000000000000005"), "resolved-confirmed");
 });
 
 test("visit questions skip resolved discrepancies and keep the patient's own questions", () => {
