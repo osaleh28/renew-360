@@ -9,7 +9,7 @@ import type { DocumentTextSection } from "./document-reading";
 import type { AnalyzeForComparison } from "./document-comparison-workflow";
 import { DocumentUploadPrivacyNotice } from "./document-upload-privacy-notice";
 import { MedicalDocumentReader } from "./medical-document-reader";
-import { UnifiedMedicalSummary } from "./unified-medical-summary";
+import { DocumentMedicalSummary } from "./unified-medical-summary";
 import { addLibraryDocuments, readRecordLibrary, recordLibraryStorageKey } from "../records/record-library";
 
 const MAX_FILE_SIZE_MB = 25;
@@ -96,7 +96,6 @@ export function MedicalDocumentUpload({ demoPatientId }: { demoPatientId?: strin
     documents: [],
     notices: [],
   });
-  const [summaryDocumentId, setSummaryDocumentId] = useState("");
   const [libraryNotice, setLibraryNotice] = useState<string>();
   const resetVersion = useDemoResetVersion();
   // Each open document's reader registers how to read it, so "Read all" can read every document in turn.
@@ -124,7 +123,6 @@ export function MedicalDocumentUpload({ demoPatientId }: { demoPatientId?: strin
       documents: current.documents.filter((document) => document.id !== id),
       notices: [],
     }));
-    setSummaryDocumentId((current) => current === id ? "" : current);
     inputRef.current?.focus();
   }
 
@@ -150,7 +148,6 @@ export function MedicalDocumentUpload({ demoPatientId }: { demoPatientId?: strin
 
   function saveAiAnalysis(id: string, aiAnalysis: AiAnalysisState) {
     if (readDemoResetVersion() !== resetVersion) return;
-    if (aiAnalysis.status === "processing") setSummaryDocumentId(id);
     setSelection((current) => ({
       ...current,
       documents: current.documents.map((document) => document.id === id ? { ...document, aiAnalysis } : document),
@@ -256,7 +253,6 @@ export function MedicalDocumentUpload({ demoPatientId }: { demoPatientId?: strin
                   documentId={id}
                   analyzedLocally={items !== undefined}
                   aiAnalysis={aiAnalysis}
-                  onAnalyze={() => setSummaryDocumentId(id)}
                   onExtract={(extracted, sections) => saveExtractedItems(id, extracted, sections)}
                   onAiAnalysis={(analysis) => saveAiAnalysis(id, analysis)}
                   analyzerRef={(analyze) => {
@@ -264,16 +260,12 @@ export function MedicalDocumentUpload({ demoPatientId }: { demoPatientId?: strin
                     else analyzers.current.delete(id);
                   }}
                 />
+                <DocumentMedicalSummary document={{ id, items, aiAnalysis }} />
               </li>
             ))}
           </ul>
         )}
       </div>
-      <UnifiedMedicalSummary
-        documents={documents}
-        selectedId={summaryDocumentId}
-        onSelect={setSummaryDocumentId}
-      />
     </section>
   );
 }

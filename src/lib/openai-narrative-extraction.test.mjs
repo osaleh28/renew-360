@@ -45,7 +45,7 @@ const hook = registerHooks({
 const { POST } = await import("../../app/api/openai/extract/route.ts");
 const { extractPdfText } = await import("../../app/handoff-intelligence/pdf-text.ts");
 const { excludeDischargeEditorialCallouts } = await import("../../app/handoff-intelligence/pdf-editorial-callouts.ts");
-const { UnifiedMedicalSummary } = await import(summaryUrl.href);
+const { DocumentMedicalSummary } = await import(summaryUrl.href);
 hook.deregister();
 
 test("discharge callout geometry excludes the clipped editorial text without removing the table or arrow target", () => {
@@ -707,9 +707,7 @@ test("AI extraction accepts confirmed synthetic PDFs and validates mocked output
 
       const file = new File([], "Synthetic discharge summary.pdf");
       const aiOnly = { file, id: documentId, aiAnalysis };
-      const render = (document) => renderToStaticMarkup(createElement(UnifiedMedicalSummary, {
-        documents: [document], selectedId: documentId, onSelect() {},
-      }));
+      const render = (document) => renderToStaticMarkup(createElement(DocumentMedicalSummary, { document }));
       const html = render(aiOnly);
       assert.match(html, /Choose <strong>Analyze Medical Document<\/strong> to see what RENEW finds/);
       assert.doesNotMatch(html, /<details/);

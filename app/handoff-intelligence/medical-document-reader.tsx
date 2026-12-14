@@ -15,13 +15,12 @@ type ReadingState =
   | { status: "ready"; sections: DocumentTextSection[] }
   | { status: "error"; message: string };
 
-export function MedicalDocumentReader({ file, isPdf, documentId, analyzedLocally, aiAnalysis, onAnalyze, onExtract, onAiAnalysis, analyzerRef }: {
+export function MedicalDocumentReader({ file, isPdf, documentId, analyzedLocally, aiAnalysis, onExtract, onAiAnalysis, analyzerRef }: {
   file: File;
   isPdf: boolean;
   documentId: string;
   analyzedLocally: boolean;
   aiAnalysis?: AiAnalysisState;
-  onAnalyze: () => void;
   onExtract: (items: ExtractedMedicalItem[], sections: readonly DocumentTextSection[]) => void;
   onAiAnalysis: (analysis: AiAnalysisState) => void;
   analyzerRef: Ref<AnalyzeForComparison>;
@@ -151,7 +150,6 @@ export function MedicalDocumentReader({ file, isPdf, documentId, analyzedLocally
           type="button"
           disabled={state.status === "reading"}
           onClick={() => {
-            onAnalyze();
             setAiRunToken((token) => token + 1);
             void analyze().catch(() => {});
           }}

@@ -1,10 +1,10 @@
 "use client";
 
-import { useEffect, useId, useMemo, useRef } from "react";
+import { useId } from "react";
 import { medicalInformationCategories } from "@/src/lib/extract-medical-information";
 import type { UnifiedMedicalEvidence, UnifiedMedicalFinding } from "@/src/lib/unify-medical-information";
 import { AiReadProgress } from "./ai-read-progress";
-import { getUnifiedDocumentSummary } from "./unified-summary-data";
+import { getUnifiedDocumentData } from "./unified-summary-data";
 
 const methodLabels: Record<UnifiedMedicalFinding["method"], string> = {
   "rule-based": "Rules",
@@ -66,55 +66,27 @@ function Finding({ item }: { item: UnifiedMedicalFinding }) {
   );
 }
 
-type SummaryState = NonNullable<ReturnType<typeof getUnifiedDocumentSummary>>;
-type SummarySource = SummaryState["document"] & { file: File };
+type SummaryState = ReturnType<typeof getUnifiedDocumentData>;
+type SummarySource = Parameters<typeof getUnifiedDocumentData>[0];
 
-export function UnifiedMedicalSummary({ documents, selectedId, onSelect }: {
-  documents: readonly SummarySource[];
-  selectedId: string;
-  onSelect: (id: string) => void;
-}) {
+// Shown in this order under each document, in the words people use for them.
+const summaryCategories: readonly { id: (typeof medicalInformationCategories)[number]["id"]; label: string }[] = [
+  { id: "medications", label: "Medications" },
+  { id: "allergies", label: "Allergies" },
+  { id: "conditions", label: "Diagnoses" },
+  { id: "follow-up", label: "Follow-up Instructions" },
+];
+
+/** The summary of one document, shown inside its card once it has been analyzed. */
+export function DocumentMedicalSummary({ document }: { document: SummarySource }) {
   const headingId = useId();
-  const selectId = useId();
-  const content = useRef<HTMLDivElement>(null);
-  const summary = useMemo(() => getUnifiedDocumentSummary(documents, selectedId), [documents, selectedId]);
-
-  useEffect(() => {
-    if (process.env.NODE_ENV !== "development" || !summary?.aiAccepted || !content.current) return;
-    console.info(`[AI extraction] UI ${JSON.stringify({
-      receivedByUi: summary.aiAccepted.length,
-      displayed: content.current.querySelectorAll("[data-ai-finding]").length,
-      needsHumanReview: summary.result.needsReview.length,
-      followUp: {
-        receivedByUi: summary.aiAccepted.filter(({ category }) => category === "follow-up").length,
-        displayed: content.current.querySelectorAll('[data-ai-finding="follow-up"]').length,
-      },
-    })}`);
-  }, [summary]);
+  const summary = getUnifiedDocumentData(document);
+  if (!summary.ranRules && summary.aiStatus === "idle") return null;
 
   return (
-    <section aria-labelledby={headingId} className="mt-6 min-w-0 border-t border-slate-200 pt-5">
-      <h3 id={headingId} className="font-semibold text-navy">Unified Medical Information Summary</h3>
-      {summary ? (
-        <>
-          <label htmlFor={selectId} className="mt-3 block text-sm font-semibold text-navy">Document to summarize</label>
-          <select
-            id={selectId}
-            value={summary.document.id}
-            onChange={(event) => onSelect(event.currentTarget.value)}
-            className="mt-1 min-h-11 w-full rounded-lg border border-slate-300 bg-surface px-3 text-sm text-navy focus-visible:outline-2 focus-visible:outline-teal-700 sm:max-w-md"
-          >
-            {documents.map(({ id, file }, index) => (
-              <option key={id} value={id}>
-                {file.name}{documents.some((other) => other.id !== id && other.file.name === file.name) && ` (selection ${index + 1})`}
-              </option>
-            ))}
-          </select>
-          <div key={summary.document.id} ref={content}>
-            <SummaryFindings summary={summary} />
-          </div>
-        </>
-      ) : <p role="status" className="mt-1 text-sm text-slate-600">Choose a document to see its extraction summary.</p>}
+    <section aria-labelledby={headingId} className="mt-3 min-w-0 border-t border-slate-200 pt-3">
+      <h4 id={headingId} className="font-semibold text-navy">Medical Information Summary</h4>
+      <SummaryFindings summary={summary} />
     </section>
   );
 }
@@ -152,7 +124,7 @@ function SummaryFindings({ summary }: { summary: SummaryState }) {
 
       {hasRun && (
         <div className="mt-3 grid gap-3 md:grid-cols-2">
-          {medicalInformationCategories.map(({ id, label }) => {
+          {summaryCategories.map(({ id, label }) => {
             const items = result.items.filter(({ category }) => category === id);
             return (
               <section key={id} className="min-w-0 rounded-lg border border-slate-200 bg-canvas p-3">
@@ -160,7 +132,7 @@ function SummaryFindings({ summary }: { summary: SummaryState }) {
                 {items.length > 0 ? (
                   <ul className="mt-2 grid gap-2">
                     {items.map((item) => (
-                      <li key={JSON.stringify(item)} data-ai-finding={process.env.NODE_ENV === "development" && item.method !== "rule-based" ? id : undefined}>
+                      <li key={JSON.stringify(item)}>
                         <Finding item={item} />
                       </li>
                     ))}
@@ -179,7 +151,7 @@ function SummaryFindings({ summary }: { summary: SummaryState }) {
           <ul className="mt-2 grid gap-2">
             {result.needsReview.map((item) => (
               <li key={JSON.stringify(item)} className="rounded-lg border border-slate-200 bg-canvas p-3">
-                <p className="text-sm font-semibold text-navy">{medicalInformationCategories.find(({ id }) => id === item.category)?.label}</p>
+                <p className="text-sm font-semibold text-navy">{summaryCategories.find(({ id }) => id === item.category)?.label}</p>
                 <p className="mt-1 text-sm wrap-anywhere text-slate-700">Proposed interpretation: {item.proposedValue}</p>
                 <p className="my-2 text-xs text-slate-700">
                   Human verification required · {item.reason === "incomplete-interpretation" ? "Documented details may be missing" : "The proposed value is uncertain"}
