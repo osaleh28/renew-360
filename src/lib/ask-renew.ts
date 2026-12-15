@@ -122,7 +122,7 @@ export function askRenew(question: string, analysis: RecordAnalysis | undefined)
       ? [`Your most recent medication list has ${current.length}:`, ...current.map(({ label, detail }) => `• ${label} ${detail ?? ""}`.trimEnd())]
       : ["I did not find a medication list in your records."];
     if (earlier.length) lines.push(`Listed earlier but not in your most recent list: ${earlier.map(({ label }) => label).join(", ")}. Ask whether you should still take ${earlier.length === 1 ? "it" : "them"}.`);
-    return answer(lines, profile.medications.map(({ last }) => last), [{ label: "See My Health", href: "/my-health" }]);
+    return answer(lines, profile.medications.map(({ last }) => last), [{ label: "See Health Passport", href: "/medbridge" }]);
   }
 
   const condition = profile.conditions.find((entry) => text.includes(entry.label.toLowerCase()) ||
@@ -133,7 +133,7 @@ export function askRenew(question: string, analysis: RecordAnalysis | undefined)
     return answer(list.map((entry) => entry.status === "in-latest"
       ? `${entry.label} — in your most recent records (${cite(entry.last)}).`
       : `${entry.label} — documented in ${cite(entry.last)}, but not listed in your most recent record. That does not mean it has resolved.`),
-    list.map(({ last }) => last), [{ label: "See My Health", href: "/my-health" }]);
+    list.map(({ last }) => last), [{ label: "See Health Passport", href: "/medbridge" }]);
   }
 
   const labNames: Record<string, { pattern: RegExp; label: string }> = {
@@ -164,7 +164,7 @@ export function askRenew(question: string, analysis: RecordAnalysis | undefined)
     });
     return answer(lines, list.flatMap(({ results }) => results.slice(-2).map((result) => ({
       documentId: result.documentId, documentName: result.documentName, date: result.date, pageNumber: result.pageNumber, sourceText: result.sourceText,
-    }))), [{ label: "See lab trends in My Health", href: "/my-health" }],
+    }))), [{ label: "See lab results in Health Passport", href: "/medbridge" }],
     "I can show your results, but I cannot tell you what they mean for your health. Ask your care team.");
   }
 

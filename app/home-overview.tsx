@@ -63,7 +63,7 @@ export function HomeOverview({ patient }: { patient: Patient }) {
         <section className={cardClass} aria-labelledby="home-medications">
           <div className="flex flex-wrap items-baseline justify-between gap-2">
             <h2 id="home-medications" className="text-xl font-bold text-navy">My medications</h2>
-            <Link href="/my-health" className={`${linkClass} text-sm`}>See My Health</Link>
+            <Link href="/medbridge" className={`${linkClass} text-sm`}>See Health Passport</Link>
           </div>
           {currentMedications.length ? (
             <ul className="mt-3 grid gap-2 sm:grid-cols-2">

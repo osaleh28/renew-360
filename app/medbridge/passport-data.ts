@@ -1,4 +1,5 @@
 import { formatRecordDate, type Discrepancy, type ProfileEntry, type RecordAnalysis } from "../../src/lib/record-analysis.ts";
+import { recordDetailLabels, type RecordDetailCategory } from "../../src/lib/record-details.ts";
 import { getDiscrepancyStatus, type DiscrepancyReviews } from "../records/record-library.ts";
 
 // The Health Passport keeps three kinds of information apart, so nobody mistakes a record's claim for a confirmed fact:
@@ -36,6 +37,19 @@ function toEntry(entry: ProfileEntry, discrepancies: readonly Discrepancy[], rev
   };
 }
 
+const detailOrder: readonly RecordDetailCategory[] = ["surgical-history", "immunizations", "providers", "appointments", "treatment-plan"];
+
+/** Medical history, providers and plans from the records, each line once, with the document it came from. */
+function detailEntries({ profile }: RecordAnalysis, category: RecordDetailCategory): PassportEntry[] {
+  const seen = new Set<string>();
+  return profile.details.filter((detail) => {
+    const key = detail.text.toLowerCase();
+    if (detail.category !== category || seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  }).map((detail) => ({ label: detail.text, verification: "from-records", source: `${detail.documentName}, ${formatRecordDate(detail.date)}` }));
+}
+
 export function buildPassportSections(analysis: RecordAnalysis, reviews: DiscrepancyReviews): PassportSection[] {
   const { profile, discrepancies, labTrends } = analysis;
   const current = (entries: readonly ProfileEntry[]) => entries.filter(({ status }) => status === "in-latest");
@@ -52,9 +66,15 @@ export function buildPassportSections(analysis: RecordAnalysis, reviews: Discrep
       title: "Recent results",
       entries: labTrends.map((trend) => {
         const latest = trend.results.at(-1)!;
-        return { label: trend.label, detail: `${latest.value}${latest.status === "high" || latest.status === "low" ? ` (${latest.status})` : ""}`, verification: "from-records" as const, source: `${latest.documentName}, ${formatRecordDate(latest.date)}` };
+        const earlier = trend.results.slice(0, -1).map((result) => `${result.value} (${formatRecordDate(result.date)})`);
+        return {
+          label: trend.label, detail: `${latest.value}${latest.status === "high" || latest.status === "low" ? ` (${latest.status})` : ""}`,
+          verification: "from-records" as const, source: `${latest.documentName}, ${formatRecordDate(latest.date)}`,
+          ...(earlier.length ? { note: `Earlier: ${earlier.join(", ")}` } : {}),
+        };
       }),
     },
+    ...detailOrder.map((category) => ({ title: recordDetailLabels[category], entries: detailEntries(analysis, category) })),
   ];
   return sections.filter(({ entries }) => entries.length);
 }

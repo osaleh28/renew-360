@@ -4,7 +4,7 @@ import { demoPatients } from "@/src/data/demo-patients";
 import { MyHealthView } from "./my-health-view";
 
 export const metadata: Metadata = {
-  title: "My Health",
+  title: "My Health Timeline",
 };
 
 export default function Page() {

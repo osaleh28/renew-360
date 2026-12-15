@@ -9,8 +9,8 @@ RENEW 360 is a fictional-data demonstration of healthcare continuity after incar
 | Home | See your records at a glance: how many discrepancies are open and your current medications. |
 | My Documents | Upload PDFs and scanned documents. RENEW reads them with text extraction and OCR, saves the extracted text in this browser, and checks every record against the others; differences appear in My Discrepancies. |
 | My Discrepancies | Every place your records disagree, change, or leave something out, with the original source, why it may matter, questions to ask, and a status you track. Resolving one requires a note on who confirmed it. |
-| My Health | Your medications, diagnoses, allergies, lab trends, and timeline. |
-| Doctor Visit Prep and Health Passport | Printable questions for your next appointment, and a passport that separates confirmed, unresolved, and self-reported information. |
+| My Health | Your health timeline: your records in date order and what changed between them. |
+| Doctor Visit Prep and Health Passport | Printable questions for your next appointment, and a passport for you and your doctor with your medications, conditions, allergies, lab results, history, providers, and plans, separating confirmed, unresolved, and self-reported information. |
 | Ren | A friendly stethoscope helper on every page. Answers questions from your records, explains medical words, and helps you find your way around the app, with sources and uncertainty notes. No AI model is used. |
 
 ## Technology

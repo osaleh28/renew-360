@@ -24,6 +24,7 @@ export function MedBridgeWorkflow({ patient }: { patient?: Patient }) {
           <h1 className="text-3xl font-bold tracking-tight text-navy sm:text-4xl">My Health Passport</h1>
           {patient && <a data-summary-screen-only href="#print-health-summary" className={linkClass}>Go to print options</a>}
         </div>
+        <p className="text-sm text-slate-700">Your health in one place, for you and your doctor: medications, conditions, allergies, lab results, and your medical history, providers, and plans. Print it or download it to bring to any appointment.</p>
         <p className="text-sm text-slate-700">Reported information and document findings require human verification.</p>
         <p data-summary-print-only className="hidden text-sm">Review this summary with a healthcare professional. Keep this copy private and share it only if you choose.</p>
       </header>
