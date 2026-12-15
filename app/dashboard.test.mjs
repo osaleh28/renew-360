@@ -50,7 +50,7 @@ test("CareRoute and its nearby-search API are gone", () => {
   }
 });
 
-test("Home leads with the RENEW 360 identity and quick actions; the records summary waits for records", () => {
+test("Home leads with the RENEW 360 identity, then my information, then quick actions; the records summary waits for records", () => {
   const page = renderToStaticMarkup(createElement(Home));
   const main = page.match(/<main\b[\s\S]*?<\/main>/)?.[0];
   assert.ok(main);
@@ -63,7 +63,8 @@ test("Home leads with the RENEW 360 identity and quick actions; the records summ
   assert.ok(actions);
   assert.deepEqual(hrefs(actions), ["/handoff-intelligence", "/discrepancies", "/visit-prep", "/medbridge"]);
   assert.match(actions, /Ask Ren/);
-  assert.ok(main.indexOf("home-actions") < main.indexOf('id="health-information-heading"'));
+  assert.ok(main.indexOf('id="health-information-heading"') < main.indexOf('id="home-actions"'));
+  assert.doesNotMatch(main, /home-medications/, "the records medication list lives in the Health Passport");
   assert.doesNotMatch(main, /incarcerat/i);
 });
 

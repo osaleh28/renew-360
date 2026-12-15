@@ -3,7 +3,7 @@ import { DashboardShell } from "./components/dashboard-shell";
 import { HealthInformation } from "./components/health-information";
 import { BrandTagline } from "./components/brand-tagline";
 import { productName } from "./dashboard-content";
-import { HomeOverview } from "./home-overview";
+import { HomeQuickActions, HomeRecordsGlance } from "./home-overview";
 
 export default function Home() {
   const [demoPatient] = demoPatients;
@@ -21,8 +21,9 @@ export default function Home() {
             <span className="block">See What Changed. Know What to Ask.</span>
           </p>
         </section>
-        {demoPatient && <HomeOverview patient={demoPatient} />}
+        {demoPatient && <HomeRecordsGlance patient={demoPatient} />}
         {demoPatient && <HealthInformation patient={demoPatient} />}
+        <HomeQuickActions />
       </div>
     </DashboardShell>
   );
