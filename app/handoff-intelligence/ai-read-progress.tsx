@@ -26,12 +26,12 @@ export function AiReadProgress() {
   return (
     <div className="mt-1 max-w-md">
       <div className="flex items-baseline justify-between gap-3 text-sm">
-        <span className="font-semibold text-navy">Taking a deeper look with AI…</span>
+        <span className="font-semibold text-navy">Analyzing with RENEW’s reader and AI…</span>
         <span className="tabular-nums text-slate-600" aria-hidden="true">{percent}%</span>
       </div>
       <div
         role="progressbar"
-        aria-label="AI read progress (estimated)"
+        aria-label="Analysis progress (estimated)"
         aria-valuemin={0}
         aria-valuemax={100}
         aria-valuenow={percent}
@@ -42,7 +42,7 @@ export function AiReadProgress() {
           style={{ width: `${percent}%` }}
         />
       </div>
-      <p className="mt-1 text-xs text-slate-600">RENEW’s own reader is done. This usually takes a few seconds.</p>
+      <p className="mt-1 text-xs text-slate-600">Sorting it into medications, allergies, diagnoses, and follow-up. This usually takes a few seconds.</p>
     </div>
   );
 }

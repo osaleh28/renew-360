@@ -94,21 +94,23 @@ export function DocumentMedicalSummary({ document }: { document: SummarySource }
 function SummaryFindings({ summary }: { summary: SummaryState }) {
   const { result, aiStatus, ranRules } = summary;
   const aiFinished = aiStatus === "ready" || aiStatus === "empty";
-  const hasRun = ranRules || aiFinished;
+  // The sorted results appear once, after RENEW's reader and the AI read have both finished
+  // (or the AI read could not run), so they never change in front of the person.
+  const analyzing = ranRules && (aiStatus === "idle" || aiStatus === "confirming" || aiStatus === "processing");
+  const hasRun = !analyzing && (ranRules || aiFinished);
 
   return (
     <>
       <div role="status" className="mt-3 space-y-1 text-sm text-slate-700">
         {!ranRules && aiStatus !== "processing" && <p>Choose <strong>Analyze Medical Document</strong> to see what RENEW finds.</p>}
-        {ranRules && (aiStatus === "idle" || aiStatus === "confirming") && <p>Showing results from RENEW’s own reader.</p>}
-        {aiStatus === "processing" && <AiReadProgress />}
+        {(analyzing || (!ranRules && aiStatus === "processing")) && <AiReadProgress />}
         {aiStatus === "ready" && <p>Read by RENEW and AI. Please check every finding against your records.</p>}
         {aiStatus === "empty" && <p>The AI read found no conditions, medications, allergies, or follow-up steps it could confirm with a quote from this document.</p>}
         {aiStatus === "error" && <p>The AI read isn’t available right now. {ranRules && "Results from RENEW’s own reader are below."}</p>}
         {hasRun && <p>Empty categories only indicate that extraction found no items to show.</p>}
       </div>
 
-      {result.medicationDoseConflicts.length > 0 && (
+      {hasRun && result.medicationDoseConflicts.length > 0 && (
         <section className="mt-3 rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-950">
           <h4 className="font-semibold">Extraction method disagreement</h4>
           <p className="mt-1">The methods reported different medication doses from this document. Check the quoted evidence before treating a difference as a medical-record discrepancy.</p>
@@ -144,7 +146,7 @@ function SummaryFindings({ summary }: { summary: SummaryState }) {
         </div>
       )}
 
-      {result.needsReview.length > 0 && (
+      {hasRun && result.needsReview.length > 0 && (
         <section className="mt-4 border-t border-slate-200 pt-4">
           <h4 className="font-semibold text-navy">Needs Human Review</h4>
           <p className="mt-1 text-sm text-slate-700">AI found the quoted text. A reviewer must verify each proposed interpretation before using it.</p>
