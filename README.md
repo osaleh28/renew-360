@@ -6,9 +6,9 @@ RENEW 360 is a fictional-data demonstration of healthcare continuity after incar
 
 | Area | What you can do |
 | --- | --- |
-| Home | See your records at a glance: how many discrepancies are open and your current medications. |
+| Home | See your records at a glance (how many discrepancies are open), then keep your own lists of conditions, medications and allergies, each with None and Not sure / Unknown. |
 | My Documents | Upload PDFs and scanned documents. RENEW reads them with text extraction and OCR, saves the extracted text in this browser, and checks every record against the others; differences appear in My Discrepancies. |
-| My Discrepancies | Every place your records disagree, change, or leave something out, with the original source, why it may matter, questions to ask, and a status you track. Resolving one requires a note on who confirmed it. |
+| My Discrepancies | Every place your records disagree, change, or leave something out, with the original source, why it may matter, questions to ask, and a status you track. Resolving one requires a note on who confirmed it. "Your list vs. your records" compares what you entered on Home with your records: a different dose, or something on one side but not the other. |
 | My Health | Your health timeline: your records in date order and what changed between them. |
 | Doctor Visit Prep and Health Passport | Printable questions for your next appointment, and a passport for you and your doctor with your medications, conditions, allergies, lab results, history, providers, and plans, separating confirmed, unresolved, and self-reported information. |
 | Ren | A friendly stethoscope helper on every page. Answers questions from your records, explains medical words, and helps you find your way around the app, with sources and uncertainty notes. No AI model is used. |
@@ -55,5 +55,5 @@ Automated tests use synthetic data and mocked AI responses. They require no Open
 
 - Use fictional data only. Do not enter real patient information or upload clinical records from actual patients.
 - Saved demonstration profiles, medication inputs, verification and navigation progress, and medication discrepancy excerpts may persist in the browser on this device. Clear the site’s browser data to remove saved demo information. Original uploads and full comparison results are held in memory.
-- Extraction can miss or misread information. Source-linked findings and possible discrepancies need human review. Health information on the Passport is what the user reports.
+- Extraction can miss or misread information. Source-linked findings and possible discrepancies need human review. Health information on the Passport is what the user reports; once there are records, each item shows whether it matches them.
 - This prototype provides general planning and navigation support. It does not verify prescriptions, recommend treatment, book appointments, or establish service eligibility or availability. It has no production authentication or clinical data safeguards.

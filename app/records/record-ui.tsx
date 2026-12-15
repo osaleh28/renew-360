@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useId, useState, type ReactNode } from "react";
 import { formatRecordDate, type Discrepancy, type RecordSource } from "@/src/lib/record-analysis";
+import { yourListDocumentId } from "@/src/lib/your-list-check";
 import { PriorityBadge } from "../handoff-intelligence/reconciliation-panel";
 import {
   discrepancyStatusLabels, isDiscrepancyStatus, maxDiscrepancyNoteLength, type DiscrepancyReview, type DiscrepancyStatus,
@@ -42,7 +43,7 @@ export function SourceExcerpts({ sources }: { sources: readonly RecordSource[] }
       {sources.map((source, index) => (
         <li key={index} className="min-w-0 rounded-lg border border-slate-200 bg-canvas p-3">
           <p className="text-xs font-semibold text-slate-700">
-            {source.documentName} · {formatRecordDate(source.date)}{source.pageNumber ? ` · Page ${source.pageNumber}` : ""}
+            {source.documentName}{source.documentId === yourListDocumentId ? "" : ` · ${formatRecordDate(source.date)}`}{source.pageNumber ? ` · Page ${source.pageNumber}` : ""}
           </p>
           <blockquote className="mt-1.5 border-l-2 border-teal-600 pl-3 text-sm wrap-anywhere whitespace-pre-wrap text-navy">{source.sourceText}</blockquote>
         </li>

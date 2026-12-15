@@ -1,5 +1,7 @@
 import { useMemo, useSyncExternalStore } from "react";
 import { analyzeRecords } from "../../src/lib/record-analysis.ts";
+import { withYourList } from "../../src/lib/your-list-check.ts";
+import { enteredHealthInformationKeys, readEnteredHealthInformation } from "../components/entered-health-information.ts";
 import {
   readHealthInformationSnapshot, saveHealthInformationSnapshot, subscribeToHealthInformationStorage, useDemoResetVersion,
 } from "../components/use-health-information-storage.ts";
@@ -30,10 +32,30 @@ export function useRecordLibrary(patientId?: string) {
   return { library, update };
 }
 
-/** The shared analysis of the patient's records that every page uses. */
-export function useRecordAnalysis(patientId?: string) {
+/** What the patient entered on Home, as one string that only changes when an entry does. */
+function useEnteredSnapshot(patientId?: string) {
+  return useSyncExternalStore(subscribeToHealthInformationStorage,
+    () => patientId ? JSON.stringify(enteredHealthInformationKeys(patientId).map(readHealthInformationSnapshot)) : null, () => null);
+}
+
+/** The records analysis alone, without the comparison with what the patient entered. */
+export function useRecordsOnlyAnalysis(patientId?: string) {
   const { library } = useRecordLibrary(patientId);
   return useMemo(() => library?.documents.length ? analyzeRecords(library.documents) : undefined, [library]);
+}
+
+/**
+ * The shared analysis of the patient's records that every page uses. Its discrepancies include
+ * "Your list vs. your records": what the patient entered on Home compared with the records.
+ */
+export function useRecordAnalysis(patientId?: string) {
+  const analysis = useRecordsOnlyAnalysis(patientId);
+  const entered = useEnteredSnapshot(patientId);
+  return useMemo(() => {
+    if (!analysis || !patientId || entered === null) return analysis;
+    const [snapshots, keys] = [JSON.parse(entered) as (string | null)[], enteredHealthInformationKeys(patientId)];
+    return withYourList(analysis, readEnteredHealthInformation(patientId, (key) => snapshots[keys.indexOf(key as never)] ?? null));
+  }, [analysis, entered, patientId]);
 }
 
 export function useDiscrepancyReviews(patientId?: string) {

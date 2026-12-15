@@ -55,6 +55,8 @@ export function buildVisitQuestions(analysis: RecordAnalysis | undefined, review
     if (isResolvedDiscrepancy(getDiscrepancyStatus(reviews, discrepancy.id))) continue;
     discrepancy.questions.forEach((question, index) => {
       if (discrepancy.priority === "routine" && index > 0) return;
+      // Two discrepancies can ask the same thing (the records disagree, and so does your list): ask it once.
+      if (questions.some(({ text: asked }) => asked.toLowerCase() === question.toLowerCase())) return;
       questions.push({ id: `${discrepancy.id}:${index}`, text: question, topic: discrepancy.title, priority: discrepancy.priority, source: "record" });
     });
   }

@@ -1,6 +1,18 @@
 import { useId, type ReactNode } from "react";
 import { listStatusText } from "../components/list-status.ts";
+import { enteredMatchLabels, type EnteredMatch, type YourListCheck } from "../../src/lib/your-list-check.ts";
 import type { HealthSummaryData } from "./medbridge-data.ts";
+
+const matchStyles: Record<EnteredMatch, string> = {
+  matches: "border-teal-700 bg-teal-50 text-teal-900",
+  differs: "border-amber-300 bg-amber-50 text-amber-900",
+  "not-in-records": "border-slate-300 text-slate-700",
+};
+
+/** How an entered item compares with the records, once there are records to compare with. */
+function MatchTag({ match }: { match?: EnteredMatch }) {
+  return match ? <span className={`ms-2 inline-block rounded-full border px-2 text-xs font-semibold ${matchStyles[match]}`}>{enteredMatchLabels[match]}</span> : null;
+}
 
 function SummarySection({ title, children }: { title: string; children: ReactNode }) {
   const heading = useId();
@@ -27,7 +39,7 @@ function SummaryField({ label, value }: { label: string; value?: string | number
   );
 }
 
-export function HealthInformationSummary({ data }: { data: HealthSummaryData }) {
+export function HealthInformationSummary({ data, matches }: { data: HealthSummaryData; matches?: YourListCheck }) {
   const { overview, conditions, medications, allergies, conditionsStatus, medicationsStatus } = data.healthInformation;
   const allergyStatus = allergies.none ? "none" : allergies.unknown ? "unknown" : undefined;
 
@@ -45,7 +57,7 @@ export function HealthInformationSummary({ data }: { data: HealthSummaryData }) 
       <SummarySection title="Reported medical conditions">
         {conditions.length ? (
           <ul className="list-disc space-y-1 ps-5">
-            {conditions.map((condition, index) => <li key={index} className="summary-item wrap-anywhere">{condition}</li>)}
+            {conditions.map((condition, index) => <li key={index} className="summary-item wrap-anywhere">{condition}<MatchTag match={matches?.conditions[index]} /></li>)}
           </ul>
         ) : <p>{listStatusText(conditionsStatus, "No medical conditions") ?? "Not entered"}.</p>}
       </SummarySection>
@@ -55,9 +67,9 @@ export function HealthInformationSummary({ data }: { data: HealthSummaryData }) 
           <>
             <p>Patient-reported medication details require human verification.</p>
             <ul className="divide-y divide-slate-200">
-              {medications.map((medication) => (
+              {medications.map((medication, index) => (
                 <li key={medication.id} className="summary-item space-y-1 py-2">
-                  <h4 className="font-semibold wrap-anywhere text-navy">{medication.name}</h4>
+                  <h4 className="font-semibold wrap-anywhere text-navy">{medication.name}<MatchTag match={matches?.medications[index]} /></h4>
                   <dl className="grid gap-x-4 gap-y-1 sm:grid-cols-2">
                     <SummaryField label="Strength" value={medication.strength} />
                     <SummaryField label="Frequency" value={medication.frequency} />
@@ -74,9 +86,9 @@ export function HealthInformationSummary({ data }: { data: HealthSummaryData }) 
         {allergies.unknown && allergies.entries.length > 0 && <p>Marked not sure / unknown.</p>}
         {allergies.entries.length > 0 ? (
           <ul className="divide-y divide-slate-200">
-            {allergies.entries.map((allergy) => (
+            {allergies.entries.map((allergy, index) => (
               <li key={allergy.id} className="summary-item space-y-1 py-2">
-                <h4 className="font-semibold wrap-anywhere text-navy">{allergy.allergen}</h4>
+                <h4 className="font-semibold wrap-anywhere text-navy">{allergy.allergen}<MatchTag match={matches?.allergies[index]} /></h4>
                 <dl className="grid gap-x-4 gap-y-1 sm:grid-cols-2">
                   <SummaryField label="Reaction" value={allergy.reaction} />
                   <SummaryField label="Severity" value={allergy.severity} />

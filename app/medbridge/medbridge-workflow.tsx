@@ -1,11 +1,13 @@
 "use client";
 
-import { useSyncExternalStore } from "react";
+import { useMemo, useSyncExternalStore } from "react";
 import type { Patient } from "../../src/types/patient";
 import { readHealthInformationSnapshot, subscribeToHealthInformationStorage } from "../components/use-health-information-storage.ts";
 import { readHealthSummary, type HealthSummaryData } from "./medbridge-data.ts";
 import { HealthInformationSummary } from "./health-information-summary.tsx";
 import { PassportRecords } from "./passport-records.tsx";
+import { checkYourList } from "../../src/lib/your-list-check.ts";
+import { useRecordsOnlyAnalysis } from "../records/use-record-library.ts";
 
 const sectionClass = "space-y-3 rounded-2xl border border-slate-200 bg-surface p-5 sm:p-8";
 const linkClass = "inline-flex min-h-11 items-center rounded-sm py-2 text-sm font-semibold text-teal-800 underline underline-offset-2";
@@ -16,7 +18,17 @@ export function MedBridgeWorkflow({ patient }: { patient?: Patient }) {
     () => patient ? JSON.stringify(readHealthSummary(patient, readHealthInformationSnapshot)) : null,
     () => null,
   );
-  const data = snapshot ? JSON.parse(snapshot) as HealthSummaryData : undefined;
+  const data = useMemo(() => snapshot ? JSON.parse(snapshot) as HealthSummaryData : undefined, [snapshot]);
+  const analysis = useRecordsOnlyAnalysis(patient?.patientId);
+  // Each item the patient entered, tagged by how it compares with the records.
+  const matches = useMemo(() => {
+    if (!analysis || !data) return undefined;
+    const { medications, medicationsStatus, conditions, conditionsStatus, allergies } = data.healthInformation;
+    return checkYourList(analysis, {
+      medications, medicationsStatus, conditions, conditionsStatus, allergies: allergies.entries,
+      allergiesStatus: allergies.none ? "none" : allergies.unknown ? "unknown" : undefined,
+    });
+  }, [analysis, data]);
   return (
     <article className="health-summary max-w-4xl space-y-6">
       <header className="space-y-2">
@@ -33,8 +45,10 @@ export function MedBridgeWorkflow({ patient }: { patient?: Patient }) {
           <PassportRecords patient={patient} data={data} />
           <section aria-labelledby="health-information-heading" className="space-y-3">
             <h2 id="health-information-heading" className="text-2xl font-bold text-navy">My Health Information</h2>
-            <p className="text-sm text-slate-700">What you entered on Home under Manage My Information. It is patient-reported and has not been checked against your records.</p>
-            {data ? <HealthInformationSummary data={data} /> :
+            <p className="text-sm text-slate-700">What you entered on Home under Manage My Information. {matches
+              ? "Each item shows how it compares with your records. Differences are listed in My Discrepancies."
+              : "It is patient-reported. Once you add records, RENEW compares it with them."}</p>
+            {data ? <HealthInformationSummary data={data} matches={matches} /> :
               <p role="status" className="text-sm text-slate-700">Loading saved health information from this browser…</p>}
           </section>
           <section id="print-health-summary" data-summary-screen-only aria-labelledby="print-health-summary-heading"

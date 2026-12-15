@@ -39,7 +39,7 @@ export type AnalyzedRecord = RecordInput & {
 export type RecordSource = { documentId: string; documentName: string; date?: string; pageNumber?: number; sourceText: string };
 
 export type DiscrepancyCategory = "medications" | "diagnoses" | "allergies" | "labs" | "follow-up";
-export type DiscrepancyType = "conflicting" | "documented-change" | "missing-documentation" | "new-documentation" | "uncertain-extraction";
+export type DiscrepancyType = "conflicting" | "documented-change" | "missing-documentation" | "new-documentation" | "uncertain-extraction" | "your-list";
 export type DiscrepancyPriority = "high" | "medium" | "routine";
 
 export type Discrepancy = {
@@ -68,6 +68,7 @@ export const discrepancyTypeLabels: Record<DiscrepancyType, string> = {
   "missing-documentation": "Missing documentation",
   "new-documentation": "Newly documented",
   "uncertain-extraction": "Uncertain extraction",
+  "your-list": "Your list vs. your records",
 };
 
 export type ProfileEntry = {
@@ -75,6 +76,9 @@ export type ProfileEntry = {
   label: string;
   detail?: string;
   status: "in-latest" | "not-in-latest";
+  /** Medications only: the dose and schedule as read, to compare with what the patient entered. */
+  strength?: string;
+  frequency?: string;
   firstSeen?: string;
   last: RecordSource;
 };
@@ -84,10 +88,10 @@ export type LabTrend = { lab: LabId; label: string; typicalRange?: string; resul
 
 const dayMs = 24 * 60 * 60 * 1000;
 const sameEpisodeDays = 30;
-const highRiskClasses = new Set<MedicationClass>(["insulin", "anticoagulant", "moud", "antiretroviral", "antipsychotic", "opioid", "benzodiazepine"]);
-const highRiskConditions = new Set(["opioid-use-disorder", "alcohol-use-disorder", "hiv", "type-1-diabetes", "seizure-disorder", "heart-failure", "schizophrenia", "bipolar-disorder"]);
+export const highRiskClasses = new Set<MedicationClass>(["insulin", "anticoagulant", "moud", "antiretroviral", "antipsychotic", "opioid", "benzodiazepine"]);
+export const highRiskConditions = new Set(["opioid-use-disorder", "alcohol-use-disorder", "hiv", "type-1-diabetes", "seizure-disorder", "heart-failure", "schizophrenia", "bipolar-disorder"]);
 
-function hashId(prefix: string, identity: string) {
+export function hashId(prefix: string, identity: string) {
   let hash = BigInt("14695981039346656037");
   for (let index = 0; index < identity.length; index++) {
     hash = BigInt.asUintN(64, (hash ^ BigInt(identity.charCodeAt(index))) * BigInt("1099511628211"));
@@ -412,7 +416,11 @@ export function analyzeRecords(inputs: readonly RecordInput[]) {
     ...[...inactive].map(([key, value]) => ({ key, label: label(value), detail: detail?.(value), status: "not-in-latest" as const, firstSeen: value.firstSeen, last: value.source })),
   ];
   const profile = {
-    medications: profileOf(medications, notListedMedications, ({ name }) => capitalize(name), (medication) => regimen(medication)),
+    medications: profileOf(medications, notListedMedications, ({ name }) => capitalize(name), (medication) => regimen(medication))
+      .map((entry) => {
+        const { strength, frequency } = medications.get(entry.key) ?? notListedMedications.get(entry.key)!;
+        return { ...entry, ...(strength && { strength }), ...(frequency && { frequency }) };
+      }),
     conditions: profileOf(conditions, notListedConditions, ({ label }) => label),
     allergies: [...allergens].map(([key, { label, source }]) => ({ key, label: capitalize(label), status: "in-latest" as const, last: source })),
     noKnownAllergies,
