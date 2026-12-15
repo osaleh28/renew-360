@@ -6,9 +6,8 @@ import { readDemoResetVersion } from "../components/demo-data-reset";
 import { readHealthInformationSnapshot, saveHealthInformationSnapshot, useDemoResetVersion } from "../components/use-health-information-storage";
 import type { AiAnalysisState } from "./ai-analysis-state";
 import type { DocumentTextSection } from "./document-reading";
-import type { AnalyzeForComparison } from "./document-comparison-workflow";
 import { DocumentUploadPrivacyNotice } from "./document-upload-privacy-notice";
-import { MedicalDocumentReader } from "./medical-document-reader";
+import { MedicalDocumentReader, type ReadForRecords } from "./medical-document-reader";
 import { DocumentMedicalSummary } from "./unified-medical-summary";
 import { addLibraryDocuments, readRecordLibrary, recordLibraryStorageKey } from "../records/record-library";
 
@@ -99,7 +98,7 @@ export function MedicalDocumentUpload({ demoPatientId }: { demoPatientId?: strin
   const [libraryNotice, setLibraryNotice] = useState<string>();
   const resetVersion = useDemoResetVersion();
   // Each open document's reader registers how to read it, so "Read all" can read every document in turn.
-  const analyzers = useRef(new Map<string, AnalyzeForComparison>());
+  const readers = useRef(new Map<string, ReadForRecords>());
   const inputId = useId();
   const inputRef = useRef<HTMLInputElement>(null);
   const instructionsId = `${inputId}-instructions`;
@@ -126,11 +125,20 @@ export function MedicalDocumentUpload({ demoPatientId }: { demoPatientId?: strin
     inputRef.current?.focus();
   }
 
-  function saveExtractedItems(id: string, items: ExtractedMedicalItem[], sections: readonly DocumentTextSection[]) {
+  function saveExtractedItems(id: string, items: ExtractedMedicalItem[]) {
     if (readDemoResetVersion() !== resetVersion) return;
     setSelection((current) => ({
       ...current,
-      documents: current.documents.map((document) => document.id === id ? { ...document, items, sections } : document),
+      documents: current.documents.map((document) => document.id === id ? { ...document, items } : document),
+    }));
+  }
+
+  /** Adds a document to the person's records as soon as its text has been read. */
+  function saveReadDocument(id: string, sections: readonly DocumentTextSection[]) {
+    if (readDemoResetVersion() !== resetVersion) return;
+    setSelection((current) => ({
+      ...current,
+      documents: current.documents.map((document) => document.id === id ? { ...document, sections } : document),
     }));
     const file = documents.find((document) => document.id === id)?.file;
     if (!demoPatientId || !file || !sections.some(({ text }) => text.trim())) return;
@@ -160,10 +168,10 @@ export function MedicalDocumentUpload({ demoPatientId }: { demoPatientId?: strin
     setReadingAll(true);
     setReadAllResult(undefined);
     const failed: string[] = [];
-    for (const { id, file, items } of documents) {
-      if (items) continue;
-      const analyze = analyzers.current.get(id);
-      const ok = analyze ? await analyze(() => {}).then(() => true, () => false) : false;
+    for (const { id, file, sections } of documents) {
+      if (sections) continue;
+      const read = readers.current.get(id);
+      const ok = read ? await read() : false;
       if (!ok) failed.push(file.name);
     }
     setReadingAll(false);
@@ -216,7 +224,7 @@ export function MedicalDocumentUpload({ demoPatientId }: { demoPatientId?: strin
             ? "No files selected yet."
             : `${documents.length} ${documents.length === 1 ? "file" : "files"} selected.`}
         </p>
-        {documents.some(({ items }) => !items) && (
+        {documents.some(({ sections }) => !sections) && (
           <button type="button" onClick={() => void readAllDocuments()} disabled={readingAll}
             className="mt-3 min-h-11 rounded-lg bg-teal-800 px-4 text-sm font-semibold text-ink enabled:hover:bg-teal-900 disabled:opacity-60">
             {readingAll ? "Reading documents…" : "Read all and add to my records"}
@@ -253,11 +261,12 @@ export function MedicalDocumentUpload({ demoPatientId }: { demoPatientId?: strin
                   documentId={id}
                   analyzedLocally={items !== undefined}
                   aiAnalysis={aiAnalysis}
-                  onExtract={(extracted, sections) => saveExtractedItems(id, extracted, sections)}
+                  onRead={(sections) => saveReadDocument(id, sections)}
+                  onExtract={(extracted) => saveExtractedItems(id, extracted)}
                   onAiAnalysis={(analysis) => saveAiAnalysis(id, analysis)}
-                  analyzerRef={(analyze) => {
-                    if (analyze) analyzers.current.set(id, analyze);
-                    else analyzers.current.delete(id);
+                  readerRef={(read) => {
+                    if (read) readers.current.set(id, read);
+                    else readers.current.delete(id);
                   }}
                 />
                 <DocumentMedicalSummary document={{ id, items, aiAnalysis }} />

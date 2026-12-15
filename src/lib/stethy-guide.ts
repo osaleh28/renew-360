@@ -22,7 +22,7 @@ export const stethyPages: readonly StethyPage[] = [
   { href: "/handoff-intelligence", view: "handoff-intelligence", title: "My Documents",
     keywords: /\b(?:my documents|documents?|uploads?|papers?|paperwork|files?|pdfs?|records library|saved records|scans?)\b/,
     what: "My Documents is where you upload your medical papers. RENEW reads each one and adds it to your records.",
-    tip: "This is My Documents. Choose your medical papers or photos, then press \"Read all and add to my records\". RENEW checks them against each other for you." },
+    tip: "This is My Documents. Choose your medical papers or photos, then press \"Read all and add to my records\". To see your medications, allergies, and conditions from a document, press \"Analyze Medical Document\" under it." },
   { href: "/discrepancies", view: "discrepancies", title: "My Discrepancies",
     keywords: /\b(?:my discrepancies|discrepanc\w*|conflicts?|disagree\w*|mismatch\w*|differences?)\b/,
     what: "My Discrepancies shows every place your records disagree, like two different doses for the same medicine, with the exact lines from each document.",
@@ -46,7 +46,8 @@ type Task = { pattern: RegExp; lines: string[]; href: string; label: string };
 const tasks: readonly Task[] = [
   { pattern: /\b(?:upload|add|scan|load|put in)\b.*\b(?:documents?|records?|papers?|paperwork|files?|pdfs?|photos?|pictures?)\b|\bupload\w*\b/,
     lines: ["Here's how to add your papers:", "1. Go to My Documents.", "2. Press \"Choose medical record files\" and pick your PDFs or photos.",
-      "3. Press \"Read all and add to my records\". RENEW reads each one and tells you when they're all in."],
+      "3. Press \"Read all and add to my records\". RENEW reads each one and tells you when they're all in.",
+      "4. Press \"Analyze Medical Document\" under a document to sort it into medications, allergies, conditions, and follow-up steps."],
     href: "/handoff-intelligence", label: "Take me to My Documents" },
   { pattern: /\bcompare\b|\bside by side\b/,
     lines: ["RENEW compares all your documents for you. Once they're added in My Documents, every place they disagree shows up in My Discrepancies, with both sources side by side."],

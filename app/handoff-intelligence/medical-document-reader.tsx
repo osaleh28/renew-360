@@ -5,7 +5,7 @@ import type { ExtractedMedicalItem } from "@/src/lib/extract-medical-information
 import type { AiAnalysisState } from "./ai-analysis-state";
 import { AiMedicalInformation } from "./ai-medical-information";
 import { analyzeMedicalDocument, type LocalAnalysis } from "./document-analysis";
-import type { AnalyzeForComparison, LocalAnalysisPhase } from "./document-comparison-workflow";
+import type { LocalAnalysisPhase } from "./document-comparison-workflow";
 import type { DocumentTextSection, ReadingProgress } from "./document-reading";
 import { OriginalDocumentPreview } from "./original-document-preview";
 
@@ -15,19 +15,25 @@ type ReadingState =
   | { status: "ready"; sections: DocumentTextSection[] }
   | { status: "error"; message: string };
 
-export function MedicalDocumentReader({ file, isPdf, documentId, analyzedLocally, aiAnalysis, onExtract, onAiAnalysis, analyzerRef }: {
+/** Reads a document's text without analyzing it. Resolves false when no usable text was found. */
+export type ReadForRecords = () => Promise<boolean>;
+
+export function MedicalDocumentReader({ file, isPdf, documentId, analyzedLocally, aiAnalysis, onRead, onExtract, onAiAnalysis, readerRef }: {
   file: File;
   isPdf: boolean;
   documentId: string;
   analyzedLocally: boolean;
   aiAnalysis?: AiAnalysisState;
-  onExtract: (items: ExtractedMedicalItem[], sections: readonly DocumentTextSection[]) => void;
+  /** Called once the text has been read, so the document can be added to the person's records. */
+  onRead: (sections: readonly DocumentTextSection[]) => void;
+  onExtract: (items: ExtractedMedicalItem[]) => void;
   onAiAnalysis: (analysis: AiAnalysisState) => void;
-  analyzerRef: Ref<AnalyzeForComparison>;
+  readerRef: Ref<ReadForRecords>;
 }) {
   const [state, setState] = useState<ReadingState>({ status: "idle" });
   const [analysisError, setAnalysisError] = useState(false);
-  // Pressing Analyze also starts the AI read; "Read all" uses only RENEW's own reader.
+  // "Read all" and "Read Document" only read the text and add it to the records. Pressing Analyze sorts it
+  // into medications, allergies and the rest, with RENEW's own reader and the AI read together.
   const [aiRunToken, setAiRunToken] = useState(0);
   const activeRead = useRef<AbortController | null>(null);
   const readTask = useRef<Promise<DocumentTextSection[]> | null>(null);
@@ -68,8 +74,13 @@ export function MedicalDocumentReader({ file, isPdf, documentId, analyzedLocally
         }
       }
       signal.throwIfAborted();
+      if (!sections.some(({ text }) => text.trim())) {
+        setState({ status: "error", message: "No usable text was found. Check the original document or choose another file." });
+        return sections;
+      }
       readSections.current = sections;
       setState({ status: "ready", sections });
+      onRead(sections);
       return sections;
     } catch (error) {
       if (!signal.aborted) {
@@ -117,17 +128,13 @@ export function MedicalDocumentReader({ file, isPdf, documentId, analyzedLocally
     let phase: LocalAnalysisPhase = "reading";
     const promise = analyzeMedicalDocument(documentId, async () => {
       const sections = await readDocument();
-      if (!sections.some(({ text }) => text.trim())) {
-        readSections.current = null;
-        setState({ status: "error", message: "No usable text was found. Check the original document or choose another file." });
-        return undefined;
-      }
+      if (!sections.some(({ text }) => text.trim())) return undefined;
       phase = "extracting";
       if (activeAnalysis.current) activeAnalysis.current.phase = phase;
       listeners.forEach((listener) => listener(phase));
       await new Promise((resolve) => setTimeout(resolve, 0));
       return sections;
-    }, onExtract).then((result) => {
+    }, (items) => onExtract(items)).then((result) => {
       if (!result) throw new Error("No usable document text.");
       completedAnalysis.current = result;
       return result;
@@ -141,7 +148,10 @@ export function MedicalDocumentReader({ file, isPdf, documentId, analyzedLocally
     return promise;
   }
 
-  useImperativeHandle(analyzerRef, () => analyze);
+  useImperativeHandle(readerRef, () => () => readDocument().then(
+    (sections) => sections.some(({ text }) => text.trim()),
+    () => false,
+  ));
 
   return (
     <div className="mt-3 min-w-0 border-t border-slate-200 pt-3">
@@ -181,6 +191,11 @@ export function MedicalDocumentReader({ file, isPdf, documentId, analyzedLocally
       {analysisError && <p role="alert" className="mt-2 text-sm text-slate-700">Could not extract medical information. Try again.</p>}
       {state.status === "ready" && (
         <>
+          {!analyzedLocally && (
+            <p role="status" className="mt-2 text-sm font-semibold text-teal-800">
+              Read and added to your records. Choose Analyze Medical Document to sort it into medications, allergies, and more.
+            </p>
+          )}
           {analyzedLocally && (
             <AiMedicalInformation
               documentId={documentId}
@@ -196,7 +211,7 @@ export function MedicalDocumentReader({ file, isPdf, documentId, analyzedLocally
             </p>
           )}
           <OriginalDocumentPreview documentId={documentId} file={file} pageCount={isPdf ? state.sections.length : undefined} />
-          <details open={!analyzedLocally}>
+          <details>
             <summary className="w-fit cursor-pointer rounded-sm py-1 text-sm font-semibold text-teal-800">
               Extracted text{isPdf && ` (${state.sections.length} ${state.sections.length === 1 ? "page" : "pages"})`}
             </summary>
