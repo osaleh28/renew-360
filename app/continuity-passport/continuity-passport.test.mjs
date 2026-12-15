@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { listStatusStorageKey } from "../components/list-status.ts";
 import { readFileSync } from "node:fs";
 import { registerHooks } from "node:module";
 import test from "node:test";
@@ -73,10 +74,28 @@ test("combines the current fictional profile and patient-reported information, p
   const html = render();
   for (const expected of [
     profileName, "Reported medical conditions", "Fictional reported condition", "Reported medications",
-    "Fictional medication", "Allergy history marked unknown", "Fictional allergen", "Rash", "Mild",
+    "Fictional medication", "Marked not sure / unknown", "Fictional allergen", "Rash", "Mild",
     "March 4, 1985", "Fictional Medicaid, member ID 000111", "require human verification", "Not entered",
   ]) assert.ok(html.includes(expected), expected);
   assert.doesNotMatch(html, /Verified prescription|No known allergies/);
+});
+
+test("None and Not sure / Unknown checked on Home show in the Passport in place of an empty list", () => {
+  const { storage, read, render } = setup();
+  storage.set(medicalConditionsStorageKey(patientId), "[]");
+  storage.set(medicationStorageKey(patientId), "[]");
+  storage.set(allergiesStorageKey(patientId), '{"unknown":false,"none":true,"entries":[]}');
+  storage.set(listStatusStorageKey("medical-conditions", patientId), '{"status":"none"}');
+  storage.set(listStatusStorageKey("medications", patientId), '{"status":"unknown"}');
+  const { healthInformation: data } = read();
+  assert.equal(data.conditionsStatus, "none");
+  assert.equal(data.medicationsStatus, "unknown");
+  assert.equal(data.allergies.none, true);
+  const html = render();
+  for (const expected of ["No medical conditions.", "Not sure / Unknown.", "No known allergies."]) assert.ok(html.includes(expected), expected);
+  assert.doesNotMatch(html, /Not entered\.<\/p>/);
+  storage.delete(listStatusStorageKey("medications", patientId));
+  assert.match(render(), /Not entered\./, "an empty list with nothing checked still says Not entered");
 });
 
 test("the Passport no longer shows medication supply concerns or verification checklists, even with saved supply data", () => {

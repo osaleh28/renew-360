@@ -5,6 +5,7 @@ import { useMemo } from "react";
 import type { Patient } from "@/src/types/patient";
 import { usePatientProfile } from "../components/use-patient-profile";
 import { useDiscrepancyReviews, useRecordAnalysis } from "../records/use-record-library";
+import { listStatusText } from "../components/list-status";
 import type { HealthSummaryData } from "./medbridge-data";
 import { buildPassportHtml, buildPassportSections, passportVerificationLabels, type PassportVerification } from "./passport-data";
 
@@ -17,13 +18,19 @@ const tagStyles: Record<PassportVerification, string> = {
 export function enteredInformation(data: HealthSummaryData | undefined) {
   if (!data) return [];
   const { healthInformation } = data;
+  const { allergies } = healthInformation;
+  const orStatus = (items: string[], status: string | undefined) => items.length ? items : status ? [status] : [];
   return [
-    { title: "Medications", items: healthInformation.medications.map(({ name, strength, frequency }) => [name, strength, frequency].filter(Boolean).join(" ")) },
-    { title: "Conditions", items: healthInformation.conditions },
+    {
+      title: "Medications",
+      items: orStatus(healthInformation.medications.map(({ name, strength, frequency }) => [name, strength, frequency].filter(Boolean).join(" ")),
+        listStatusText(healthInformation.medicationsStatus, "No medications")),
+    },
+    { title: "Conditions", items: orStatus(healthInformation.conditions, listStatusText(healthInformation.conditionsStatus, "No medical conditions")) },
     {
       title: "Allergies",
-      items: healthInformation.allergies.unknown ? ["Allergies unknown"]
-        : healthInformation.allergies.entries.map(({ allergen, reaction }) => reaction ? `${allergen} (${reaction})` : allergen),
+      items: orStatus(allergies.entries.map(({ allergen, reaction }) => reaction ? `${allergen} (${reaction})` : allergen),
+        listStatusText(allergies.none ? "none" : allergies.unknown ? "unknown" : undefined, "No known allergies")),
     },
   ];
 }

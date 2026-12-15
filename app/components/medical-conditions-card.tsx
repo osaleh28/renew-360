@@ -4,6 +4,8 @@ import { useEffect, useId, useRef, useState } from "react";
 import type { Patient } from "@/src/types/patient";
 import { HealthInformationCard } from "./health-information-card";
 import { medicalConditionsStorageKey, readMedicalConditions } from "./medical-condition-storage";
+import { listStatusText } from "./list-status";
+import { ListStatusChoice, useListStatus } from "./list-status-choice";
 import { useHealthInformationStorage } from "./use-health-information-storage";
 
 const primaryButton =
@@ -72,6 +74,7 @@ export function MedicalConditionsCard({
 }: Pick<Patient, "patientId" | "medicalConditions">) {
   const { snapshot, save } = useHealthInformationStorage(medicalConditionsStorageKey(patientId));
   const conditions = readMedicalConditions(snapshot, medicalConditions);
+  const { status, setStatus } = useListStatus("medical-conditions", patientId);
   const [editor, setEditor] = useState<ConditionEditor | null>(null);
   const [error, setError] = useState<string | null>(null);
   const addButtonRef = useRef<HTMLButtonElement>(null);
@@ -97,6 +100,8 @@ export function MedicalConditionsCard({
     setEditor(null);
     addButtonRef.current?.focus();
     setError(null);
+    // A condition added means "None" no longer applies.
+    if (next.length && status === "none") setStatus(undefined);
   }
 
   function saveCondition(condition: string) {
@@ -122,6 +127,14 @@ export function MedicalConditionsCard({
       title="Medical Conditions"
       footer={
         <div className="mt-3 space-y-3">
+          <ListStatusChoice
+            label="Medical conditions"
+            status={status}
+            hasEntries={conditions.length > 0}
+            onChange={(next) => {
+              if (setStatus(next) === "unavailable") setError("Changes could not be saved. Check that browser storage is available and try again.");
+            }}
+          />
           <button
             ref={addButtonRef}
             type="button"
@@ -186,6 +199,8 @@ export function MedicalConditionsCard({
             </li>
           ))}
         </ul>
+      ) : status ? (
+        <p className="mt-3 text-sm leading-relaxed text-slate-600">{listStatusText(status, "No medical conditions")}</p>
       ) : null}
     </HealthInformationCard>
   );

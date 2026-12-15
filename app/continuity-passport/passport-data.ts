@@ -1,4 +1,5 @@
 import type { Patient } from "../../src/types/patient";
+import { listStatusStorageKey, readListStatus } from "../components/list-status.ts";
 import { allergiesStorageKey, readAllergyHistory } from "../components/allergy-storage.ts";
 import { ageFrom, profileStorageKey, readPatientProfile } from "../components/profile-storage.ts";
 import { medicalConditionsStorageKey, readMedicalConditions } from "../components/medical-condition-storage.ts";
@@ -15,6 +16,9 @@ export function readPatientHealthInformation(patient: Patient, readSnapshot: (ke
     conditions: readMedicalConditions(readSnapshot(medicalConditionsStorageKey(patientId)), patient.medicalConditions ?? []).filter((condition) => condition.trim()),
     allergies: readAllergyHistory(readSnapshot(allergiesStorageKey(patientId)), patient.allergies ?? []),
     medications: getMedications(readSnapshot(medicationStorageKey(patientId)), patient.medications ?? []),
+    // "None" or "Not sure / Unknown", checked on Home. Allergies keep theirs in their own history.
+    conditionsStatus: readListStatus(readSnapshot(listStatusStorageKey("medical-conditions", patientId))),
+    medicationsStatus: readListStatus(readSnapshot(listStatusStorageKey("medications", patientId))),
   };
 }
 

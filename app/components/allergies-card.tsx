@@ -4,6 +4,8 @@ import { useEffect, useRef, useState } from "react";
 import type { Patient } from "@/src/types/patient";
 import { HealthInformationCard, HealthInformationField } from "./health-information-card";
 import { allergiesStorageKey, isSeverity, readAllergyHistory, severities, type Allergy, type AllergyDetails, type AllergyHistory } from "./allergy-storage";
+import type { ListStatus } from "./list-status";
+import { ListStatusChoice } from "./list-status-choice";
 import { useHealthInformationStorage } from "./use-health-information-storage";
 
 type AllergyEditor = "add" | { entry: Allergy; snapshot: string | null };
@@ -100,8 +102,8 @@ export function AllergiesCard({ patientId, allergies = [] }: Pick<Patient, "pati
     return result === "saved";
   }
 
-  function setUnknown(unknown: boolean) {
-    const next = { ...history, unknown };
+  function setStatus(status: ListStatus | undefined) {
+    const next: AllergyHistory = { unknown: status === "unknown", ...(status === "none" ? { none: true } : {}), entries: history.entries };
     if (persist(next) && editor && editor !== "add" && editor.snapshot === snapshot) {
       setEditor({ ...editor, snapshot: JSON.stringify(next) });
     }
@@ -116,7 +118,8 @@ export function AllergiesCard({ patientId, allergies = [] }: Pick<Patient, "pati
       ? [...history.entries, entry]
       : history.entries.map((item) => (item.id === id ? entry : item));
 
-    if (persist({ ...history, entries }, expectedSnapshot)) closeEditor();
+    // An allergy added means "None" no longer applies.
+    if (persist({ unknown: history.unknown, entries }, expectedSnapshot)) closeEditor();
   }
 
   function deleteAllergy(entry: Allergy) {
@@ -130,18 +133,12 @@ export function AllergiesCard({ patientId, allergies = [] }: Pick<Patient, "pati
       title="Allergies"
       footer={
         <div className="mt-3 space-y-3">
-          <fieldset className="min-w-0">
-            <legend className="text-sm font-semibold text-navy">Allergy history</legend>
-            <label className="flex min-h-11 items-center gap-2 text-sm text-navy">
-              <input
-                type="checkbox"
-                checked={history.unknown}
-                onChange={(event) => setUnknown(event.currentTarget.checked)}
-                className="size-4 shrink-0 accent-teal-800"
-              />
-              Not sure / Unknown
-            </label>
-          </fieldset>
+          <ListStatusChoice
+            label="Allergies"
+            status={history.none ? "none" : history.unknown ? "unknown" : undefined}
+            hasEntries={history.entries.length > 0}
+            onChange={setStatus}
+          />
           <button
             ref={addButton}
             type="button"
@@ -217,8 +214,10 @@ export function AllergiesCard({ patientId, allergies = [] }: Pick<Patient, "pati
             </li>
           ))}
         </ul>
+      ) : history.none ? (
+        <p className="mt-3 text-sm leading-relaxed text-slate-600">No known allergies</p>
       ) : history.unknown ? (
-        <p className="mt-3 text-sm leading-relaxed text-slate-600">Allergy history marked unknown.</p>
+        <p className="mt-3 text-sm leading-relaxed text-slate-600">Not sure / Unknown</p>
       ) : null}
     </HealthInformationCard>
   );

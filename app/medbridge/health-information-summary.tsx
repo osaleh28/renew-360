@@ -1,4 +1,5 @@
 import { useId, type ReactNode } from "react";
+import { listStatusText } from "../components/list-status.ts";
 import type { HealthSummaryData } from "./medbridge-data.ts";
 
 function SummarySection({ title, children }: { title: string; children: ReactNode }) {
@@ -27,7 +28,8 @@ function SummaryField({ label, value }: { label: string; value?: string | number
 }
 
 export function HealthInformationSummary({ data }: { data: HealthSummaryData }) {
-  const { overview, conditions, medications, allergies } = data.healthInformation;
+  const { overview, conditions, medications, allergies, conditionsStatus, medicationsStatus } = data.healthInformation;
+  const allergyStatus = allergies.none ? "none" : allergies.unknown ? "unknown" : undefined;
 
   return (
     <>
@@ -45,7 +47,7 @@ export function HealthInformationSummary({ data }: { data: HealthSummaryData }) 
           <ul className="list-disc space-y-1 ps-5">
             {conditions.map((condition, index) => <li key={index} className="summary-item wrap-anywhere">{condition}</li>)}
           </ul>
-        ) : <p>Not entered.</p>}
+        ) : <p>{listStatusText(conditionsStatus, "No medical conditions") ?? "Not entered"}.</p>}
       </SummarySection>
 
       <SummarySection title="Reported medications">
@@ -65,11 +67,11 @@ export function HealthInformationSummary({ data }: { data: HealthSummaryData }) 
               ))}
             </ul>
           </>
-        ) : <p>Not entered.</p>}
+        ) : <p>{listStatusText(medicationsStatus, "No medications") ?? "Not entered"}.</p>}
       </SummarySection>
 
       <SummarySection title="Reported allergies">
-        {allergies.unknown && <p>Allergy history marked unknown.</p>}
+        {allergies.unknown && allergies.entries.length > 0 && <p>Marked not sure / unknown.</p>}
         {allergies.entries.length > 0 ? (
           <ul className="divide-y divide-slate-200">
             {allergies.entries.map((allergy) => (
@@ -82,7 +84,7 @@ export function HealthInformationSummary({ data }: { data: HealthSummaryData }) 
               </li>
             ))}
           </ul>
-        ) : !allergies.unknown && <p>Not entered.</p>}
+        ) : <p>{listStatusText(allergyStatus, "No known allergies") ?? "Not entered"}.</p>}
       </SummarySection>
 
 

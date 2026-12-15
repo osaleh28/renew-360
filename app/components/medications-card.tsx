@@ -7,6 +7,8 @@ import {
   getMedications, medicationStorageKey, optionalMedicationFields as optionalFields,
   type Medication, type MedicationDetails,
 } from "./medication-storage";
+import { listStatusText } from "./list-status";
+import { ListStatusChoice, useListStatus } from "./list-status-choice";
 import { useHealthInformationStorage } from "./use-health-information-storage";
 import { removeMedicationVerification } from "../medsafe/medication-verification";
 
@@ -90,6 +92,7 @@ export function MedicationsCard({
 }: Pick<Patient, "patientId" | "medications">) {
   const { snapshot, save } = useHealthInformationStorage(medicationStorageKey(patientId));
   const entries = getMedications(snapshot, medications);
+  const { status, setStatus } = useListStatus("medications", patientId);
   const [editor, setEditor] = useState<MedicationEditor | null>(null);
   const [error, setError] = useState<string | null>(null);
   const addButton = useRef<HTMLButtonElement>(null);
@@ -115,7 +118,8 @@ export function MedicationsCard({
   function saveMedication(details: MedicationDetails) {
     if (editor === "add") {
       const id = crypto.getRandomValues(new Uint32Array(4)).join("-");
-      saveEntries([...entries, { ...details, id }], snapshot);
+      // A medication added means "None" no longer applies.
+      if (saveEntries([...entries, { ...details, id }], snapshot) === "saved" && status === "none") setStatus(undefined);
     } else if (editor) {
       const { id } = editor.medication;
       saveEntries(
@@ -142,6 +146,14 @@ export function MedicationsCard({
       title="Medications"
       footer={
         <div className="mt-3 space-y-3">
+          <ListStatusChoice
+            label="Medications"
+            status={status}
+            hasEntries={entries.length > 0}
+            onChange={(next) => {
+              if (setStatus(next) === "unavailable") setError("Changes could not be saved. Check that browser storage is available and try again.");
+            }}
+          />
           <button
             ref={addButton}
             type="button"
@@ -217,6 +229,8 @@ export function MedicationsCard({
             </li>
           ))}
         </ul>
+      ) : status ? (
+        <p className="mt-3 text-sm leading-relaxed text-slate-600">{listStatusText(status, "No medications")}</p>
       ) : null}
     </HealthInformationCard>
   );

@@ -2,7 +2,8 @@ export const severities = ["Mild", "Moderate", "Severe", "Unknown"] as const;
 type Severity = (typeof severities)[number];
 export type AllergyDetails = { allergen: string; reaction?: string; severity?: Severity };
 export type Allergy = AllergyDetails & { id: string };
-export type AllergyHistory = { unknown: boolean; entries: Allergy[] };
+/** unknown: "Not sure / Unknown" is checked. none: "None" is checked (no known allergies). */
+export type AllergyHistory = { unknown: boolean; none?: boolean; entries: Allergy[] };
 
 export function allergiesStorageKey(patientId: string) {
   return `renew360:allergies:${patientId}`;
@@ -29,7 +30,8 @@ export function readAllergyHistory(snapshot: string | null, initialAllergies: re
       const parsed: unknown = JSON.parse(snapshot);
       if (typeof parsed === "object" && parsed !== null && "unknown" in parsed && "entries" in parsed) {
         const { unknown, entries } = parsed;
-        if (typeof unknown === "boolean" && Array.isArray(entries) && entries.every(isAllergy)) return { unknown, entries };
+        const none = "none" in parsed && parsed.none === true;
+        if (typeof unknown === "boolean" && Array.isArray(entries) && entries.every(isAllergy)) return { unknown, ...(none ? { none } : {}), entries };
       }
     } catch {
       // Unreadable browser data falls back to the demo profile.
