@@ -9,10 +9,10 @@ import { StethyMascot } from "./stethy/stethy-mascot";
 import { openStethy } from "./stethy/stethy-store";
 
 const quickActions = [
-  { href: "/handoff-intelligence", title: "Upload documents", description: "Add discharge papers, visit notes, or lab reports." },
-  { href: "/discrepancies", title: "Review discrepancies", description: "See where your records disagree and track answers." },
-  { href: "/visit-prep", title: "Prepare for a visit", description: "Build a printable list of questions for your doctor." },
-  { href: "/medbridge", title: "Health Passport", description: "A summary to print or download and bring with you." },
+  { href: "/my-documents", title: "Upload documents", description: "Add discharge papers, visit notes, or lab reports." },
+  { href: "/my-discrepancies", title: "Review discrepancies", description: "See where your records disagree and track answers." },
+  { href: "/doctor-visit-prep", title: "Prepare for a visit", description: "Build a printable list of questions for your doctor." },
+  { href: "/health-passport", title: "Health Passport", description: "A summary to print or download and bring with you." },
 ];
 
 function Stat({ value, label, href }: { value: number; label: string; href: string }) {
@@ -41,16 +41,16 @@ export function HomeRecordsGlance({ patient }: { patient: Patient }) {
       <h2 id="home-records" className="text-xl font-bold text-navy">My records at a glance</h2>
       {usesSample && <p className="mt-1 text-sm text-slate-600">Includes fictional sample records.</p>}
       <div className="mt-4 grid gap-3 sm:grid-cols-3">
-        <Stat value={documents.length} label={documents.length === 1 ? "record" : "records"} href="/handoff-intelligence" />
-        <Stat value={outstanding.length} label="discrepancies to review" href="/discrepancies" />
-        <Stat value={highPriority.length} label="high priority" href="/discrepancies" />
+        <Stat value={documents.length} label={documents.length === 1 ? "record" : "records"} href="/my-documents" />
+        <Stat value={outstanding.length} label="discrepancies to review" href="/my-discrepancies" />
+        <Stat value={highPriority.length} label="high priority" href="/my-discrepancies" />
       </div>
       {highPriority.length > 0 && (
         <div className="mt-4">
           <h3 className="font-semibold text-navy">Ask about these first</h3>
           <ul className="mt-2 grid gap-1 text-sm">
             {highPriority.slice(0, 3).map(({ id, title }) => (
-              <li key={id}><Link href={`/discrepancies#${id}`} className={linkClass}>{title}</Link></li>
+              <li key={id}><Link href={`/my-discrepancies#${id}`} className={linkClass}>{title}</Link></li>
             ))}
           </ul>
         </div>

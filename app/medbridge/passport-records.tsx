@@ -70,7 +70,7 @@ export function PassportRecords({ patient, data }: { patient: Patient; data?: He
           <p className="text-sm text-slate-700">
             Each item shows whether it was <strong>confirmed with your care team</strong>, is <strong>unresolved</strong> because your
             records disagree{unresolved ? ` (${unresolved} item${unresolved === 1 ? "" : "s"})` : ""}, or simply came from your records.
-            Mark discrepancies resolved in <Link href="/discrepancies" className="font-semibold text-teal-800 underline">My Discrepancies</Link> after a professional confirms them.
+            Mark discrepancies resolved in <Link href="/my-discrepancies" className="font-semibold text-teal-800 underline">My Discrepancies</Link> after a professional confirms them.
           </p>
           <div className="grid gap-4 sm:grid-cols-2">
             {sections.map(({ title, entries }) => (
@@ -95,7 +95,7 @@ export function PassportRecords({ patient, data }: { patient: Patient; data?: He
       ) : (
         <div data-summary-screen-only className="space-y-3">
           <p className="text-sm text-slate-700">
-            <Link href="/handoff-intelligence" className="font-semibold text-teal-800 underline">Upload your documents</Link> to include what they say, with conflicts clearly marked.
+            <Link href="/my-documents" className="font-semibold text-teal-800 underline">Upload your documents</Link> to include what they say, with conflicts clearly marked.
           </p>
         </div>
       )}

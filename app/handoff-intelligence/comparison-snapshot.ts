@@ -6,8 +6,8 @@ import type { UnifiedMedicalEvidence } from "../../src/lib/unify-medical-informa
 import { readMedicationIssues, type MedicationIssuesSnapshot } from "../medsafe/medication-issues.ts";
 import { getComparisonCitations, type DocumentComparisonResult } from "./document-comparison-data.ts";
 
-export const compareRecordsHref = "/handoff-intelligence#document-comparison";
-export const discrepanciesHref = "/discrepancies";
+export const compareRecordsHref = "/my-documents#document-comparison";
+export const discrepanciesHref = "/my-discrepancies";
 
 type Identity = Pick<MedicationIssuesSnapshot, "patientId" | "comparisonId" | "completedAt">;
 type Value = Pick<ExtractedMedicalItem, "text" | "pageNumber" | "medicationStatus" | "conditionStatus">;

@@ -26,7 +26,7 @@ export function MyHealthView({ patient }: { patient: Patient }) {
         <p>
           Your {analysis.records.length} records in date order, and what changed between them. You can correct a date if it was read wrong.
           Your medications, conditions, allergies, and lab results are in your{" "}
-          <Link href="/medbridge" className={linkClass}>Health Passport</Link>.
+          <Link href="/health-passport" className={linkClass}>Health Passport</Link>.
         </p>
       </PageHeading>
 

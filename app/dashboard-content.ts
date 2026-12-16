@@ -9,16 +9,16 @@ export const navigationGroups = [
   {
     label: "My Records",
     items: [
-      { view: "handoff-intelligence", href: "/handoff-intelligence", title: "My Documents" },
-      { view: "discrepancies", href: "/discrepancies", title: "My Discrepancies" },
+      { view: "handoff-intelligence", href: "/my-documents", title: "My Documents" },
+      { view: "discrepancies", href: "/my-discrepancies", title: "My Discrepancies" },
       { view: "my-health", href: "/my-health", title: "My Health" },
     ],
   },
   {
     label: "Prepare",
     items: [
-      { view: "visit-prep", href: "/visit-prep", title: "Doctor Visit Prep" },
-      { view: "medbridge", href: "/medbridge", title: "Health Passport" },
+      { view: "visit-prep", href: "/doctor-visit-prep", title: "Doctor Visit Prep" },
+      { view: "medbridge", href: "/health-passport", title: "Health Passport" },
     ],
   },
 ] as const;

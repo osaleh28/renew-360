@@ -42,7 +42,7 @@ export default function MedSafePage() {
           <section aria-labelledby="medsafe-issues-heading" className="rounded-2xl border border-slate-200 border-t-4 border-t-teal-600 bg-surface p-5 shadow-sm sm:p-8">
             <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
               <h2 id="medsafe-issues-heading" className="text-xl font-bold text-navy sm:text-2xl">Medication Issues from Medical Records</h2>
-              <Link href="/handoff-intelligence#document-comparison" className="inline-flex min-h-11 items-center rounded-sm text-sm font-semibold text-teal-800 hover:underline">
+              <Link href="/my-documents#document-comparison" className="inline-flex min-h-11 items-center rounded-sm text-sm font-semibold text-teal-800 hover:underline">
                 Open Compare My Records
               </Link>
             </div>

@@ -100,7 +100,7 @@ test("the Passport shows records, My Health Information and printing, with no ch
 });
 
 test("the old Passport route redirects once to the primary health summary", () => {
-  assert.throws(ContinuityPassportPage, { digest: "NEXT_REDIRECT;replace;/medbridge;308;" });
+  assert.throws(ContinuityPassportPage, { digest: "NEXT_REDIRECT;replace;/health-passport;308;" });
 });
 
 test("My Health Information carries over what was entered on Home, and ignores saved supply and old comparisons, without writes or requests", (t) => {

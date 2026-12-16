@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { DashboardShell } from "@/app/components/dashboard-shell";
 import { demoPatients } from "@/src/data/demo-patients";
 import { RecordLibraryPanel } from "../records/record-library-panel";
-import { MedicalDocumentUpload } from "./medical-document-upload";
+import { MedicalDocumentUpload } from "../handoff-intelligence/medical-document-upload";
 
 export const metadata: Metadata = {
   title: "My Documents",

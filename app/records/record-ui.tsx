@@ -31,7 +31,7 @@ export function RecordsEmptyState({ what }: { what: string }) {
         Upload your medical documents to see {what}.
       </p>
       <div className="mt-4">
-        <Link href="/handoff-intelligence" className={buttonClass}>Upload documents</Link>
+        <Link href="/my-documents" className={buttonClass}>Upload documents</Link>
       </div>
     </section>
   );

@@ -61,7 +61,7 @@ test("Home leads with the RENEW 360 identity, then my information, then quick ac
   assert.doesNotMatch(main, /sample records/i);
   const actions = main.match(/id="home-actions"[\s\S]*?<\/ul>/)?.[0];
   assert.ok(actions);
-  assert.deepEqual(hrefs(actions), ["/handoff-intelligence", "/discrepancies", "/visit-prep", "/medbridge"]);
+  assert.deepEqual(hrefs(actions), ["/my-documents", "/my-discrepancies", "/doctor-visit-prep", "/health-passport"]);
   assert.match(actions, /Ask Ren/);
   assert.ok(main.indexOf('id="health-information-heading"') < main.indexOf('id="home-actions"'));
   assert.doesNotMatch(main, /home-medications/, "the records medication list lives in the Health Passport");
@@ -69,7 +69,7 @@ test("Home leads with the RENEW 360 identity, then my information, then quick ac
 });
 
 test("both navigation layouts group every page under the same destinations", () => {
-  const groups = ["/", "/handoff-intelligence", "/discrepancies", "/my-health", "/visit-prep", "/medbridge"];
+  const groups = ["/", "/my-documents", "/my-discrepancies", "/my-health", "/doctor-visit-prep", "/health-passport"];
   const views = ["dashboard", "handoff-intelligence", "medbridge", "discrepancies", "medsafe", "patient-profile"];
   for (const view of views) {
     const page = renderToStaticMarkup(createElement(DashboardShell, { view }));

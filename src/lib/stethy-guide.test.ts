@@ -19,16 +19,16 @@ test("Ren greets the person and explains the page they are on", () => {
 test("Ren helps people find their way, with a link and a sidebar highlight", () => {
   const upload = askStethy("How do I upload my papers?", analysis);
   assert.match(upload.lines.join(" "), /Read all and add to my records/);
-  assert.deepEqual(upload.links, [{ label: "Take me to My Documents", href: "/handoff-intelligence" }]);
-  assert.equal(upload.highlight, "/handoff-intelligence");
+  assert.deepEqual(upload.links, [{ label: "Take me to My Documents", href: "/my-documents" }]);
+  assert.equal(upload.highlight, "/my-documents");
 
   const resolve = askStethy("How do I mark a discrepancy resolved?", analysis);
   assert.match(resolve.lines.join(" "), /short note/);
-  assert.equal(resolve.highlight, "/discrepancies");
+  assert.equal(resolve.highlight, "/my-discrepancies");
 
-  assert.equal(askStethy("Take me to my discrepancies", analysis).links[0].href, "/discrepancies");
-  assert.equal(askStethy("Where can I print something for my doctor?", analysis).highlight, "/medbridge");
-  assert.equal(askStethy("How do I remove a record?", analysis).highlight, "/handoff-intelligence");
+  assert.equal(askStethy("Take me to my discrepancies", analysis).links[0].href, "/my-discrepancies");
+  assert.equal(askStethy("Where can I print something for my doctor?", analysis).highlight, "/health-passport");
+  assert.equal(askStethy("How do I remove a record?", analysis).highlight, "/my-documents");
   assert.match(askStethy("How do I log out?", analysis).lines[0], /Log out/);
   for (const page of stethyPages) assert.ok(page.tip && page.what, page.title);
 });
@@ -51,7 +51,7 @@ test("Ren does not diagnose or recommend treatment, and points to 911 in an emer
     assert.equal(answer.safety, "medical-advice", question);
     assert.equal(answer.lines[0], "RENEW 360 does not help diagnose or treat conditions. Please ask your healthcare provider.");
     assert.match(answer.lines.join(" "), /call 911/);
-    assert.equal(answer.links[0].href, "/visit-prep");
+    assert.equal(answer.links[0].href, "/doctor-visit-prep");
   }
   for (const question of ["I'm having chest pain", "my friend overdosed", "I can't breathe"]) {
     const answer = askStethy(question, analysis);
@@ -71,5 +71,5 @@ test("asking to compare documents points to My Discrepancies, not the removed tw
   const answer = askStethy("How do I compare two documents?", analysis, "dashboard");
   assert.match(answer.lines.join(" "), /My Discrepancies/);
   assert.doesNotMatch(answer.lines.join(" "), /Document Comparison|Compare Documents/);
-  assert.equal(answer.links?.[0]?.href, "/discrepancies");
+  assert.equal(answer.links?.[0]?.href, "/my-discrepancies");
 });

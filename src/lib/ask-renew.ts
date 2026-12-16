@@ -81,7 +81,7 @@ export function askRenew(question: string, analysis: RecordAnalysis | undefined)
   const text = words(question);
   if (!analysis) {
     return answer(["You have no records in RENEW yet. Upload documents in My Documents and ask again."], [],
-      [{ label: "Go to My Documents", href: "/handoff-intelligence" }], "RENEW answers only from records you add.");
+      [{ label: "Go to My Documents", href: "/my-documents" }], "RENEW answers only from records you add.");
   }
   const { profile, discrepancies, labTrends } = analysis;
   const openDiscrepancy = (match: (title: string) => boolean) => discrepancies.filter(({ title }) => match(title));
@@ -100,7 +100,7 @@ export function askRenew(question: string, analysis: RecordAnalysis | undefined)
       ...related.map((discrepancy) => `Note: ${discrepancy.title}. ${discrepancy.explanation}`),
     ];
     return answer(lines, [medication.last, ...related.flatMap(({ sources }) => sources)],
-      related.length ? [{ label: "Review in My Discrepancies", href: "/discrepancies" }] : [],
+      related.length ? [{ label: "Review in My Discrepancies", href: "/my-discrepancies" }] : [],
       related.length ? "Your records disagree about this medication. Only your prescriber or pharmacist can tell you which is correct." : standardUncertainty);
   }
 
@@ -111,7 +111,7 @@ export function askRenew(question: string, analysis: RecordAnalysis | undefined)
       : [profile.noKnownAllergies ? `Your records say "No Known Allergies" (${cite(profile.noKnownAllergies)}).` : "I did not find any allergy information in your records."];
     lines.push(...conflicts.map((conflict) => `Conflict: ${conflict.explanation}`));
     return answer(lines, [...profile.allergies.map(({ last }) => last), ...(profile.noKnownAllergies ? [profile.noKnownAllergies] : [])],
-      conflicts.length ? [{ label: "Review in My Discrepancies", href: "/discrepancies" }] : [],
+      conflicts.length ? [{ label: "Review in My Discrepancies", href: "/my-discrepancies" }] : [],
       conflicts.length ? "Your records disagree about allergies. Tell every new provider and pharmacist about any allergy you know you have." : standardUncertainty);
   }
 
@@ -122,7 +122,7 @@ export function askRenew(question: string, analysis: RecordAnalysis | undefined)
       ? [`Your most recent medication list has ${current.length}:`, ...current.map(({ label, detail }) => `• ${label} ${detail ?? ""}`.trimEnd())]
       : ["I did not find a medication list in your records."];
     if (earlier.length) lines.push(`Listed earlier but not in your most recent list: ${earlier.map(({ label }) => label).join(", ")}. Ask whether you should still take ${earlier.length === 1 ? "it" : "them"}.`);
-    return answer(lines, profile.medications.map(({ last }) => last), [{ label: "See Health Passport", href: "/medbridge" }]);
+    return answer(lines, profile.medications.map(({ last }) => last), [{ label: "See Health Passport", href: "/health-passport" }]);
   }
 
   const condition = profile.conditions.find((entry) => text.includes(entry.label.toLowerCase()) ||
@@ -133,7 +133,7 @@ export function askRenew(question: string, analysis: RecordAnalysis | undefined)
     return answer(list.map((entry) => entry.status === "in-latest"
       ? `${entry.label} — in your most recent records (${cite(entry.last)}).`
       : `${entry.label} — documented in ${cite(entry.last)}, but not listed in your most recent record. That does not mean it has resolved.`),
-    list.map(({ last }) => last), [{ label: "See Health Passport", href: "/medbridge" }]);
+    list.map(({ last }) => last), [{ label: "See Health Passport", href: "/health-passport" }]);
   }
 
   const labNames: Record<string, { pattern: RegExp; label: string }> = {
@@ -150,12 +150,12 @@ export function askRenew(question: string, analysis: RecordAnalysis | undefined)
   const lab = labTrends.find((trend) => labNames[trend.lab]?.pattern.test(text));
   const askedLab = Object.values(labNames).find(({ pattern }) => pattern.test(text));
   if (!lab && askedLab && /\b(?:my|latest|last|recent)\b/.test(text)) {
-    return answer([`I did not find a ${askedLab.label} result in your records.`], [], [{ label: "Upload more records", href: "/handoff-intelligence" }],
+    return answer([`I did not find a ${askedLab.label} result in your records.`], [], [{ label: "Upload more records", href: "/my-documents" }],
       "Missing means not found in these documents. It may be in records you have not uploaded.");
   }
   if (lab || /\b(?:lab|labs|results?|tests?|blood work|vitals?)\b/.test(text)) {
     const list = lab ? [lab] : labTrends;
-    if (!list.length) return answer(["I did not find lab results or vital signs in your records."], [], [{ label: "Upload more records", href: "/handoff-intelligence" }]);
+    if (!list.length) return answer(["I did not find lab results or vital signs in your records."], [], [{ label: "Upload more records", href: "/my-documents" }]);
     const lines = list.map((trend) => {
       const latest = trend.results.at(-1)!;
       const flag = latest.status === "high" || latest.status === "low" ? ` (${latest.status}${trend.typicalRange ? `; typical ${trend.typicalRange}` : ""})` : "";
@@ -164,7 +164,7 @@ export function askRenew(question: string, analysis: RecordAnalysis | undefined)
     });
     return answer(lines, list.flatMap(({ results }) => results.slice(-2).map((result) => ({
       documentId: result.documentId, documentName: result.documentName, date: result.date, pageNumber: result.pageNumber, sourceText: result.sourceText,
-    }))), [{ label: "See lab results in Health Passport", href: "/medbridge" }],
+    }))), [{ label: "See lab results in Health Passport", href: "/health-passport" }],
     "I can show your results, but I cannot tell you what they mean for your health. Ask your care team.");
   }
 
@@ -180,7 +180,7 @@ export function askRenew(question: string, analysis: RecordAnalysis | undefined)
     if (conflict) lines.push(`Your records disagree: ${conflict.explanation}`);
     if (!lines.length) lines.push("I did not find any appointments or follow-up instructions in your records.");
     if (!appointments.some(({ text: detail }) => /\d/.test(detail))) lines.push("I did not find a booked appointment with a date.");
-    return answer(lines, followUps.map(({ source }) => source), [{ label: "Open Doctor Visit Prep", href: "/visit-prep" }]);
+    return answer(lines, followUps.map(({ source }) => source), [{ label: "Open Doctor Visit Prep", href: "/doctor-visit-prep" }]);
   }
 
   if (/\b(?:changed?|changes|different|differ|disagree|discrepanc\w*|conflict\w*|wrong|mistake)\b/.test(text)) {
@@ -188,14 +188,14 @@ export function askRenew(question: string, analysis: RecordAnalysis | undefined)
     const top = discrepancies.slice(0, 5);
     return answer([`I found ${discrepancies.length} places where your records disagree or change. The most important:`,
       ...top.map(({ title, priority }) => `• ${title}${priority === "high" ? " (high priority)" : ""}`)],
-    top.flatMap(({ sources }) => sources), [{ label: "Review all in My Discrepancies", href: "/discrepancies" }]);
+    top.flatMap(({ sources }) => sources), [{ label: "Review all in My Discrepancies", href: "/my-discrepancies" }]);
   }
 
   if (/\b(?:ask|questions?|doctor|provider|prepare)\b/.test(text)) {
     const top = discrepancies.filter(({ priority }) => priority !== "routine").slice(0, 4);
     return answer(top.length ? ["Questions based on your records:", ...top.map(({ questions }) => `• ${questions[0]}`)]
       : ["Your records do not raise specific questions. You can still add your own in Doctor Visit Prep."],
-    top.flatMap(({ sources }) => sources), [{ label: "Open Doctor Visit Prep", href: "/visit-prep" }]);
+    top.flatMap(({ sources }) => sources), [{ label: "Open Doctor Visit Prep", href: "/doctor-visit-prep" }]);
   }
 
   const detailCategory = (Object.keys(recordDetailLabels) as RecordDetailCategory[]).find((category) => ({

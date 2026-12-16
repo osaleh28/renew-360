@@ -1,17 +1,17 @@
 import type { Metadata } from "next";
 import { DashboardShell } from "@/app/components/dashboard-shell";
 import { demoPatients } from "@/src/data/demo-patients";
-import { DiscrepanciesView } from "./discrepancies-view";
+import { VisitPrepView } from "../visit-prep/visit-prep-view";
 
 export const metadata: Metadata = {
-  title: "My Discrepancies",
+  title: "Doctor Visit Prep",
 };
 
 export default function Page() {
   const [patient] = demoPatients;
   return (
-    <DashboardShell view="discrepancies">
-      <DiscrepanciesView patient={patient} />
+    <DashboardShell view="visit-prep">
+      <VisitPrepView patient={patient} />
     </DashboardShell>
   );
 }
