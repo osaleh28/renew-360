@@ -3,16 +3,17 @@
 import { useState } from "react";
 import { discrepancyCategoryLabels, discrepancyTypeLabels, type DiscrepancyCategory, type DiscrepancyType } from "@/src/lib/record-analysis";
 import type { Patient } from "@/src/types/patient";
-import { ReconciliationSummary } from "../handoff-intelligence/reconciliation-panel";
 import { discrepancyStatusLabels, getDiscrepancyStatus, isResolvedDiscrepancy, type DiscrepancyStatus } from "../records/record-library";
 import { DiscrepancyCard, PageHeading, RecordsEmptyState } from "../records/record-ui";
-import { useDiscrepancyReviews, useRecordAnalysis } from "../records/use-record-library";
+import { useDiscrepancyReviews, useRecordAnalysis, useRecordLibrary } from "../records/use-record-library";
+import { IntegrityReport } from "./integrity-report";
 
 type Filter<T extends string> = T | "all";
 const selectClass = "min-h-11 w-full rounded-lg border border-slate-300 bg-surface px-3 text-base text-navy";
 
 export function DiscrepanciesView({ patient }: { patient: Patient }) {
   const analysis = useRecordAnalysis(patient.patientId);
+  const { library } = useRecordLibrary(patient.patientId);
   const { reviews, saveReview } = useDiscrepancyReviews(patient.patientId);
   const [category, setCategory] = useState<Filter<DiscrepancyCategory>>("all");
   const [status, setStatus] = useState<Filter<DiscrepancyStatus>>("open");
@@ -46,8 +47,9 @@ export function DiscrepanciesView({ patient }: { patient: Patient }) {
         </p>
       </PageHeading>
 
-      <ReconciliationSummary total={all.length} resolved={resolved} open={all.length - resolved}
-        high={all.filter(({ priority, id }) => priority === "high" && !isResolvedDiscrepancy(statusOf(id))).length} />
+      <IntegrityReport analysis={analysis} resolved={resolved}
+        open={all.filter(({ id }) => !isResolvedDiscrepancy(statusOf(id)))}
+        usesSample={library?.documents.some(({ source }) => source === "sample") ?? false} />
 
       <section aria-label="Filter discrepancies" className="grid gap-3 rounded-2xl border border-slate-200 bg-surface p-4 sm:grid-cols-3">
         <label className="grid gap-1 text-sm font-semibold text-navy">
