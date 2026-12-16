@@ -145,6 +145,54 @@ export function DiscrepancyStatusControl({ review, onSave }: {
   );
 }
 
+/** Splits a record line into a name and the value to show large: "Lisinopril 20 mg once daily" gives Lisinopril, 20 mg, once daily. */
+export function splitSourceLine(sourceText: string) {
+  const text = sourceText.trim().replace(/^[-•*]\s*/, "");
+  const dose = /(\d+(?:\.\d+)?\s*(?:mcg|mg|g|ml|units?|%)(?:\s*\/\s*\d+(?:\.\d+)?\s*(?:mcg|mg|ml))?)(?![\w])/i.exec(text);
+  if (dose && dose.index > 0) {
+    return { name: text.slice(0, dose.index).replace(/[\s:,(-]+$/, ""), value: dose[1], rest: text.slice(dose.index + dose[0].length).replace(/^[\s,)]+/, "") };
+  }
+  const colon = text.indexOf(":");
+  if (colon > 0 && colon < 40 && text.length - colon < 60) return { name: text.slice(0, colon), value: text.slice(colon + 1).trim(), rest: "" };
+  return text.length <= 40 ? { name: "", value: text, rest: "" } : { name: "", value: "", rest: text };
+}
+
+const labFlags: Record<string, string> = { "(H)": "High", "(L)": "Low" };
+
+function SourceBox({ source }: { source: RecordSource }) {
+  const { name, value, rest: raw } = splitSourceLine(source.sourceText);
+  const rest = labFlags[raw.toUpperCase()] ?? raw;
+  const mine = source.documentId === yourListDocumentId;
+  return (
+    <div className="min-w-0 rounded-xl border border-slate-200 bg-surface p-4">
+      <p className="text-sm text-slate-600">{source.documentName}</p>
+      {name && <p className="mt-1 wrap-anywhere text-navy">{name}</p>}
+      {value && <p className="mt-1 font-display text-2xl font-bold wrap-anywhere text-navy">{value}</p>}
+      {rest && <p className={`mt-1 wrap-anywhere ${value ? "text-sm text-slate-700" : "text-navy"}`}>{rest}</p>}
+      <p className="mt-3 text-sm text-slate-600">
+        {mine ? "What you entered on Home" : formatRecordDate(source.date)}{source.pageNumber ? ` · Page ${source.pageNumber}` : ""}
+      </p>
+    </div>
+  );
+}
+
+function CopyQuestions({ questions }: { questions: readonly string[] }) {
+  const [copied, setCopied] = useState(false);
+  return (
+    <button type="button" onClick={() => {
+      void navigator.clipboard?.writeText(questions.join("\n")).then(() => {
+        setCopied(true);
+        setTimeout(() => setCopied(false), 2000);
+      }, () => setCopied(false));
+    }} className="mt-3 flex min-h-11 w-full items-center justify-center gap-2 rounded-full border border-slate-300 bg-surface text-sm font-semibold text-navy hover:border-teal-700">
+      <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="size-4">
+        <rect x="9" y="9" width="12" height="12" rx="2" /><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1" />
+      </svg>
+      <span role="status">{copied ? "Copied" : questions.length === 1 ? "Copy question" : "Copy questions"}</span>
+    </button>
+  );
+}
+
 export function DiscrepancyCard({ discrepancy, review, onSave, typeLabel, categoryLabel }: {
   discrepancy: Discrepancy;
   review?: DiscrepancyReview;
@@ -152,35 +200,37 @@ export function DiscrepancyCard({ discrepancy, review, onSave, typeLabel, catego
   typeLabel: string;
   categoryLabel: string;
 }) {
+  const resolved = review?.status === "resolved-confirmed";
   return (
-    <li id={discrepancy.id} className="min-w-0 scroll-mt-4 rounded-2xl border border-slate-200 bg-surface p-4 shadow-sm target:border-teal-700 sm:p-5">
-      <div className="flex flex-wrap items-start justify-between gap-2">
-        <div className="min-w-0">
-          <p className="text-xs font-semibold tracking-wide text-teal-900 uppercase">{categoryLabel} · {typeLabel}</p>
-          <h3 className="mt-1 text-lg font-semibold text-navy">{discrepancy.title}</h3>
-        </div>
-        <div className="flex items-center gap-2">
-          <DiscrepancyStatusText status={review?.status ?? "open"} />
-          <PriorityBadge priority={discrepancy.priority} />
-        </div>
+    <li id={discrepancy.id} className="min-w-0 scroll-mt-4 rounded-2xl border border-slate-200 bg-surface p-4 shadow-sm target:border-teal-700 sm:p-6">
+      <div className="flex flex-wrap items-center gap-2">
+        <span className={`rounded-full px-2.5 py-0.5 text-sm font-medium ${resolved ? "bg-teal-50 text-teal-900" : "bg-orange-50 text-orange-800"}`}>
+          {resolved ? "Clarified" : "Needs clarification"}
+        </span>
+        <PriorityBadge priority={discrepancy.priority} />
+        <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-sm text-slate-700">{categoryLabel} · {typeLabel}</span>
       </div>
-      <p className="mt-2 text-sm leading-relaxed text-slate-700">{discrepancy.explanation}</p>
-      <div className="mt-3 grid gap-3 md:grid-cols-2">
-        <div className="rounded-lg bg-canvas p-3 text-sm">
-          <p className="font-semibold text-navy">Why it may matter</p>
-          <p className="mt-1 text-slate-700">{discrepancy.whyItMatters}</p>
-        </div>
-        <div className="rounded-lg bg-canvas p-3 text-sm">
-          <p className="font-semibold text-navy">Questions to ask a healthcare professional</p>
-          <ul className="mt-1 list-disc space-y-1 pl-5 text-slate-700">
-            {discrepancy.questions.map((question) => <li key={question}>{question}</li>)}
-          </ul>
-        </div>
+      <h3 className="mt-3 text-lg font-bold text-navy">{discrepancy.title}</h3>
+
+      <div className="mt-3 grid gap-3 sm:grid-cols-2">
+        {discrepancy.sources.map((source, index) => <SourceBox key={index} source={source} />)}
       </div>
-      <details className="mt-3">
-        <summary className="w-fit cursor-pointer py-2 text-sm font-semibold text-teal-800">Original source{discrepancy.sources.length === 1 ? "" : "s"}</summary>
-        <SourceExcerpts sources={discrepancy.sources} />
-      </details>
+
+      <h4 className="mt-5 font-bold text-navy">What does this mean?</h4>
+      <p className="mt-1 leading-relaxed text-slate-800">{discrepancy.explanation}</p>
+      <p className="mt-2 leading-relaxed text-slate-700">{discrepancy.whyItMatters}</p>
+
+      <div className="mt-4 rounded-xl bg-canvas p-4">
+        <h4 className="font-bold text-navy">{discrepancy.questions.length === 1 ? "Question" : "Questions"} to ask your healthcare provider</h4>
+        <ul className={`mt-1 space-y-1 leading-relaxed text-navy ${discrepancy.questions.length > 1 ? "list-disc pl-5" : ""}`}>
+          {discrepancy.questions.map((question) => <li key={question}>{question}</li>)}
+        </ul>
+        <CopyQuestions questions={discrepancy.questions} />
+      </div>
+      <p className="mt-3 text-sm text-slate-600">
+        {discrepancy.category === "medications" ? "Do not change a medicine or its dose based only on these findings." : "Confirm with a healthcare professional before acting on these findings."}
+      </p>
+
       <DiscrepancyStatusControl review={review} onSave={onSave} />
     </li>
   );
