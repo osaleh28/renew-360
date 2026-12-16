@@ -17,13 +17,24 @@ export type TimelineDocument = {
   date?: string;
 };
 
+/** What still has to happen: a professional should verify it, or nobody knows whether a follow-up happened. */
+export type TimelineEventStatus = "needs-verification" | "completion-unknown";
+
 export type TimelineEvent = {
-  kind: "first-listed" | "changed" | "not-listed" | "lab" | "allergy-conflict";
-  category: "medications" | "conditions" | "allergies" | "labs";
+  kind: "first-listed" | "changed" | "not-listed" | "lab" | "allergy-conflict" | "follow-up";
+  category: "medications" | "conditions" | "allergies" | "labs" | "follow-up";
+  /** A short heading, such as "Lisinopril dose changed". */
+  title: string;
+  /** What was documented. */
   text: string;
+  /** Why it matters, in plain words. */
+  why: string;
+  status?: TimelineEventStatus;
   attention: boolean;
   sourceText?: string;
 };
+
+const shortDate = new Intl.DateTimeFormat("en-US", { dateStyle: "medium", timeZone: "UTC" });
 
 export type TimelineEntry = {
   documentId: string;
@@ -99,6 +110,7 @@ export function buildHealthTimeline(documents: readonly TimelineDocument[]): Tim
   const medications = new Map<string, KnownMedication>();
   const conditions = new Map<string, { label: string; documentName: string }>();
   const allergens = new Map<string, { label: string; documentName: string }>();
+  const previousLabs = new Map<string, { value: string; date?: string }>();
   const entries: TimelineEntry[] = [];
 
   for (const { document, date, read } of dated) {
@@ -115,20 +127,26 @@ export function buildHealthTimeline(documents: readonly TimelineDocument[]): Tim
       const known = medications.get(key);
       const label = capitalize(medication.name);
       if (!known) {
-        events.push({ kind: "first-listed", category: "medications", text: `${label} ${regimen(medication)} first listed`.replace(/\s+/g, " "), attention: false, sourceText: medication.item.sourceText });
+        events.push({ kind: "first-listed", category: "medications", title: `${label} first listed`,
+          text: `${label} ${regimen(medication)} first listed`.replace(/\s+/g, " "), attention: false, sourceText: medication.item.sourceText,
+          why: "A medicine in your records for the first time. Make sure every care team knows you take it." });
       } else if ((medication.strength && known.strength && medication.strength !== known.strength) ||
         (medication.frequency && known.frequency && medication.frequency !== known.frequency)) {
         events.push({
-          kind: "changed", category: "medications", attention: true, sourceText: medication.item.sourceText,
+          kind: "changed", category: "medications", attention: true, status: "needs-verification", sourceText: medication.item.sourceText,
+          title: `${label} dose changed`,
           text: `${label} changed from ${regimen(known)} to ${regimen(medication)} (previously in ${known.documentName})`,
+          why: "No reason for the change was found in this record. Ask your clinician which dose is intended.",
         });
       }
     }
     if (currentMedications.size) {
       for (const [key, known] of medications) {
         if (currentMedications.has(key)) continue;
-        events.push({ kind: "not-listed", category: "medications", attention: true,
-          text: `${capitalize(known.name)} not listed (last listed in ${known.documentName}). Not listed does not mean stopped.` });
+        events.push({ kind: "not-listed", category: "medications", attention: true, status: "needs-verification",
+          title: `${capitalize(known.name)} not listed`,
+          text: `${capitalize(known.name)} not listed (last listed in ${known.documentName}). Not listed does not mean stopped.`,
+          why: `Its absence from this record does not mean it was stopped. Ask whether you should still take ${capitalize(known.name)}.` });
         medications.delete(key);
       }
     }
@@ -144,14 +162,18 @@ export function buildHealthTimeline(documents: readonly TimelineDocument[]): Tim
     }
     for (const [key, condition] of currentConditions) {
       if (!conditions.has(key)) {
-        events.push({ kind: "first-listed", category: "conditions", text: `${condition.label} first documented`, attention: false, sourceText: condition.item.sourceText });
+        events.push({ kind: "first-listed", category: "conditions", title: `${condition.label} documented`,
+          text: `${condition.label} first documented`, attention: false, sourceText: condition.item.sourceText,
+          why: "A diagnosis in your records. It may need its own treatment plan and follow-up." });
       }
     }
     if (currentConditions.size) {
       for (const [key, known] of conditions) {
         if (currentConditions.has(key)) continue;
-        events.push({ kind: "not-listed", category: "conditions", attention: true,
-          text: `${known.label} not listed (documented in ${known.documentName}). Not listed does not mean resolved.` });
+        events.push({ kind: "not-listed", category: "conditions", attention: true, status: "needs-verification",
+          title: `${known.label} not documented`,
+          text: `${known.label} not listed (documented in ${known.documentName}). Not listed does not mean resolved.`,
+          why: `The absence of ${known.label.toLowerCase()} from this record does not mean the diagnosis has resolved.` });
         conditions.delete(key);
       }
     }
@@ -161,24 +183,40 @@ export function buildHealthTimeline(documents: readonly TimelineDocument[]): Tim
     const noKnown = allergyItems.find(({ allergyStatement }) => allergyStatement);
     if (noKnown && allergens.size) {
       for (const known of allergens.values()) {
-        events.push({ kind: "allergy-conflict", category: "allergies", attention: true, sourceText: noKnown.sourceText,
-          text: `Records ${noKnown.text}, but a ${capitalize(known.label)} allergy was documented in ${known.documentName}` });
+        events.push({ kind: "allergy-conflict", category: "allergies", attention: true, status: "needs-verification", sourceText: noKnown.sourceText,
+          title: "Allergy records conflict",
+          text: `Records ${noKnown.text}, but a ${capitalize(known.label)} allergy was documented in ${known.documentName}`,
+          why: "If an allergy is missing from a record, a care team could prescribe a medicine that causes a reaction." });
       }
     }
     for (const item of allergyItems) {
       if (item.allergyStatement) continue;
       const name = allergenName(item.text);
       if (!allergens.has(name)) {
-        events.push({ kind: "first-listed", category: "allergies", text: `${capitalize(item.text)} allergy documented`, attention: false, sourceText: item.sourceText });
+        events.push({ kind: "first-listed", category: "allergies", title: `${capitalize(name)} allergy documented`,
+          text: `${capitalize(item.text)} allergy documented`, attention: false, sourceText: item.sourceText,
+          why: "Every care team should know about this allergy before prescribing." });
       }
       allergens.set(name, { label: name, documentName: document.name });
     }
 
     const labs: LabResult[] = extractLabResults(document.id, document.sections);
     for (const lab of labs) {
+      const previous = previousLabs.get(lab.lab);
+      previousLabs.set(lab.lab, { value: lab.value, date });
       if (!isOutOfRange(lab)) continue;
-      events.push({ kind: "lab", category: "labs", attention: true, sourceText: lab.sourceText,
-        text: `${lab.label} ${lab.value} (${lab.status === "flagged" ? "flagged" : lab.status}${lab.typicalRange ? `; typical ${lab.typicalRange}` : ""})` });
+      events.push({ kind: "lab", category: "labs", attention: true, status: "needs-verification", sourceText: lab.sourceText,
+        title: `${lab.label}: ${lab.value}`,
+        text: `${lab.label} ${lab.value} (${lab.status === "flagged" ? "flagged" : lab.status}${lab.typicalRange ? `; typical ${lab.typicalRange}` : ""})`,
+        why: `${previous ? `Previous ${lab.label} was ${previous.value}${previous.date ? ` on ${shortDate.format(new Date(previous.date + "T00:00:00Z"))}` : ""}. ` : ""}` +
+          "This result is outside the typical range. Ask what it means and when it should be checked again." });
+    }
+
+    for (const item of items) {
+      if (item.category !== "follow-up") continue;
+      events.push({ kind: "follow-up", category: "follow-up", attention: false, status: "completion-unknown", sourceText: item.sourceText,
+        title: "Follow-up recommended", text: item.text,
+        why: "Your records do not show whether this happened. Check that it was scheduled, or ask for it at your next visit." });
     }
 
     entries.push({

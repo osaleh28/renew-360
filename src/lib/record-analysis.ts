@@ -429,8 +429,9 @@ export function analyzeRecords(inputs: readonly RecordInput[]) {
 
   const careRules = evaluateCareRules(records);
   // The timeline reads document dates itself; pass only the dates the patient entered.
+  // Named by each record's title, as the rest of RENEW names them, not by its file name.
   const timeline: TimelineEntry[] = buildHealthTimeline(records.map((record) => ({
-    ...record, date: inputs.find(({ id }) => id === record.id)?.date,
+    ...record, name: record.title, date: inputs.find(({ id }) => id === record.id)?.date,
   })));
 
   return {
