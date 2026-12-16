@@ -24,7 +24,7 @@ export function MyHealthView({ patient }: { patient: Patient }) {
     <div className="space-y-6">
       <PageHeading title="My Health Timeline">
         <p>
-          Your {analysis.records.length} records in date order, and what changed between them. You can correct a date if it was read wrong.
+          Your {analysis.records.length} records in date order, newest first, and what changed between them. If RENEW cannot find a record&rsquo;s date, you can add it.
           Your medications, conditions, allergies, and lab results are in your{" "}
           <Link href="/health-passport" className={linkClass}>Health Passport</Link>.
         </p>

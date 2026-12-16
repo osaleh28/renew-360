@@ -72,3 +72,11 @@ test("a date entered by the patient overrides the document date and undated reco
   assert.equal(timeline[1].dateBasis, "read from the document");
   assert.equal(timeline[2].date, undefined);
 });
+
+test("a date after today is not used as the record date, so the patient is asked for it", () => {
+  const today = "2026-12-16";
+  assert.equal(extractDocumentDate([{ text: "Visit date: January 5, 2027\nNotes" }], today), undefined);
+  assert.deepEqual(extractDocumentDate([{ text: "Date: March 1, 2027\nDate of service: August 22, 2024" }], today),
+    { date: "2024-08-22", sourceText: "Date of service: August 22, 2024" }, "a later line with a past date is still found");
+  assert.equal(extractDocumentDate([{ text: "Visit date: December 16, 2026" }], today)?.date, "2026-12-16", "today itself is fine");
+});

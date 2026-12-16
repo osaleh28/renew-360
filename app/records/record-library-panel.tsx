@@ -55,7 +55,11 @@ export function RecordLibraryPanel({ patientId }: { patientId: string }) {
                     <div className="min-w-0 flex-1 basis-60">
                       <h3 className="font-semibold wrap-anywhere text-navy">{title}</h3>
                       <p className="mt-0.5 text-sm text-slate-600">
-                        {analyzed?.date ? `Dated ${formatRecordDate(analyzed.date)}` : "Date not found"}
+                        {analyzed?.date ? `Dated ${formatRecordDate(analyzed.date)}` : (
+                          <span className="font-semibold text-amber-900">
+                            Date not found · <Link href="/my-health#undated-records" className="underline underline-offset-2">Add the date</Link>
+                          </span>
+                        )}
                         {" · "}{document.source === "sample" ? "Sample record (fictional)" : `Uploaded ${addedFormat.format(document.addedAt)}`}
                       </p>
                       <p className="mt-1 text-sm text-slate-700">{summary}</p>

@@ -75,12 +75,17 @@ export function parseDate(text: string) {
 }
 
 /** The first labeled date in a document, such as "Date of service: January 8, 2024". */
-export function extractDocumentDate(sections: readonly { text: string }[]) {
+/**
+ * The date a record was written, from a labeled line such as "Date of service: August 22, 2024".
+ * A date after today is skipped: a record cannot be written in the future, so it is most likely an
+ * appointment or a misread. With no usable date, the patient is asked to add one.
+ */
+export function extractDocumentDate(sections: readonly { text: string }[], today = new Date().toISOString().slice(0, 10)) {
   for (const { text } of sections) {
     for (const line of text.split(/\r\n|\n|\r/)) {
       const match = dateLabel.exec(line);
       const date = match && parseDate(match[1]);
-      if (date) return { date, sourceText: line.trim() };
+      if (date && date <= today) return { date, sourceText: line.trim() };
     }
   }
   return undefined;
