@@ -1,6 +1,7 @@
 import { formatRecordDate, type Discrepancy, type ProfileEntry, type RecordAnalysis } from "../../src/lib/record-analysis.ts";
 import { recordDetailLabels, type RecordDetailCategory } from "../../src/lib/record-details.ts";
 import { getDiscrepancyStatus, type DiscrepancyReviews } from "../records/record-library.ts";
+import { hasNextVisit, type NextVisit } from "../visit-prep/visit-prep-data.ts";
 
 // The Health Passport keeps three kinds of information apart, so nobody mistakes a record's claim for a confirmed fact:
 // confirmed with a care team, unresolved (the records disagree), and found in the records without any conflict.
@@ -83,8 +84,14 @@ function escapeHtml(value: string) {
   return value.replace(/[&<>"']/g, (character) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[character]!);
 }
 
+function nextVisitHtml({ appointment, questions }: NextVisit) {
+  const details = [appointment.date && formatRecordDate(appointment.date), appointment.provider?.trim(), appointment.reason?.trim()].filter(Boolean) as string[];
+  return `<h2>My next visit</h2>${details.length ? `<p><strong>${escapeHtml(details.join(" · "))}</strong></p>` : ""}
+${questions.length ? `<p>Questions I want to ask:</p><ol>${questions.map((question) => `<li>${escapeHtml(question.text)}${question.answer ? `<br><small><strong>Answer:</strong> ${escapeHtml(question.answer)}</small>` : ""}</li>`).join("")}</ol>` : ""}`;
+}
+
 /** A standalone page the patient can save and open without RENEW. */
-export function buildPassportHtml(patientName: string, sections: readonly PassportSection[], entered: readonly { title: string; items: readonly string[] }[], generatedOn: string) {
+export function buildPassportHtml(patientName: string, sections: readonly PassportSection[], entered: readonly { title: string; items: readonly string[] }[], generatedOn: string, nextVisit?: NextVisit) {
   const list = (entries: readonly PassportEntry[]) => entries.map((entry) => `<li><strong>${escapeHtml(entry.label)}</strong>${entry.detail ? ` ${escapeHtml(entry.detail)}` : ""}
   <br><span class="tag tag-${entry.verification}">${escapeHtml(passportVerificationLabels[entry.verification])}</span> <small>Source: ${escapeHtml(entry.source)}</small>${entry.note ? `<br><small>${escapeHtml(entry.note)}</small>` : ""}</li>`).join("\n");
   return `<!DOCTYPE html>
@@ -96,6 +103,7 @@ ul{padding-left:18px}li{margin:8px 0}.tag{display:inline-block;font-size:12px;fo
 <body><h1>Health Passport</h1><p>${patientName ? `${escapeHtml(patientName)} · ` : ""}Generated ${escapeHtml(generatedOn)} with RENEW 360</p>
 <p class="note">Built from documents I uploaded. Items marked <strong>Unresolved</strong> are places my records disagree. Only items marked <strong>Confirmed with care team</strong> were checked by a professional. RENEW 360 is a demonstration and is not clinically validated.</p>
 ${sections.map(({ title, entries }) => `<h2>${escapeHtml(title)}</h2><ul>${list(entries)}</ul>`).join("\n")}
+${nextVisit && hasNextVisit(nextVisit) ? nextVisitHtml(nextVisit) : ""}
 ${entered.filter(({ items }) => items.length).map(({ title, items }) => `<h2>${escapeHtml(title)} (I entered)</h2><ul>${items.map((item) => `<li>${escapeHtml(item)}</li>`).join("")}</ul>`).join("\n")}
 </body></html>`;
 }

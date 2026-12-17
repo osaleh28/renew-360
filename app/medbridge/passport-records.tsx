@@ -7,6 +7,7 @@ import { usePatientProfile } from "../components/use-patient-profile";
 import { useDiscrepancyReviews, useRecordAnalysis } from "../records/use-record-library";
 import { listStatusText } from "../components/list-status";
 import type { HealthSummaryData } from "./medbridge-data";
+import { useNextVisit } from "../visit-prep/use-next-visit";
 import { buildPassportHtml, buildPassportSections, passportVerificationLabels, type PassportVerification } from "./passport-data";
 
 const tagStyles: Record<PassportVerification, string> = {
@@ -39,13 +40,14 @@ export function PassportRecords({ patient, data }: { patient: Patient; data?: He
   const analysis = useRecordAnalysis(patient.patientId);
   const { reviews } = useDiscrepancyReviews(patient.patientId);
   const { profile } = usePatientProfile(patient.patientId);
+  const nextVisit = useNextVisit(patient.patientId);
   const sections = useMemo(() => analysis ? buildPassportSections(analysis, reviews) : [], [analysis, reviews]);
   const unresolved = sections.flatMap(({ entries }) => entries).filter(({ verification }) => verification === "unresolved").length;
 
   function download() {
     const today = new Date();
     const html = buildPassportHtml(profile.name, sections, enteredInformation(data),
-      new Intl.DateTimeFormat("en-US", { dateStyle: "long" }).format(today));
+      new Intl.DateTimeFormat("en-US", { dateStyle: "long" }).format(today), nextVisit);
     const url = URL.createObjectURL(new Blob([html], { type: "text/html" }));
     const link = document.createElement("a");
     link.href = url;

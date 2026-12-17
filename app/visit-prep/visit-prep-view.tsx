@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useMemo, useState, useSyncExternalStore } from "react";
 import { formatRecordDate } from "@/src/lib/record-analysis";
 import type { Patient } from "@/src/types/patient";
@@ -50,6 +51,11 @@ export function VisitPrepView({ patient }: { patient: Patient }) {
           Questions for your next appointment, built from what your records disagree on and what they leave out. Choose the ones to
           bring, add your own, and write down the answers you get.
         </p>
+        <p className="mt-2 rounded-xl border border-teal-700 bg-teal-50 px-4 py-3 text-teal-950" data-print-hide>
+          Your appointment and the questions you choose are added to your{" "}
+          <Link href="/health-passport#next-visit-heading" className="font-semibold underline underline-offset-2">Health Passport</Link>{" "}
+          automatically, so you can bring one document.
+        </p>
       </PageHeading>
 
       <section className={`${cardClass} print-sheet`}>
@@ -89,7 +95,10 @@ export function VisitPrepView({ patient }: { patient: Patient }) {
 
         <div className="mt-6 flex flex-wrap items-baseline justify-between gap-2">
           <h2 className="text-lg font-bold text-navy">Questions ({bringing.length} of {questions.length} selected)</h2>
-          <button type="button" className={buttonClass} data-print-hide onClick={() => window.print()}>Print preparation summary</button>
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-2" data-print-hide>
+            <Link href="/health-passport#next-visit-heading" className="text-sm font-semibold text-teal-800 underline underline-offset-2">See it in my Health Passport</Link>
+            <button type="button" className={buttonClass} onClick={() => window.print()}>Print preparation summary</button>
+          </div>
         </div>
         <ol className="mt-3 grid gap-3">
           {questions.map((question) => {

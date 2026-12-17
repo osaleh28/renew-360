@@ -212,3 +212,22 @@ test("the Health Passport separates confirmed, unresolved, and record-only items
   assert.match(html, /Asthma &amp; &lt;b&gt;/);
   assert.match(html, /not clinically validated/);
 });
+
+test("the Health Passport carries the next visit: appointment, the questions chosen in Visit Prep, and answers", async () => {
+  const { buildNextVisit, hasNextVisit } = await import("../visit-prep/visit-prep-data.ts");
+  const preparation = { ...emptyVisitPreparation(patientId), appointment: { date: "2026-12-20", provider: "Dr. Ortiz, Eastside Clinic", reason: "New patient visit" } };
+  const all = buildVisitQuestions(analysis, {}, preparation);
+  const [first, second] = all;
+  const chosen = { ...preparation, skipped: [second.id], answers: { [first.id]: "  Take 10 mg.  " }, custom: [{ id: "custom-1", text: "Can I get refills sent to my pharmacy?" }] };
+  const visit = buildNextVisit(buildVisitQuestions(analysis, {}, chosen), chosen);
+  assert.ok(hasNextVisit(visit));
+  assert.ok(!visit.questions.some(({ id }) => id === second.id), "a question taken off the list is not on the Passport");
+  assert.equal(visit.questions.find(({ id }) => id === first.id)?.answer, "Take 10 mg.");
+  assert.ok(visit.questions.some(({ source, text }) => source === "you" && text.startsWith("Can I get refills")));
+  assert.equal(hasNextVisit(buildNextVisit([], emptyVisitPreparation(patientId))), false);
+  const html = buildPassportHtml("Jonah Ellis", buildPassportSections(analysis, {}), [], "December 16, 2026", visit);
+  assert.match(html, /<h2>My next visit<\/h2>/);
+  assert.match(html, /Dec 20, 2026 · Dr\. Ortiz, Eastside Clinic · New patient visit/);
+  assert.match(html, /<strong>Answer:<\/strong> Take 10 mg\./);
+  assert.doesNotMatch(buildPassportHtml("", [], [], "today"), /My next visit/);
+});

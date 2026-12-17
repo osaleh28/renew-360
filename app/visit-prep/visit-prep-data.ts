@@ -64,3 +64,23 @@ export function buildVisitQuestions(analysis: RecordAnalysis | undefined, review
   questions.sort((a, b) => rank[a.priority] - rank[b.priority]);
   return [...questions, ...preparation.custom.map(({ id, text: question }) => ({ id, text: question, topic: "My own question", priority: "medium" as const, source: "you" as const }))];
 }
+
+/** What the Health Passport shows for the next appointment: its details and the questions the patient chose, with any answers. */
+export type NextVisit = {
+  appointment: VisitPreparation["appointment"];
+  questions: { id: string; text: string; topic: string; source: VisitQuestion["source"]; answer?: string }[];
+};
+
+export function buildNextVisit(questions: readonly VisitQuestion[], preparation: VisitPreparation): NextVisit {
+  return {
+    appointment: preparation.appointment,
+    questions: questions.filter(({ id }) => !preparation.skipped.includes(id)).map(({ id, text, topic, source }) => {
+      const answer = preparation.answers[id]?.trim();
+      return { id, text, topic, source, ...(answer && { answer }) };
+    }),
+  };
+}
+
+export function hasNextVisit({ appointment, questions }: NextVisit) {
+  return Boolean(questions.length || appointment.date || appointment.provider?.trim() || appointment.reason?.trim());
+}

@@ -6,6 +6,7 @@ import { readHealthInformationSnapshot, subscribeToHealthInformationStorage } fr
 import { readHealthSummary, type HealthSummaryData } from "./medbridge-data.ts";
 import { HealthInformationSummary } from "./health-information-summary.tsx";
 import { PassportRecords } from "./passport-records.tsx";
+import { NextVisitSection } from "./next-visit-section.tsx";
 import { checkYourList } from "../../src/lib/your-list-check.ts";
 import { useRecordsOnlyAnalysis } from "../records/use-record-library.ts";
 
@@ -36,13 +37,14 @@ export function MedBridgeWorkflow({ patient }: { patient?: Patient }) {
           <h1 className="text-3xl font-bold tracking-tight text-navy sm:text-4xl">My Health Passport</h1>
           {patient && <a data-summary-screen-only href="#print-health-summary" className={linkClass}>Go to print options</a>}
         </div>
-        <p className="text-sm text-slate-700">Your health in one place, for you and your doctor: medications, conditions, allergies, lab results, and your medical history, providers, and plans. Print it or download it to bring to any appointment.</p>
+        <p className="text-sm text-slate-700">Your health in one place, for you and your doctor: medications, conditions, allergies, lab results, your medical history, providers, and plans, and the questions for your next visit. Print it or download it to bring to any appointment.</p>
         <p className="text-sm text-slate-700">Reported information and document findings require human verification.</p>
         <p data-summary-print-only className="hidden text-sm">Review this summary with a healthcare professional. Keep this copy private and share it only if you choose.</p>
       </header>
       {patient ? (
         <>
           <PassportRecords patient={patient} data={data} />
+          <NextVisitSection patient={patient} />
           <section aria-labelledby="health-information-heading" className="space-y-3">
             <h2 id="health-information-heading" className="text-2xl font-bold text-navy">My Health Information</h2>
             <p className="text-sm text-slate-700">What you entered on Home under Manage My Information. {matches
