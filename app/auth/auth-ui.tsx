@@ -38,11 +38,11 @@ export function AuthLayout({ title, children }: { title: string; children: React
   );
 }
 
-/** Plays the heartbeat transition, then opens Home. Call `begin` after a successful sign-in. */
+/** Plays the heartbeat transition, then opens Home, or `destination`. Call `begin` after a successful sign-in. */
 export function useSignInTransition() {
-  const [playing, setPlaying] = useState(false);
-  const finish = useCallback(() => window.location.replace("/"), []);
-  return { begin: () => setPlaying(true), overlay: playing ? <EkgTransition onDone={finish} /> : null };
+  const [destination, setDestination] = useState<string>();
+  const finish = useCallback(() => window.location.replace(destination ?? "/"), [destination]);
+  return { begin: (to = "/") => setDestination(to), overlay: destination ? <EkgTransition onDone={finish} /> : null };
 }
 
 type GoogleId = {
