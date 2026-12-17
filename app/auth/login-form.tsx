@@ -4,7 +4,8 @@ import Link from "next/link";
 import { useState } from "react";
 import { verifyPassword } from "./accounts";
 import { AuthLayout, fieldClass, GoogleSignIn, OrDivider, primaryButtonClass, useSignInTransition } from "./auth-ui";
-import { startSession, useAuth } from "./use-auth";
+import { isDemoEmail, withDemoAccount } from "./demo-account";
+import { saveAccounts, startSession, useAuth } from "./use-auth";
 
 export function LoginForm() {
   const { accounts } = useAuth();
@@ -28,7 +29,14 @@ export function LoginForm() {
             return;
           }
           setChecking(true);
-          const account = await verifyPassword(accounts, email, password).catch(() => undefined);
+          let known = accounts;
+          if (isDemoEmail(email)) {
+            // The demo login works in any browser: make the demo account the first time it is used here.
+            const demo = await withDemoAccount(accounts, Date.now()).catch(() => undefined);
+            if (demo?.created) saveAccounts(demo.accounts);
+            if (demo) known = demo.accounts;
+          }
+          const account = await verifyPassword(known, email, password).catch(() => undefined);
           setChecking(false);
           if (!account) {
             setError("That email and password do not match an account in this browser.");
@@ -55,6 +63,10 @@ export function LoginForm() {
         <p className="mt-6 text-center text-sm text-slate-700">
           New to RENEW 360?{" "}
           <Link href="/signup" className="font-semibold text-teal-800 underline underline-offset-4 hover:text-teal-950">Sign up</Link>
+        </p>
+        <p className="mt-2 text-center text-sm text-slate-700">
+          Just looking?{" "}
+          <Link href="/demo" className="font-semibold text-teal-800 underline underline-offset-4 hover:text-teal-950">Try the demo</Link>
         </p>
       </AuthLayout>
       {overlay}

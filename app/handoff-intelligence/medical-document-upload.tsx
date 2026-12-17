@@ -1,6 +1,7 @@
 "use client";
 
-import { useId, useRef, useState, type ChangeEvent } from "react";
+import { useEffect, useId, useRef, useState, type ChangeEvent } from "react";
+import { sampleRecordFiles } from "../auth/demo-account";
 import type { ExtractedMedicalItem } from "@/src/lib/extract-medical-information";
 import { readDemoResetVersion } from "../components/demo-data-reset";
 import { readHealthInformationSnapshot, saveHealthInformationSnapshot, useDemoResetVersion } from "../components/use-health-information-storage";
@@ -164,6 +165,7 @@ export function MedicalDocumentUpload({ demoPatientId }: { demoPatientId?: strin
 
   const [readingAll, setReadingAll] = useState(false);
   const [readAllResult, setReadAllResult] = useState<{ added: number; total: number; failed: string[] }>();
+
   async function readAllDocuments() {
     setReadingAll(true);
     setReadAllResult(undefined);
@@ -178,6 +180,54 @@ export function MedicalDocumentUpload({ demoPatientId }: { demoPatientId?: strin
     setReadAllResult({ added: documents.length - failed.length, total: documents.length, failed });
   }
 
+  const [loadingSamples, setLoadingSamples] = useState(false);
+  const readAllWhenReady = useRef(false);
+  const [sampleError, setSampleError] = useState<string>();
+
+  /** Adds Jonah's six fictional sample records, then reads them all into the records. */
+  async function loadSampleRecords() {
+    setLoadingSamples(true);
+    setSampleError(undefined);
+    try {
+      const files = await Promise.all(sampleRecordFiles.map(async (name) => {
+        const response = await fetch(`/sample-records/${name}`);
+        if (!response.ok) throw new Error(name);
+        return { id: crypto.getRandomValues(new Uint32Array(4)).join("-"), file: new File([await response.blob()], name, { type: "application/pdf" }) };
+      }));
+      setSelection((current) => {
+        const loaded = new Set(current.documents.map(({ file }) => file.name));
+        const added = addDocuments(current.documents, files.filter(({ file }) => !loaded.has(file.name)));
+        return { ...added, notices: [] };
+      });
+      setReadAllResult(undefined);
+      readAllWhenReady.current = true;
+    } catch {
+      setSampleError("The sample records could not be loaded. Check your connection and try again.");
+    } finally {
+      setLoadingSamples(false);
+    }
+  }
+
+  // The demo page links here with ?sample=1 to load the sample records straight away.
+  const sampleRequested = useRef(false);
+  useEffect(() => {
+    if (sampleRequested.current || new URLSearchParams(window.location.search).get("sample") !== "1") return;
+    sampleRequested.current = true;
+    window.history.replaceState(null, "", window.location.pathname);
+    void loadSampleRecords();
+  }, []);
+
+  // After the samples are added, read them once every document's reader is ready.
+  useEffect(() => {
+    if (!readAllWhenReady.current || readingAll) return;
+    const unread = documents.filter(({ sections }) => !sections);
+    if (unread.some(({ id }) => !readers.current.has(id))) return;
+    readAllWhenReady.current = false;
+    if (unread.length) queueMicrotask(() => void readAllDocuments());
+    // readAllDocuments reads the documents of this render.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [readingAll, documents]);
+
   return (
     <section
       aria-labelledby="upload-records-heading"
@@ -190,7 +240,7 @@ export function MedicalDocumentUpload({ demoPatientId }: { demoPatientId?: strin
         Choose one or more {supportedFormats} files, up to {MAX_FILE_SIZE_MB} MB each.
       </p>
       <DocumentUploadPrivacyNotice id={storageNoteId} />
-      <div className="mt-4">
+      <div className="mt-4 flex flex-wrap items-center gap-3">
         <input
           ref={inputRef}
           id={inputId}
@@ -207,7 +257,13 @@ export function MedicalDocumentUpload({ demoPatientId }: { demoPatientId?: strin
         >
           Choose medical record files
         </label>
+        <button type="button" onClick={() => void loadSampleRecords()} disabled={loadingSamples || readingAll}
+          className="min-h-11 rounded-lg border border-teal-200 bg-surface px-4 text-sm font-semibold text-teal-800 enabled:hover:bg-teal-50 disabled:opacity-60">
+          {loadingSamples ? "Loading sample records…" : "Use sample records"}
+        </button>
       </div>
+      <p className="mt-2 text-xs text-slate-600">No records handy? Use sample records loads Jonah&rsquo;s six fictional records.</p>
+      {sampleError && <p role="alert" className="mt-2 text-sm font-semibold text-rose-800">{sampleError}</p>}
 
       {notices.length > 0 && (
         <ul role="alert" className="mt-4 list-disc space-y-1 rounded-lg border border-slate-200 bg-canvas py-3 pr-3 pl-8 text-sm wrap-anywhere text-navy">

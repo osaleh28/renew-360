@@ -32,6 +32,8 @@ npm run dev
 
 Open [http://127.0.0.1:3000](http://127.0.0.1:3000). Fictional PDFs for My Documents are available in [`fixtures/medical-extraction`](fixtures/medical-extraction). For the end-to-end demo story, upload the six records in [`fixtures/sample-records/history`](fixtures/sample-records/history) (regenerate them with `node scripts/make-story-fixtures.mjs`).
 
+**Try the demo:** open `/demo`, press **Sign in to the demo** (or log in with `demo1234@email.com` / `demo1234`), then **Load sample records**, which loads and reads the six story records from [`public/sample-records`](public/sample-records). My Documents also has a **Use sample records** button. The demo account is created in each browser the first time it is used. If you regenerate the fixtures, copy them to `public/sample-records` too.
+
 ### Optional AI enhancement
 
 Local analysis and comparison work without an API key. To enable optional AI enhancement, copy [`.env.example`](.env.example) to `.env.local`, set `OPENAI_API_KEY` in that local file, and restart the development server. Keep the key server-side and keep `.env.local` out of Git. Leave the optional model overrides blank to use the application defaults.
