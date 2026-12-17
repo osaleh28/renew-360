@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import {
-  createPasswordAccount, googleAccount, greetingName, isCalendarDate, localToday, readAccounts, readGoogleCredential, readSession,
+  createPasswordAccount, greetingName, isCalendarDate, localToday, readAccounts, readSession,
   uniqueUsername, validateSignUp, verifyPassword, withAccountProfile,
 } from "./accounts.ts";
 import { nameParts, profileForAccount } from "../components/profile-storage.ts";
@@ -53,29 +53,6 @@ test("stored accounts and sessions are validated", async () => {
   assert.equal(readSession(null, accounts), undefined);
 });
 
-test("Google sign-in reads a verified email and name, and reuses or creates one account", async () => {
-  const encode = (value: object) => Buffer.from(JSON.stringify(value)).toString("base64url");
-  const token = (claims: object) => `${encode({ alg: "RS256" })}.${encode(claims)}.signature`;
-  assert.deepEqual(readGoogleCredential(token({ email: "Jonah@Gmail.com", email_verified: true, given_name: "Jonah", family_name: "Ellis" })),
-    { email: "jonah@gmail.com", firstName: "Jonah", lastName: "Ellis" });
-  assert.deepEqual(readGoogleCredential(token({ email: "a@b.c", name: "Mary Ann Smith" })), { email: "a@b.c", firstName: "Mary", lastName: "Ann Smith" });
-  assert.equal(readGoogleCredential(token({ email: "a@b.c", email_verified: false })), undefined);
-  assert.equal(readGoogleCredential("garbage"), undefined);
-
-  const existing = await createPasswordAccount({ ...fields, email: "jonah@gmail.com" }, 1);
-  assert.equal(googleAccount([existing], { email: "jonah@gmail.com", firstName: "Someone" }, 2).account, existing);
-  const created = googleAccount([existing], { email: "jonah@outlook.com", firstName: "Maria", lastName: "Lopez" }, 2);
-  assert.equal(created.account.provider, "google");
-  assert.equal(created.account.username, "jonah2");
-  assert.equal(created.account.firstName, "Maria");
-  assert.equal(created.accounts.length, 2);
-
-  const unnamed = googleAccount([], { email: "sam@gmail.com" }, 1).account;
-  const named = googleAccount([unnamed], { email: "sam@gmail.com", firstName: "Sam", lastName: "Reyes" }, 2);
-  assert.equal(greetingName(named.account), "Sam");
-  assert.equal(named.accounts.length, 1);
-});
-
 test("the account's name fills My Profile, and profile edits, birth date included, go back to the account", async () => {
   const account = await createPasswordAccount(fields, 1);
 
@@ -100,9 +77,9 @@ test("the account's name fills My Profile, and profile edits, birth date include
   assert.equal(profileForAccount(insured, withBirthDate)?.insurance, "Fictional Medicaid, member ID 000111");
 
   // Another account signing in on this browser replaces the details instead of mixing them.
-  const google = googleAccount([account], { email: "maria@gmail.com", firstName: "Maria", lastName: "Lopez" }, 2).account;
-  assert.deepEqual(profileForAccount({ ...filled!, dateOfBirth: "1985-03-04", insurance: "Fictional Medicaid" }, google),
-    { name: "Maria Lopez", firstName: "Maria", lastName: "Lopez", accountId: google.id });
+  const other = await createPasswordAccount({ ...fields, firstName: "Maria", lastName: "Lopez", email: "maria@example.com" }, 2);
+  assert.deepEqual(profileForAccount({ ...filled!, dateOfBirth: "1985-03-04", insurance: "Fictional Medicaid" }, other),
+    { name: "Maria Lopez", firstName: "Maria", lastName: "Lopez", accountId: other.id });
 
   // A profile saved before accounts had details keeps what the account does not know.
   assert.deepEqual(profileForAccount({ name: "Jonah E.", dateOfBirth: "1985-03-04" }, { id: "old" }),

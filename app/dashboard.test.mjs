@@ -100,19 +100,20 @@ test("Home keeps all patient editors and reset without standalone or planned mod
   assert.doesNotMatch(page, /Load sample|Use sample records/);
 });
 
-test("Log in centers the RENEW 360 logo above Google, email and password sign-in, and links to Sign up", () => {
+test("Log in centers the RENEW 360 logo above the demo box and email and password sign-in, and links to Sign up", () => {
   const page = renderToStaticMarkup(createElement(LoginPage));
   assert.match(page, /<main[^>]*min-h-dvh/);
   assert.match(page, /class="brand-mark" aria-hidden="true"[\s\S]*RENEW[\s\S]*Reclaim Your Health\. Rebuild Your Future/);
   assert.match(page, /<h1[^>]*>Log in<\/h1>/);
-  assert.match(page, /Continue with Google/);
+  assert.match(page, /Try the demo/);
+  assert.doesNotMatch(page, /Google/);
   assert.match(page, /<label for="login-email"[^>]*>Email address<\/label><input id="login-email" type="email" autocomplete="email"/i);
   assert.match(page, /<label for="login-password"[^>]*>Password<\/label><input id="login-password" type="password" autocomplete="current-password"/i);
   assert.match(page, /<button type="submit"[^>]*>Log in<\/button>/);
   assert.match(page, /href="\/signup"[^>]*>Sign up<\/a>/);
   assert.match(page, /not on a secure server/);
-  assert.ok(page.indexOf("brand-mark") < page.indexOf("Continue with Google"));
-  assert.ok(page.indexOf("Continue with Google") < page.indexOf("login-email"));
+  assert.ok(page.indexOf("brand-mark") < page.indexOf("Try the demo"));
+  assert.ok(page.indexOf("Try the demo") < page.indexOf("login-email"));
   assert.doesNotMatch(page, /\s(?:action|method)="/i);
 });
 

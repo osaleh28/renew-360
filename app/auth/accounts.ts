@@ -7,8 +7,8 @@ export type Account = {
   id: string;
   email: string;
   username: string;
-  provider: "password" | "google";
-  /** The person's name, from sign-up or Google, used for the greeting and My Profile. */
+  provider: "password";
+  /** The person's name, from sign-up, used for the greeting and My Profile. */
   firstName?: string;
   lastName?: string;
   /** YYYY-MM-DD, added by the person on My Profile. */
@@ -74,8 +74,8 @@ function isAccount(value: unknown): value is Account {
   if (!value || typeof value !== "object") return false;
   const account = value as Record<string, unknown>;
   return typeof account.id === "string" && typeof account.email === "string" && typeof account.username === "string" &&
-    (account.provider === "password" || account.provider === "google") && typeof account.createdAt === "number" &&
-    (account.provider === "google" || (typeof account.passwordHash === "string" && typeof account.salt === "string"));
+    account.provider === "password" && typeof account.createdAt === "number" &&
+    typeof account.passwordHash === "string" && typeof account.salt === "string";
 }
 
 export function readAccounts(raw: string | null): Account[] {
@@ -135,44 +135,6 @@ export async function verifyPassword(accounts: readonly Account[], email: string
   let difference = hash.length ^ account.passwordHash.length;
   for (let index = 0; index < hash.length; index++) difference |= hash.charCodeAt(index) ^ (account.passwordHash.charCodeAt(index) || 0);
   return difference === 0 ? account : undefined;
-}
-
-type GoogleProfile = { email: string; firstName?: string; lastName?: string };
-
-/** Reads the email and name from a Google ID token. Demo only: the signature is not verified in the browser. */
-export function readGoogleCredential(credential: string): GoogleProfile | undefined {
-  try {
-    const payload = credential.split(".")[1].replace(/-/g, "+").replace(/_/g, "/");
-    const claims = JSON.parse(new TextDecoder().decode(fromBase64(payload.padEnd(Math.ceil(payload.length / 4) * 4, "="))));
-    if (typeof claims.email !== "string" || claims.email_verified === false) return undefined;
-    const text = (value: unknown) => typeof value === "string" && value.trim() ? cleanName(value) : undefined;
-    let firstName = text(claims.given_name);
-    let lastName = text(claims.family_name);
-    if (!firstName && !lastName && text(claims.name)) {
-      const [first, ...rest] = text(claims.name)!.split(" ");
-      firstName = first;
-      lastName = rest.join(" ") || undefined;
-    }
-    return { email: normalizeEmail(claims.email), ...(firstName && { firstName }), ...(lastName && { lastName }) };
-  } catch {
-    return undefined;
-  }
-}
-
-/** The account for a Google sign-in, creating one the first time. */
-export function googleAccount(accounts: readonly Account[], google: GoogleProfile, now: number) {
-  const { firstName, lastName } = google;
-  const existing = accounts.find(({ email }) => email === google.email);
-  if (existing && (fullName(existing) || !(firstName || lastName))) return { account: existing, accounts: [...accounts] };
-  if (existing) {
-    const named = { ...existing, ...(firstName && { firstName }), ...(lastName && { lastName }) };
-    return { account: named, accounts: accounts.map((entry) => entry === existing ? named : entry) };
-  }
-  const account: Account = {
-    id: crypto.randomUUID(), email: google.email, username: uniqueUsername(google.email, accounts), provider: "google",
-    ...(firstName && { firstName }), ...(lastName && { lastName }), createdAt: now,
-  };
-  return { account, accounts: [...accounts, account] };
 }
 
 /** What the header calls the person: their first name, or their username when no name is saved. */

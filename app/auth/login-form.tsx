@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { verifyPassword } from "./accounts";
-import { AuthLayout, fieldClass, GoogleSignIn, OrDivider, primaryButtonClass, useSignInTransition } from "./auth-ui";
+import { AuthLayout, fieldClass, OrDivider, primaryButtonClass, useSignInTransition } from "./auth-ui";
 import { demoEmail, demoPassword, isDemoEmail, withDemoAccount } from "./demo-account";
 import { saveAccounts, startSession, useAuth } from "./use-auth";
 
@@ -50,10 +50,6 @@ export function LoginForm() {
           </button>
           {demoError && <p role="alert" className="mt-2 text-sm font-semibold text-rose-800">{demoError}</p>}
         </section>
-        <OrDivider />
-        <div>
-          <GoogleSignIn onSignedIn={begin} />
-        </div>
         <OrDivider />
         <form noValidate className="space-y-4" onSubmit={async (event) => {
           event.preventDefault();

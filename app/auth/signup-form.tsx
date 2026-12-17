@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { createPasswordAccount, maxNameLength, minPasswordLength, validateSignUp, type SignUpErrors, type SignUpFields } from "./accounts";
-import { AuthLayout, fieldClass, GoogleSignIn, OrDivider, primaryButtonClass, useSignInTransition } from "./auth-ui";
+import { AuthLayout, fieldClass, primaryButtonClass, useSignInTransition } from "./auth-ui";
 import { saveAccounts, startSession, useAuth } from "./use-auth";
 
 const fields: { name: keyof SignUpFields; label: string; type: string; autoComplete: string; hint?: string }[] = [
@@ -25,11 +25,7 @@ export function SignUpForm() {
   return (
     <>
       <AuthLayout title="Create your account">
-        <div className="mt-5">
-          <GoogleSignIn onSignedIn={begin} />
-        </div>
-        <OrDivider />
-        <form noValidate className="space-y-4" onSubmit={async (event) => {
+        <form noValidate className="mt-5 space-y-4" onSubmit={async (event) => {
           event.preventDefault();
           const found = validateSignUp(values, accounts);
           setErrors(found);
